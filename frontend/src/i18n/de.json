@@ -119,7 +119,8 @@
     "notAllowed": "Nicht erlaubt ({{status}})",
     "notFound": "Nicht gefunden ({{status}})",
     "refused": "Anfrage abgelehnt ({{status}})",
-    "serverError": "Serverfehler ({{status}})"
+    "serverError": "Serverfehler ({{status}})",
+    "close": "Schließen"
   },
   "common": {
     "days": {
@@ -151,7 +152,8 @@
     "someOperators": "{{count}} von {{total}} Verkehrsunternehmen",
     "operatorsToInclude": "Einbezogene Verkehrsunternehmen",
     "noOperators": "Keine Verkehrsunternehmen zur Auswahl.",
-    "selectAll": "Alle auswählen"
+    "selectAll": "Alle auswählen",
+    "operators": "Betreiber"
   },
   "pager": {
     "first": "Erste Seite",

@@ -7,13 +7,13 @@ import { Pager, rowNumber } from '../../shared/pager/pager';
 import { listQuery } from '../../shared/list-query';
 import { StopTimesActions } from '../../store/stop-times/stop-times.actions';
 import { stopTimesFeature } from '../../store/stop-times/stop-times.reducer';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { t } from '../../core/i18n/t';
 import { RouteBadge } from '../../shared/route-kind/route-kinds';
 
 @Component({
   selector: 'app-stop-times',
-  imports: [RouteBadge, Skeleton, RouterLink, Pager],
+  imports: [RouteBadge, Loading, RouterLink, Pager],
   templateUrl: './stop-times.html',
 })
 export class StopTimes {

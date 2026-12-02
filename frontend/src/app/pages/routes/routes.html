@@ -99,7 +99,7 @@
     />
   }
 } @else if (loadingDetail()) {
-  <app-skeleton kind="lines" [count]="3" [label]="t('routes.loadingRoute')" />
+  <app-loading kind="lines" [count]="3" [label]="t('routes.loadingRoute')" />
 }
 
 <!-- Kept in the page (Leaflet needs its element); hidden for a line with neither a timetable nor recordings. -->
@@ -265,6 +265,6 @@
     </details>
   }
 } @else if (loadingDetail()) {
-  <app-skeleton kind="tiles" [count]="6" />
-  <app-skeleton kind="chart" />
+  <app-loading kind="tiles" [count]="6" />
+  <app-loading kind="chart" />
 }

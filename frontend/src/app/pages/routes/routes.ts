@@ -47,7 +47,7 @@ import {
   ROUTE_KIND_COLORS,
   VARIANT_COLORS,
 } from '../../shared/palette';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { LocalDatePipe, LocalNumberPipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 import { decimal, int } from '../../shared/format/number';
@@ -65,7 +65,7 @@ export const RARE_SHARE = 0.05;
 @Component({
   selector: 'app-routes',
   imports: [
-    Skeleton,
+    Loading,
     RouterLink,
     LocalDatePipe,
     LocalNumberPipe,

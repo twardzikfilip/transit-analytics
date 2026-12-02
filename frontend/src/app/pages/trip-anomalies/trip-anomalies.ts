@@ -30,7 +30,7 @@ import {
   shareText,
   signedDelay,
 } from './trip-kinds';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 import { phrasesText } from '../../shared/i18n/phrases';
@@ -59,7 +59,7 @@ export function refreshes(w: TimeWindow): boolean {
  */
 @Component({
   selector: 'app-trip-anomalies',
-  imports: [AssumedTimetable, RouteBadge, Skeleton, LocalDatePipe, TimeWindowPicker, PathMap],
+  imports: [AssumedTimetable, RouteBadge, Loading, LocalDatePipe, TimeWindowPicker, PathMap],
   templateUrl: './trip-anomalies.html',
   styleUrl: './trip-anomalies.scss',
 })

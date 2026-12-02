@@ -13,7 +13,7 @@ import { listSpan } from '../trips/trip-layout';
 import { REFRESH_MS, TripList } from '../trips/trip-list';
 import { BrigadeDayChart } from './brigade-day-chart';
 import { departureDelayText, share } from './brigade-format';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { t } from '../../core/i18n/t';
 
 /** A brigade's day keeps changing this long after its last trip (late buses, judging). */
@@ -26,7 +26,7 @@ const SETTLES_MS = 60 * 60_000;
  */
 @Component({
   selector: 'app-brigade',
-  imports: [AssumedTimetable, Skeleton, BrigadeDayChart, TripList],
+  imports: [AssumedTimetable, Loading, BrigadeDayChart, TripList],
   templateUrl: './brigade.html',
   styleUrl: './brigades.scss',
 })

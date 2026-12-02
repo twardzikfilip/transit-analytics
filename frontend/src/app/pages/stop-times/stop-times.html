@@ -84,7 +84,7 @@
         <tr>
           <td colspan="9" class="muted">
             @if (loading()) {
-              <app-skeleton [count]="10" [label]="t('timetable.loadingStopTimes')" />
+              <app-loading [count]="10" [label]="t('timetable.loadingStopTimes')" />
             } @else {
               {{ t('timetable.noStopTimes') }}
             }

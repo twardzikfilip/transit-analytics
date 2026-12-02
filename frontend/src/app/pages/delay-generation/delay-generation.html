@@ -178,8 +178,8 @@
     </div>
   </section>
 } @else if (loading()) {
-  <app-skeleton kind="map" height="480px" [label]="t('delayGen.loading')" />
-  <app-skeleton kind="chart" />
+  <app-loading kind="map" height="480px" [label]="t('delayGen.loading')" />
+  <app-loading kind="chart" />
 }
 
 @if (route(); as chosen) {
@@ -189,7 +189,7 @@
       <button type="button" (click)="chooseRoute(null)">{{ t('delayGen.close') }}</button>
     </div>
     @if (routeLoading() && !routeReport()) {
-      <app-skeleton kind="chart" />
+      <app-loading kind="chart" />
     }
     @if (routeReport(); as lr) {
       @if (lr.directions.length === 0) {

@@ -68,9 +68,6 @@ $lightblue_bkm: #2393ca;
   /* The strongest fill of a coloured label (main lines on Routes): its colour mixed towards this, with this text. */
   --strong-mix: #000;
   --strong-text: #fff;
-  /* Skeletons while a page loads (shared/skeleton, ngx-skeleton-loader): Bootstrap's gray-200, shimmering lighter. */
-  --ngx-skeleton-loader-color-scheme: light;
-  --ngx-skeleton-loader-base-color: #e9ecef;
   color-scheme: light;
 }
 
@@ -105,8 +102,6 @@ $lightblue_bkm: #2393ca;
   --depot-soft: #3a2f14;
   --strong-mix: #fff;
   --strong-text: #111;
-  --ngx-skeleton-loader-color-scheme: dark;
-  --ngx-skeleton-loader-base-color: #343a40;
   color-scheme: dark;
 }
 
@@ -154,7 +149,7 @@ h1 {
   color: var(--danger);
 }
 
-label {
+label:not(.mdc-floating-label, .mdc-label) {
   display: flex;
   flex-direction: column;
   gap: 0.35rem;
@@ -166,7 +161,7 @@ label {
   }
 }
 
-input:not([type='checkbox']),
+input:not([type='checkbox'], .mat-mdc-input-element),
 select {
   font: inherit;
   padding: 0.5rem 0.65rem;
@@ -187,7 +182,8 @@ select {
   }
 }
 
-button {
+/* Buttons not yet Material's (those carry mat- classes and Material's own styles). */
+button:not([class*='mat-']) {
   font: inherit;
   padding: 0.45rem 0.9rem;
   border-radius: var(--radius);
@@ -227,8 +223,8 @@ button {
 }
 
 /* A toggle among buttons (time ranges, filters): the chosen one, in the primary colour. */
-button.active,
-button.active:hover {
+button.active:not([class*='mat-']),
+button.active:not([class*='mat-']):hover {
   background: var(--primary);
   border-color: var(--primary);
   color: #fff;
@@ -709,23 +705,9 @@ svg .axis-label {
   }
 }
 
-/* Toasts (ngx-toastr; core/api/error-toasts.ts): the app's radius and shadow, Bootstrap's danger red for errors. */
-.toast-container .ngx-toastr {
-  border-radius: var(--radius);
+/* Toasts (Material's snack bar; core/api/error-toasts.ts): the app's radius and floating shadow. */
+.error-toast .mat-mdc-snackbar-surface {
   box-shadow: var(--shadow-float);
-  font-size: 0.9rem;
-
-  &:hover {
-    box-shadow: var(--shadow-float);
-  }
-}
-
-.toast-container .toast-error {
-  background-color: #b02a37;
-}
-
-.toast-title {
-  font-weight: 600;
 }
 
 /* Vehicles on the live map (Home): no outline, a soft shadow to lift them off the map and apart from each other. */

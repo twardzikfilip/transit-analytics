@@ -114,6 +114,6 @@
     </ul>
   </details>
 } @else if (loading()) {
-  <app-skeleton kind="tiles" [count]="7" [label]="t('fleet.loadingFleet')" />
-  <app-skeleton kind="chart" />
+  <app-loading kind="tiles" [count]="7" [label]="t('fleet.loadingFleet')" />
+  <app-loading kind="chart" />
 }

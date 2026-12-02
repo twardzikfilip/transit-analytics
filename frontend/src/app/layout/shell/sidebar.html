@@ -1,19 +1,21 @@
-<aside id="sidebar" class="sidebar" [class.open]="open()" [class.collapsed]="collapsed()">
+<aside class="sidebar" [class.collapsed]="collapsed()">
   <div class="brand">
     <span class="brand-full">Transit Analytics</span>
     <!-- On a desktop: narrow the sidebar to its icons, and back (the icon of the phone's header button). -->
     <button
+      matIconButton
       type="button"
       class="collapse-toggle"
       aria-controls="sidebar"
       [attr.aria-expanded]="!collapsed()"
       [attr.aria-label]="t(collapsed() ? 'nav.withNames' : 'nav.iconsOnly')"
-      [title]="t(collapsed() ? 'nav.withNames' : 'nav.iconsOnly')"
+      [matTooltip]="t(collapsed() ? 'nav.withNames' : 'nav.iconsOnly')"
       (click)="toggleCollapsed()"
     >
       <app-icon name="sidebar" />
     </button>
     <button
+      matIconButton
       type="button"
       class="nav-close"
       [attr.aria-label]="t('nav.hidePages')"
@@ -25,61 +27,66 @@
   <nav [attr.aria-label]="t('nav.pages')">
     @for (group of navGroups; track $index) {
       @if (group.divider) {
-        <hr class="divider" />
+        <mat-divider class="divider" />
       }
       @if (group.label) {
         <h2 class="group">
           <span class="label">{{ t(group.label) }}</span>
         </h2>
       }
-      <ul>
+      <mat-nav-list>
         @for (item of group.items; track item.path) {
-          <li>
-            <!-- An item with pages of its own: it opens and closes their submenu (narrowed, it opens its first page). -->
-            @if (item.children && !collapsed()) {
-              <button
-                type="button"
-                class="parent"
-                [class.within]="within(item)"
-                [attr.aria-expanded]="expanded(item)"
-                [attr.aria-controls]="'sub' + item.path.replaceAll('/', '-')"
-                (click)="toggle(item)"
-              >
-                <app-icon class="icon" [name]="item.icon" />
-                <span class="label">{{ t(item.label) }}</span>
-                <app-icon class="chevron" name="chevronRight" />
-              </button>
-              @if (expanded(item)) {
-                <ul class="sub" [id]="'sub' + item.path.replaceAll('/', '-')">
-                  @for (child of item.children; track child.path) {
-                    <li>
-                      <a
-                        [routerLink]="child.path"
-                        routerLinkActive="active"
-                        ariaCurrentWhenActive="page"
-                        (click)="close.emit()"
-                      >
-                        <span class="label">{{ t(child.label) }}</span>
-                      </a>
-                    </li>
-                  }
-                </ul>
-              }
-            } @else {
-              <a
-                [routerLink]="item.path"
-                routerLinkActive="active"
-                ariaCurrentWhenActive="page"
-                [attr.title]="collapsed() ? t(item.label) : null"
-                (click)="close.emit()"
-              >
-                <app-icon class="icon" [name]="item.icon" />
-                <span class="label">{{ t(item.label) }}</span>
-              </a>
+          <!-- An item with pages of its own: it opens and closes their submenu (narrowed, it opens its first page). -->
+          @if (item.children && !collapsed()) {
+            <button
+              mat-list-item
+              type="button"
+              class="parent"
+              [class.within]="within(item)"
+              [attr.aria-expanded]="expanded(item)"
+              [attr.aria-controls]="'sub' + item.path.replaceAll('/', '-')"
+              (click)="toggle(item)"
+            >
+              <app-icon matListItemIcon class="icon" [name]="item.icon" />
+              <span matListItemTitle class="label">{{ t(item.label) }}</span>
+              <app-icon matListItemMeta class="chevron" name="chevronRight" />
+            </button>
+            @if (expanded(item)) {
+              <mat-nav-list class="sub" [id]="'sub' + item.path.replaceAll('/', '-')">
+                @for (child of item.children; track child.path) {
+                  <a
+                    mat-list-item
+                    [routerLink]="child.path"
+                    routerLinkActive="active"
+                    #childLink="routerLinkActive"
+                    [activated]="childLink.isActive"
+                    ariaCurrentWhenActive="page"
+                    (click)="close.emit()"
+                  >
+                    <span matListItemTitle class="label">{{ t(child.label) }}</span>
+                  </a>
+                }
+              </mat-nav-list>
             }
-          </li>
+          } @else {
+            <a
+              mat-list-item
+              [routerLink]="item.path"
+              routerLinkActive="active"
+              #link="routerLinkActive"
+              [activated]="link.isActive"
+              ariaCurrentWhenActive="page"
+              [matTooltip]="t(item.label)"
+              [matTooltipDisabled]="!collapsed()"
+              matTooltipPosition="right"
+              (click)="close.emit()"
+            >
+              <app-icon matListItemIcon class="icon" [name]="item.icon" />
+              <span matListItemTitle class="label">{{ t(item.label) }}</span>
+            </a>
+          }
         }
-      </ul>
+      </mat-nav-list>
     }
   </nav>
   <p class="version" [attr.title]="t('nav.version', { version })">v{{ version }}</p>

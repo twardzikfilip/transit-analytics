@@ -73,7 +73,7 @@
     <p class="muted">{{ t('lineVehicles.noChanges') }}</p>
   }
 } @else if (loading()) {
-  <app-skeleton kind="lines" [count]="3" />
+  <app-loading kind="lines" [count]="3" />
 } @else {
   <p class="muted">{{ t('lineVehicles.none') }}</p>
 }

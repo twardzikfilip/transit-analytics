@@ -8,7 +8,7 @@
     {{ tr('travel.fullRuns', { n: p.fullRuns }) }}
   </p>
 } @else if (loading()) {
-  <app-skeleton kind="chart" />
+  <app-loading kind="chart" />
 }
 
 <div class="charts" [class.loading]="loading()">

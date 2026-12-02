@@ -19,7 +19,7 @@ import { BusLaneMap } from './bus-lane-map';
 import { LaneDirectionMap } from './lane-direction-map';
 import { delayPerKmText, headingText, routesText, slowdownText, speedText } from './lane-format';
 import { kmh } from '../../shared/format/number';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { LocalDatePipe, LocalNumberPipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 
@@ -44,7 +44,7 @@ const SORTS: Record<StretchSort, (a: LaneStretchFigures, b: LaneStretchFigures) 
 @Component({
   selector: 'app-bus-lanes',
   imports: [
-    Skeleton,
+    Loading,
     LocalDatePipe,
     LocalNumberPipe,
     BusLaneMap,

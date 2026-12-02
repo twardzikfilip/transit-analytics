@@ -24,7 +24,7 @@ import {
 } from './fleet-format';
 import { CountBars } from './count-bars';
 import { VehicleSearch } from './vehicle-search';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { t } from '../../core/i18n/t';
 import { decimal } from '../../shared/format/number';
@@ -66,7 +66,7 @@ export function openVehicle(router: Router, id: number): void {
  */
 @Component({
   selector: 'app-fleet',
-  imports: [Skeleton, LocalDatePipe, TimeWindowPicker, BarChart, CountBars, VehicleSearch],
+  imports: [Loading, LocalDatePipe, TimeWindowPicker, BarChart, CountBars, VehicleSearch],
   templateUrl: './fleet.html',
   styleUrl: './fleet.scss',
 })

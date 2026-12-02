@@ -37,9 +37,9 @@ describe('Users page', () => {
     expect(rows[1].querySelector('button')?.getAttribute('aria-label')).toBe('Delete user Bob');
   });
 
-  it('shows a skeleton, not a text, while loading', () => {
+  it('shows a loading bar, not a text, while loading', () => {
     const { el } = renderPage(Users, state(UsersActions.load()));
-    expect(el.querySelector('app-skeleton')).not.toBeNull();
+    expect(el.querySelector('app-loading')).not.toBeNull();
     expect(el.querySelector('table')).toBeNull();
   });
 

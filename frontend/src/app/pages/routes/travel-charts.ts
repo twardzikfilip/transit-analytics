@@ -1,4 +1,4 @@
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { Component, computed, input } from '@angular/core';
 import { HourStat, RoutePerformance } from '../../core/models/models';
 import { clock, formatDelay } from '../../shared/format/time';
@@ -20,7 +20,7 @@ interface HourChartData {
  */
 @Component({
   selector: 'app-travel-charts',
-  imports: [LocalDatePipe, LocalNumberPipe, HourChart, Skeleton],
+  imports: [LocalDatePipe, LocalNumberPipe, HourChart, Loading],
   templateUrl: './travel-charts.html',
   styleUrl: './travel-charts.scss',
 })

@@ -373,7 +373,7 @@ describe('Position history rankings and dwell', () => {
     expect(text(one.el.querySelector('.dwell h3'))).toBe('Longest dwell at stops of line 103');
   });
 
-  it('shows skeletons, not text, while they load', () => {
+  it('shows loading bars, not text, while they load', () => {
     const { el } = renderPage(
       PositionHistory,
       stateAfter(
@@ -384,7 +384,7 @@ describe('Position history rankings and dwell', () => {
       ),
       { range: '24h' },
     );
-    expect(el.querySelectorAll('app-skeleton').length).toBeGreaterThanOrEqual(2);
+    expect(el.querySelectorAll('app-loading').length).toBeGreaterThanOrEqual(2);
     expect(el.querySelector('.rankings')).toBeNull();
     expect(el.querySelector('.dwell')).toBeNull();
   });

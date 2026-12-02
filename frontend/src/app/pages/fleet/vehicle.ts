@@ -17,7 +17,7 @@ import { DEFAULT_PRESET, fleetQuery, loadReport, openVehicle } from './fleet';
 import { dailyBars, dayLabel, hoursAxis, isShortWindow, timelineRows } from './fleet-format';
 import { RunTimeline } from './run-timeline';
 import { VehicleSearch } from './vehicle-search';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 import { decimal } from '../../shared/format/number';
@@ -32,7 +32,7 @@ import { RouteBadge } from '../../shared/route-kind/route-kinds';
   selector: 'app-fleet-vehicle',
   imports: [
     RouteBadge,
-    Skeleton,
+    Loading,
     LocalDatePipe,
     TimeWindowPicker,
     BarChart,

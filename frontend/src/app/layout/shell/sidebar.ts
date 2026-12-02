@@ -1,5 +1,15 @@
-import { Component, inject, input, output, signal } from '@angular/core';
+import { Component, inject, output, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
+import { MatIconButton } from '@angular/material/button';
+import { MatDivider } from '@angular/material/divider';
+import {
+  MatListItem,
+  MatListItemIcon,
+  MatListItemMeta,
+  MatListItemTitle,
+  MatNavList,
+} from '@angular/material/list';
+import { MatTooltip } from '@angular/material/tooltip';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, map } from 'rxjs';
 import { Icon } from '../../shared/icons/icon';
@@ -25,18 +35,29 @@ interface NavGroup {
 }
 
 /**
- * The sidebar: the pages, grouped, each with its icon. On a desktop it can be narrowed to its icons (the names show as
- * tooltips; remembered in this browser); on a phone it is hidden to the left until the header's button shows it.
+ * The sidebar's content (a Material nav list in the shell's sidenav): the pages, grouped, each with its icon. On a
+ * desktop it can be narrowed to its icons (the names show as tooltips; remembered in this browser); on a phone the
+ * shell shows it over the page.
  */
 @Component({
   selector: 'app-sidebar',
-  imports: [RouterLink, RouterLinkActive, Icon],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    Icon,
+    MatIconButton,
+    MatDivider,
+    MatNavList,
+    MatListItem,
+    MatListItemIcon,
+    MatListItemTitle,
+    MatListItemMeta,
+    MatTooltip,
+  ],
   templateUrl: './sidebar.html',
   styleUrl: './sidebar.scss',
 })
 export class Sidebar {
-  /** Shown over the page (a phone). */
-  readonly open = input(false);
   /** Asks to hide it again (a phone): a page chosen, or its close button. */
   readonly close = output<void>();
 

@@ -29,7 +29,7 @@
 </div>
 
 @if (!list() && loadingList()) {
-  <app-skeleton kind="chips" [count]="40" [label]="t('brigades.loadingBrigades')" />
+  <app-loading kind="chips" [count]="40" [label]="t('brigades.loadingBrigades')" />
 } @else {
   <section class="card pick">
     @if (list() && !list()!.brigades.length) {

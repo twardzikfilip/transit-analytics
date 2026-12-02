@@ -4,7 +4,7 @@ import { Store } from '@ngrx/store';
 import { t } from '../../../core/i18n/t';
 import { LocalDatePipe, LocalNumberPipe } from '../../../shared/i18n/locale-pipes';
 import { VARIANT_COLORS } from '../../../shared/palette';
-import { Skeleton } from '../../../shared/skeleton/skeleton';
+import { Loading } from '../../../shared/ui/loading';
 import { cityRailFeature } from '../../../store/city-rail/city-rail.reducer';
 import { MapLine, MapStation, NEW_STATION_COLOR, ProposalMap } from './proposal-map';
 
@@ -14,7 +14,7 @@ import { MapLine, MapStation, NEW_STATION_COLOR, ProposalMap } from './proposal-
  */
 @Component({
   selector: 'app-proposal-overview',
-  imports: [LocalDatePipe, LocalNumberPipe, ProposalMap, RouterLink, Skeleton],
+  imports: [LocalDatePipe, LocalNumberPipe, ProposalMap, RouterLink, Loading],
   templateUrl: './proposal-overview.html',
   styleUrl: './proposal-pages.scss',
 })

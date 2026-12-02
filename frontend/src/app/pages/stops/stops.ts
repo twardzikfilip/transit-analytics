@@ -7,13 +7,13 @@ import { Pager, rowNumber } from '../../shared/pager/pager';
 import { listQuery } from '../../shared/list-query';
 import { StopsActions } from '../../store/stops/stops.actions';
 import { stopsFeature } from '../../store/stops/stops.reducer';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { LocalNumberPipe } from '../../shared/i18n/locale-pipes';
 import { t } from '../../core/i18n/t';
 
 @Component({
   selector: 'app-stops',
-  imports: [Skeleton, RouterLink, Pager, LocalNumberPipe],
+  imports: [Loading, RouterLink, Pager, LocalNumberPipe],
   templateUrl: './stops.html',
 })
 export class Stops {

@@ -16,9 +16,21 @@ describe('Pager', () => {
     const pages: number[] = [];
     fixture.componentInstance.pageChange.subscribe((p: number) => pages.push(p));
     const buttons = () => [...el.querySelectorAll('button')] as HTMLButtonElement[];
+    const label = () => el.querySelector('.mat-mdc-paginator-range-label')?.textContent?.trim();
 
-    expect(el.textContent?.replace(/\s+/g, ' ')).toContain('Page 1 of 22 · 1,083 stops');
-    expect(buttons().map((b) => b.disabled)).toEqual([true, true, false, false]);
+    expect(label()).toBe('Page 1 of 22 · 1,083 stops');
+    expect(buttons().map((b) => b.getAttribute('aria-label'))).toEqual([
+      'First page',
+      'Previous page',
+      'Next page',
+      'Last page',
+    ]);
+    expect(buttons().map((b) => b.getAttribute('aria-disabled') === 'true')).toEqual([
+      true,
+      true,
+      false,
+      false,
+    ]);
     buttons()[2].click();
     buttons()[3].click();
     expect(pages).toEqual([1, 21]);
@@ -30,8 +42,8 @@ describe('Pager', () => {
       totalPages: 1,
     });
     fixture.detectChanges();
-    expect(buttons()).toHaveLength(0);
-    expect(el.textContent?.trim()).toBe('12 stops');
+    expect(el.querySelector('mat-paginator')?.classList).toContain('single');
+    expect(label()).toBe('12 stops');
   });
 });
 

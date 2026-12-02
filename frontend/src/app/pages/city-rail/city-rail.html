@@ -57,11 +57,11 @@
           <p class="muted intro">{{ t('cityRail.notLoaded') }}</p>
         }
       } @else {
-        <app-skeleton kind="table" [count]="8" [label]="t('cityRail.vsBus.loading')" />
+        <app-loading kind="table" [count]="8" [label]="t('cityRail.vsBus.loading')" />
       }
     </section>
   }
 } @else if (loading()) {
-  <app-skeleton kind="map" height="560px" [label]="t('cityRail.loading')" />
-  <app-skeleton kind="card" [count]="1" height="260px" />
+  <app-loading kind="map" height="560px" [label]="t('cityRail.loading')" />
+  <app-loading kind="card" [count]="1" height="260px" />
 }

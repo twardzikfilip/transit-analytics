@@ -1,34 +1,38 @@
+/* The header row: the sidebar's brand and the page's top bar have the same height and bottom border, so they line
+   up across the page. */
+$header-height: 56px;
+
 :host {
-  display: flex;
+  display: block;
   height: 100vh;
   /* On a phone: the visible height, without the browser's bars. */
   height: 100dvh;
 }
 
-/* Up to this width (phones, small tablets) the sidebar is hidden (sidebar.scss) and shown with the header's button. */
-$phone: 768px;
+.layout {
+  height: 100%;
+}
 
-/* The header row: the sidebar's brand and the page's top bar have the same height and bottom border, so they line
-   up across the page. */
-$header-height: 56px;
+mat-sidenav {
+  border-right: none;
+  box-shadow: 2px 0 6px rgb(0 0 0 / 12%);
+}
 
 .main {
-  flex: 1;
   display: flex;
   flex-direction: column;
   min-width: 0;
+  overflow: hidden;
 }
 
 .topbar {
   flex-shrink: 0;
-  box-sizing: border-box;
   height: $header-height;
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  padding: 0 1rem 0 1.5rem;
-  background: var(--surface);
+  gap: 0.75rem;
+  padding: 0 0.5rem 0 1.5rem;
   border-bottom: 1px solid var(--border);
+  font-size: 1rem;
+  font-weight: 400;
 
   .page-title {
     margin: 0 auto 0 0;
@@ -47,106 +51,15 @@ $header-height: 56px;
     color: var(--link);
     margin-left: 0.25rem;
   }
-}
 
-/* The page's way back, an icon at the very left; and the sidebar's toggle (a phone). */
-.back,
-.nav-toggle {
-  width: 40px;
-  height: 40px;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  border: none;
-  box-shadow: none;
-  background: transparent;
-  border-radius: var(--radius);
-  font-size: 1.2rem;
-  cursor: pointer;
-  display: none;
-  margin-left: -0.5rem;
-  color: var(--fg);
-
-  &:hover {
-    background: var(--hover);
-  }
-}
-
-.back {
-  display: inline-flex;
-}
-
-.backdrop {
-  display: none;
-}
-
-.menu {
-  position: relative;
-}
-
-.hamburger {
-  width: 40px;
-  height: 40px;
-  border: none;
-  box-shadow: none;
-  background: transparent;
-  cursor: pointer;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 5px;
-  padding: 0 9px;
-  border-radius: var(--radius);
-
-  &:hover {
-    background: var(--hover);
-  }
-
-  span {
-    display: block;
-    width: 100%;
-    height: 2px;
-    background: var(--fg);
-    border-radius: 1px;
-  }
-}
-
-.dropdown {
-  position: absolute;
-  right: 0;
-  top: calc(100% + 4px);
-  min-width: 160px;
-  list-style: none;
-  margin: 0;
-  padding: 0.25rem 0;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow-float);
-  z-index: 1000;
-
-  a,
   button {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-    width: 100%;
-    white-space: nowrap;
-    text-align: left;
-    padding: 0.55rem 1rem;
-    background: none;
-    border: none;
-    box-shadow: none;
-    font: inherit;
-    color: var(--fg);
-    text-decoration: none;
-    cursor: pointer;
-
-    &:hover {
-      background: var(--hover);
-    }
+    font-size: 1.2rem;
   }
+}
+
+/* The page's way back, an icon at the very left. */
+.back {
+  margin-left: -0.75rem;
 }
 
 .content {
@@ -155,26 +68,18 @@ $header-height: 56px;
   padding: 1.5rem;
 }
 
-@media (max-width: $phone) {
-  .backdrop {
-    display: block;
-    position: fixed;
-    inset: 0;
-    z-index: 1099;
-    background: rgb(0 0 0 / 40%);
-  }
-
-  .nav-toggle {
-    display: inline-flex;
-  }
-
+@media (max-width: 768px) {
   .topbar {
-    gap: 0.5rem;
-    padding: 0 0.5rem 0 1rem;
+    gap: 0.25rem;
+    padding: 0 0.25rem 0 0.75rem;
 
     .page-title {
       font-size: 1.1rem;
     }
+  }
+
+  .back {
+    margin-left: 0;
   }
 
   .content {

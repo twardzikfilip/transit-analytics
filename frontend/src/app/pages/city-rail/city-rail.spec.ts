@@ -246,7 +246,7 @@ describe('City rail page', () => {
     expect(stops).toContain('Białystok Bacieczki: none within 1 km');
   });
 
-  it('shows a skeleton while the comparison loads', async () => {
+  it('shows a loading bar while the comparison loads', async () => {
     useSvgMaps();
     const { el, fixture } = renderPage(
       CityRail,
@@ -259,7 +259,7 @@ describe('City rail page', () => {
     await fixture.whenStable();
     expect(el.querySelector('app-rail-bus-table')).toBeNull();
     expect(text(el)).toContain('Train or bus in the city');
-    expect(el.querySelectorAll('app-skeleton').length).toBe(1);
+    expect(el.querySelectorAll('app-loading').length).toBe(1);
   });
 
   it('says so when there are no trains to compare', async () => {

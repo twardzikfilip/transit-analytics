@@ -210,8 +210,8 @@
         </section>
       }
     } @else if (variantLoading()) {
-      <app-skeleton kind="map" height="560px" [label]="t('cityRail.proposal.loading')" />
-      <app-skeleton kind="table" [count]="6" />
+      <app-loading kind="map" height="560px" [label]="t('cityRail.proposal.loading')" />
+      <app-loading kind="table" [count]="6" />
     }
   } @else {
     <section class="card">
@@ -219,6 +219,6 @@
     </section>
   }
 } @else if (loading()) {
-  <app-skeleton kind="map" height="560px" [label]="t('cityRail.proposal.loading')" />
-  <app-skeleton kind="table" [count]="6" />
+  <app-loading kind="map" height="560px" [label]="t('cityRail.proposal.loading')" />
+  <app-loading kind="table" [count]="6" />
 }

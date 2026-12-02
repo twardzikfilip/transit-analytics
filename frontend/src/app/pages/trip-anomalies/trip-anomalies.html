@@ -317,8 +317,8 @@
     }
   </section>
 } @else if (loading()) {
-  <app-skeleton kind="tiles" [count]="8" [label]="t('anomalies.loading')" />
-  <app-skeleton kind="table" [count]="8" />
+  <app-loading kind="tiles" [count]="8" [label]="t('anomalies.loading')" />
+  <app-loading kind="table" [count]="8" />
 }
 
 <details class="card how">

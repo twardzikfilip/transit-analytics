@@ -15,7 +15,7 @@ import {
 } from '../../shared/time-window/time-window';
 import { approachText, hourText, routesText, lostTime, nearText, waitText } from './hotspot-format';
 import { HotspotMap } from './hotspot-map';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 import { decimal } from '../../shared/format/number';
@@ -31,7 +31,7 @@ export const FIRST_ROWS = 25;
  */
 @Component({
   selector: 'app-hotspots',
-  imports: [Skeleton, LocalDatePipe, HotspotMap, TimeWindowPicker],
+  imports: [Loading, LocalDatePipe, HotspotMap, TimeWindowPicker],
   templateUrl: './hotspots.html',
   styleUrl: './hotspots.scss',
 })

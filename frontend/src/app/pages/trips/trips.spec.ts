@@ -290,7 +290,7 @@ describe('Trips page', () => {
       [{ provide: TripRunApi, useValue: { detail: () => throwError(() => new Error('500')) } }],
     );
     expect(el.querySelector('app-trip-map')).not.toBeNull();
-    expect(el.querySelector('app-trip-map app-skeleton')).toBeNull();
+    expect(el.querySelector('app-trip-map app-loading')).toBeNull();
   });
 
   it('colours the path between reports by the delay at the first, broken where the bus changes or vanished', () => {

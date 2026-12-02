@@ -1,4 +1,8 @@
-import { Component, ElementRef, computed, inject, input, output, signal } from '@angular/core';
+import { Component, computed, input, output } from '@angular/core';
+import { MatButton } from '@angular/material/button';
+import { MatOption } from '@angular/material/core';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect, MatSelectTrigger } from '@angular/material/select';
 import { t } from '../../core/i18n/t';
 /** An operator to choose, with how many vehicles it has. */
 export interface AgencyOption {
@@ -27,103 +31,53 @@ export function toggleAgency(options: AgencyOption[], selected: string[], name: 
 }
 
 /**
- * A dropdown of checkboxes, one per operator, choosing whose vehicles the page includes. At least one stays
- * chosen. Closes on Escape or a click outside.
+ * A Material multiple select, one option per operator with its vehicle count, choosing whose vehicles the page
+ * includes. At least one stays chosen (the last one can't be unticked); "All operators" chooses them all again.
  */
 @Component({
   selector: 'app-agency-picker',
+  imports: [MatFormField, MatLabel, MatSelect, MatSelectTrigger, MatOption, MatButton],
   template: `
-    <button
-      type="button"
-      class="toggle"
-      [class.active]="selected().length > 0"
-      aria-haspopup="true"
-      [attr.aria-expanded]="open()"
-      (click)="open.set(!open())"
-    >
-      {{ label() }} <span aria-hidden="true">▾</span>
-    </button>
-    @if (open()) {
-      <fieldset class="panel">
-        <legend class="sr-only">{{ t('time.operatorsToInclude') }}</legend>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <mat-label>{{ t('time.operators') }}</mat-label>
+      <mat-select
+        multiple
+        [value]="chosen()"
+        [aria-label]="t('time.operatorsToInclude')"
+        (selectionChange)="choose($event.value)"
+      >
+        <mat-select-trigger>{{ label() }}</mat-select-trigger>
         @for (o of options(); track o.name) {
-          <label class="checkbox">
-            <input
-              type="checkbox"
-              [checked]="isChosen(o.name)"
-              [disabled]="isChosen(o.name) && chosenCount() === 1"
-              (change)="toggle(o.name)"
-            />
-            {{ o.name }} <span class="muted">{{ o.vehicles }}</span>
-          </label>
-        } @empty {
-          <span class="muted">{{ t('time.noOperators') }}</span>
+          <mat-option [value]="o.name" [disabled]="isChosen(o.name) && chosenCount() === 1">
+            <span class="name">{{ o.name }}</span> <span class="count">{{ o.vehicles }}</span>
+          </mat-option>
         }
-        @if (selected().length) {
-          <button type="button" class="all" (click)="changed.emit([])">
-            {{ t('time.selectAll') }}
-          </button>
-        }
-      </fieldset>
+      </mat-select>
+    </mat-form-field>
+    @if (selected().length) {
+      <button matButton type="button" class="all" (click)="changed.emit([])">
+        {{ t('time.selectAll') }}
+      </button>
     }
   `,
   styles: `
     :host {
-      position: relative;
-      display: inline-block;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
     }
-
-    .panel {
-      position: absolute;
-      z-index: 10;
-      top: calc(100% + 4px);
-      left: 0;
-      min-width: 220px;
-      margin: 0;
-      padding: 0.5rem 0.75rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-float);
+    mat-form-field {
+      width: 13rem;
     }
-
-    label.checkbox {
-      gap: 0.5rem;
-      overflow-wrap: anywhere;
-      cursor: pointer;
-    }
-
-    label .muted {
-      margin-left: auto;
+    .count {
+      margin-left: 0.5rem;
+      color: var(--muted);
       font-variant-numeric: tabular-nums;
     }
-
-    .all {
-      align-self: start;
-      padding: 0.2rem 0.6rem;
-      font-size: 0.85rem;
-    }
-
-    /* On narrow screens the page column is too narrow for a floating panel: it opens in place, below the button. */
-    @media (max-width: 700px) {
-      .panel {
-        position: static;
-        min-width: 0;
-        margin-top: 4px;
-      }
-    }
   `,
-  host: {
-    '(document:click)': 'closeOutside($event)',
-    '(keydown.escape)': 'open.set(false)',
-  },
 })
 export class AgencyPicker {
   protected readonly t = t;
-  private readonly host = inject(ElementRef<HTMLElement>);
 
   /** Operators to choose from, with their vehicle counts. */
   readonly options = input.required<AgencyOption[]>();
@@ -131,21 +85,27 @@ export class AgencyPicker {
   readonly selected = input.required<string[]>();
   readonly changed = output<string[]>();
 
-  protected readonly open = signal(false);
   protected readonly label = computed(() => pickerLabel(this.options(), this.selected()));
-  protected readonly chosenCount = computed(
-    () => this.options().filter((o) => this.isChosen(o.name)).length,
+  /** The ticked options: all of them when none is chosen. */
+  protected readonly chosen = computed(() =>
+    this.selected().length ? this.selected() : this.options().map((o) => o.name),
   );
+  protected readonly chosenCount = computed(() => this.chosen().length);
 
   protected isChosen(name: string): boolean {
-    return !this.selected().length || this.selected().includes(name);
+    return this.chosen().includes(name);
   }
 
-  protected toggle(name: string): void {
-    this.changed.emit(toggleAgency(this.options(), this.selected(), name));
-  }
-
-  protected closeOutside(event: Event): void {
-    if (!this.host.nativeElement.contains(event.target as Node)) this.open.set(false);
+  /** The ticked operators after a change: empty (all) when every one is ticked. */
+  protected choose(names: string[]): void {
+    if (!names.length) return;
+    const all = this.options().every((o) => names.includes(o.name));
+    this.changed.emit(
+      all
+        ? []
+        : this.options()
+            .map((o) => o.name)
+            .filter((n) => names.includes(n)),
+    );
   }
 }

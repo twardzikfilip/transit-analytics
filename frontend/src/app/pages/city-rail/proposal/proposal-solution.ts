@@ -12,7 +12,7 @@ import {
 import { t } from '../../../core/i18n/t';
 import { LocalDatePipe, LocalNumberPipe } from '../../../shared/i18n/locale-pipes';
 import { VARIANT_COLORS } from '../../../shared/palette';
-import { Skeleton } from '../../../shared/skeleton/skeleton';
+import { Loading } from '../../../shared/ui/loading';
 import { injectSetQuery } from '../../../shared/url-query';
 import { CityRailActions } from '../../../store/city-rail/city-rail.actions';
 import { cityRailFeature } from '../../../store/city-rail/city-rail.reducer';
@@ -43,7 +43,7 @@ interface ColoredRoute extends ProposalRoute {
  */
 @Component({
   selector: 'app-proposal-solution',
-  imports: [LocalDatePipe, LocalNumberPipe, ProposalMap, Skeleton],
+  imports: [LocalDatePipe, LocalNumberPipe, ProposalMap, Loading],
   templateUrl: './proposal-solution.html',
   styleUrls: ['./proposal-pages.scss', './proposal-solution.scss'],
 })

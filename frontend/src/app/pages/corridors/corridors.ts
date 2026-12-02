@@ -5,7 +5,7 @@ import { CorridorsActions } from '../../store/corridors/corridors.actions';
 import { corridorsFeature } from '../../store/corridors/corridors.reducer';
 import { LoadMap } from './load-map';
 import { CorridorTable } from './corridor-table';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { t } from '../../core/i18n/t';
 
 /**
@@ -14,7 +14,7 @@ import { t } from '../../core/i18n/t';
  */
 @Component({
   selector: 'app-corridors',
-  imports: [Skeleton, LoadMap, CorridorTable],
+  imports: [Loading, LoadMap, CorridorTable],
   templateUrl: './corridors.html',
   styleUrl: './corridors.scss',
 })

@@ -1,3 +1,5 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
@@ -302,8 +304,8 @@ describe('Fleet page', () => {
   const URL = { from: '2026-11-10T12:00', to: '2026-11-17T12:00' };
   const WINDOW = { from: new Date(URL.from).toISOString(), to: new Date(URL.to).toISOString() };
 
-  it('loads the window and operators in the URL and shows the tiles and every bus', () => {
-    const { el, store } = renderPage(
+  it('loads the window and operators in the URL and shows the tiles and every bus', async () => {
+    const { el, store, fixture } = renderPage(
       Fleet,
       stateAfter(fleetFeature, FleetActions.loaded({ report: report() })),
       { ...URL, agency: 'BKM' },
@@ -344,7 +346,10 @@ describe('Fleet page', () => {
     expect(order).toEqual(['DIV', 'APP-TIME-WINDOW']);
     expect(el.querySelector('.detail')).toBeNull();
     expect(TestBed.inject(PageBack).link()).toBeNull();
-    expect(text(el.querySelector('app-agency-picker'))).toContain('BKM');
+    const operators = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatSelectHarness.with({ selector: 'app-agency-picker mat-select' }),
+    );
+    expect(await operators.getValueText()).toBe('BKM');
   });
 
   it('searches for a bus and shows it, loading it for the window', () => {
@@ -606,7 +611,7 @@ describe('Fleet page', () => {
       ),
       URL,
     );
-    // The progress bar and skeletons tell it loads; no text.
+    // The progress bars tell it loads; no text.
     expect(text(el)).not.toContain('Loading');
     expect(text(el.querySelector('.tile .mini-list'))).toBe('No bus in service in this window.');
     expect(text(el)).toContain('No buses.');

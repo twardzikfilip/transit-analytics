@@ -5,7 +5,7 @@ import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
 import { t } from '../../core/i18n/t';
 import { VARIANT_COLORS } from '../../shared/palette';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { injectSetQuery } from '../../shared/url-query';
 import { CityRailActions } from '../../store/city-rail/city-rail.actions';
 import { cityRailFeature } from '../../store/city-rail/city-rail.reducer';
@@ -20,7 +20,7 @@ import { RouteTable } from './route-table';
  */
 @Component({
   selector: 'app-city-rail',
-  imports: [RailBusTable, RailMap, RouteTable, Skeleton],
+  imports: [RailBusTable, RailMap, RouteTable, Loading],
   templateUrl: './city-rail.html',
   styleUrl: './city-rail.scss',
 })

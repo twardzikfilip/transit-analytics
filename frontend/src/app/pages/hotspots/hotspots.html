@@ -132,6 +132,6 @@
     </ul>
   </details>
 } @else if (loading()) {
-  <app-skeleton kind="map" height="420px" [label]="t('hotspots.loading')" />
-  <app-skeleton kind="table" [count]="8" />
+  <app-loading kind="map" height="420px" [label]="t('hotspots.loading')" />
+  <app-loading kind="table" [count]="8" />
 }

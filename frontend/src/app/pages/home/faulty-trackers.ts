@@ -5,7 +5,7 @@ import { catchError, map, of } from 'rxjs';
 import { TripAnomalyApi } from '../../core/api/api.services';
 import { FaultyTracker, FaultyTrackers as Report } from '../../core/models/models';
 import { RouteBadge } from '../../shared/route-kind/route-kinds';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { shareOf } from '../../shared/format/number';
 import { t, tn } from '../../core/i18n/t';
@@ -25,7 +25,7 @@ export function trackerTrips(f: FaultyTracker): string {
  */
 @Component({
   selector: 'app-faulty-trackers',
-  imports: [RouterLink, RouteBadge, Skeleton, LocalDatePipe],
+  imports: [RouterLink, RouteBadge, Loading, LocalDatePipe],
   template: `
     @if (report(); as r) {
       <details
@@ -74,7 +74,7 @@ export function trackerTrips(f: FaultyTracker): string {
       </details>
     } @else if (loading()) {
       <section class="card tile">
-        <app-skeleton kind="lines" [count]="3" [label]="t('home.trackers.loading')" />
+        <app-loading kind="lines" [count]="3" [label]="t('home.trackers.loading')" />
       </section>
     }
   `,

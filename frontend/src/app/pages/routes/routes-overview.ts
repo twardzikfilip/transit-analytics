@@ -8,7 +8,7 @@ import { routeDetailFeature } from '../../store/route-detail/route-detail.reduce
 import { routeTable } from './format';
 import { RouteChooser } from './route-chooser';
 import { periodsText, ranked, rankings } from './rankings';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { t } from '../../core/i18n/t';
 import { RouteBadge } from '../../shared/route-kind/route-kinds';
 
@@ -19,7 +19,7 @@ import { RouteBadge } from '../../shared/route-kind/route-kinds';
  */
 @Component({
   selector: 'app-routes-overview',
-  imports: [RouteBadge, Skeleton, RouteChooser, RouterLink],
+  imports: [RouteBadge, Loading, RouteChooser, RouterLink],
   templateUrl: './routes-overview.html',
   styleUrl: './routes-overview.scss',
 })

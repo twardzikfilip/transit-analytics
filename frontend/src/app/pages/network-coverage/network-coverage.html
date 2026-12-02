@@ -5,8 +5,8 @@
 </div>
 
 @if (loading()) {
-  <app-skeleton kind="tiles" [count]="4" [label]="t('coverage.working')" />
-  <app-skeleton kind="map" height="480px" />
+  <app-loading kind="tiles" [count]="4" [label]="t('coverage.working')" />
+  <app-loading kind="map" height="480px" />
 } @else if (data(); as d) {
   @for (c of d.coverages; track c.radiusMeters) {
     <section class="radius" [attr.aria-labelledby]="'coverage-' + c.radiusMeters">

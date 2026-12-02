@@ -8,7 +8,7 @@ import { gtfsImportFeature } from '../../store/gtfs-import/gtfs-import.reducer';
 import { VersionsActions } from '../../store/versions/versions.actions';
 import { versionsFeature } from '../../store/versions/versions.reducer';
 import { APP_RELEASED, APP_VERSION } from '../../core/version';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { ThemeSwitch } from './theme-switch';
 import { angularLocale, t } from '../../core/i18n/t';
 import { LocalDatePipe, LocalNumberPipe } from '../../shared/i18n/locale-pipes';
@@ -24,7 +24,7 @@ import { GtfsFeed } from '../../core/models/models';
     KeyValuePipe,
     ThemeSwitch,
     LanguagePicker,
-    Skeleton,
+    Loading,
   ],
   template: `
     <div class="card">
@@ -64,7 +64,7 @@ import { GtfsFeed } from '../../core/models/models';
           </dd>
         } @else if (loadingVersions()) {
           <dt>{{ t('settings.versionRecorder') }}</dt>
-          <dd><app-skeleton kind="lines" [count]="1" /></dd>
+          <dd><app-loading kind="lines" [count]="1" /></dd>
         }
       </dl>
     </section>
@@ -107,7 +107,7 @@ import { GtfsFeed } from '../../core/models/models';
           </tbody>
         </table>
       } @else {
-        <app-skeleton kind="lines" [count]="5" />
+        <app-loading kind="lines" [count]="5" />
       }
 
       @if (result(); as r) {

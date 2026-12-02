@@ -119,7 +119,8 @@
     "notAllowed": "Non autorisé ({{status}})",
     "notFound": "Introuvable ({{status}})",
     "refused": "Requête refusée ({{status}})",
-    "serverError": "Erreur du serveur ({{status}})"
+    "serverError": "Erreur du serveur ({{status}})",
+    "close": "Fermer"
   },
   "common": {
     "days": {
@@ -152,7 +153,8 @@
     "someOperators": "{{count}} exploitants sur {{total}}",
     "operatorsToInclude": "Exploitants inclus",
     "noOperators": "Aucun exploitant à choisir.",
-    "selectAll": "Tout sélectionner"
+    "selectAll": "Tout sélectionner",
+    "operators": "Opérateurs"
   },
   "pager": {
     "first": "Première page",

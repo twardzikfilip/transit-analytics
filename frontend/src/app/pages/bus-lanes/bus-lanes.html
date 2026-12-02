@@ -235,6 +235,6 @@
     </ul>
   </details>
 } @else if (loading()) {
-  <app-skeleton kind="table" [count]="6" [label]="t('busLanes.loading')" />
-  <app-skeleton kind="chart" />
+  <app-loading kind="table" [count]="6" [label]="t('busLanes.loading')" />
+  <app-loading kind="chart" />
 }

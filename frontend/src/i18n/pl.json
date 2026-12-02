@@ -119,7 +119,8 @@
     "notAllowed": "Brak dostępu ({{status}})",
     "notFound": "Nie znaleziono ({{status}})",
     "refused": "Żądanie odrzucone ({{status}})",
-    "serverError": "Błąd serwera ({{status}})"
+    "serverError": "Błąd serwera ({{status}})",
+    "close": "Zamknij"
   },
   "common": {
     "days": {
@@ -153,7 +154,8 @@
     "someOperators": "{{count}} z {{total}} przewoźników",
     "operatorsToInclude": "Uwzględnieni przewoźnicy",
     "noOperators": "Brak przewoźników do wyboru.",
-    "selectAll": "Zaznacz wszystkich"
+    "selectAll": "Zaznacz wszystkich",
+    "operators": "Przewoźnicy"
   },
   "pager": {
     "first": "Pierwsza strona",

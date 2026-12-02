@@ -189,9 +189,9 @@ describe('Routes page parts', () => {
     expect(
       text(render(RouteVehiclesSection, { vehicles: { ...vehicles, switches: [] } })),
     ).toContain('Every brigade kept the same bus all day');
-    // Loading: a skeleton, no text.
+    // Loading: a loading bar, no text.
     const loading = render(RouteVehiclesSection, { vehicles: null, loading: true });
-    expect(loading.querySelector('app-skeleton')).not.toBeNull();
+    expect(loading.querySelector('app-loading')).not.toBeNull();
     expect(text(loading)).not.toContain('Loading');
   });
 

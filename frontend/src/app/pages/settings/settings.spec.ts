@@ -109,13 +109,13 @@ describe('Settings page', () => {
     expect(buttons.map(text)).toEqual(['Import', 'Importing…', 'Import']);
   });
 
-  it('shows a skeleton until the feeds are loaded', () => {
+  it('shows a loading bar until the feeds are loaded', () => {
     const loading = renderPage(Settings, {
       ...signedIn('ADMIN'),
       ...stateAfter(versionsFeature),
       ...stateAfter(gtfsImportFeature),
     }).el;
-    expect(loading.querySelector('.gtfs app-skeleton')).not.toBeNull();
+    expect(loading.querySelector('.gtfs app-loading')).not.toBeNull();
   });
 
   it('leaves a failed import to the toast: nothing of it on the page', () => {

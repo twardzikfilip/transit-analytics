@@ -320,7 +320,7 @@ describe('City rail proposal', () => {
     );
     expect(el.querySelector('.controls select')).not.toBeNull();
     expect(el.querySelector('table.lines')).toBeNull();
-    expect(el.querySelector('app-skeleton')).not.toBeNull();
+    expect(el.querySelector('app-loading')).not.toBeNull();
   });
 
   it('says so while the trains are not loaded', () => {

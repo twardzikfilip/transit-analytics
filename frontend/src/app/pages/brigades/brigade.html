@@ -100,7 +100,7 @@
     </details>
   }
 } @else if (loadingDay()) {
-  <app-skeleton kind="tiles" [count]="6" [label]="t('brigades.loadingDay')" />
-  <app-skeleton kind="chart" height="160px" />
-  <app-skeleton kind="table" [count]="10" />
+  <app-loading kind="tiles" [count]="6" [label]="t('brigades.loadingDay')" />
+  <app-loading kind="chart" height="160px" />
+  <app-loading kind="table" [count]="10" />
 }

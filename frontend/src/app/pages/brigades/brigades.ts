@@ -6,7 +6,7 @@ import { BrigadeAgency, BrigadeRef } from '../../core/models/models';
 import { injectSetQuery } from '../../shared/url-query';
 import { BrigadesActions } from '../../store/brigades/brigades.actions';
 import { brigadesFeature } from '../../store/brigades/brigades.reducer';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { t } from '../../core/i18n/t';
 import { RouteBadge } from '../../shared/route-kind/route-kinds';
 
@@ -17,7 +17,7 @@ import { RouteBadge } from '../../shared/route-kind/route-kinds';
  */
 @Component({
   selector: 'app-brigades',
-  imports: [RouteBadge, Skeleton],
+  imports: [RouteBadge, Loading],
   templateUrl: './brigades.html',
   styleUrl: './brigades.scss',
 })

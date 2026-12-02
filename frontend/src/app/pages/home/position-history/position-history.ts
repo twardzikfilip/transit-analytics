@@ -21,7 +21,7 @@ import {
 import { bandRows, formatShare, windowLabel } from './delay-bands';
 import { RouteActivity } from '../../../core/models/models';
 import { RouteBadge } from '../../../shared/route-kind/route-kinds';
-import { Skeleton } from '../../../shared/skeleton/skeleton';
+import { Loading } from '../../../shared/ui/loading';
 import { LocalDatePipe, LocalNumberPipe } from '../../../shared/i18n/locale-pipes';
 import { t, tn } from '../../../core/i18n/t';
 
@@ -63,14 +63,7 @@ export function readAgency(params: ParamMap): string | null {
  */
 @Component({
   selector: 'app-position-history',
-  imports: [
-    Skeleton,
-    TimeSeriesChart,
-    LocalNumberPipe,
-    LocalDatePipe,
-    TimeWindowPicker,
-    RouteBadge,
-  ],
+  imports: [Loading, TimeSeriesChart, LocalNumberPipe, LocalDatePipe, TimeWindowPicker, RouteBadge],
   templateUrl: './position-history.html',
   styleUrl: './position-history.scss',
 })

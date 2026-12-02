@@ -13,7 +13,7 @@ import {
   WHITE,
   delayColor,
 } from '../../shared/palette';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { departureDelayText } from '../brigades/brigade-format';
 import { t } from '../../core/i18n/t';
 
@@ -67,10 +67,10 @@ export function stopTooltip(stop: TripDetailStop, total: number): string {
  */
 @Component({
   selector: 'app-trip-map',
-  imports: [Skeleton],
+  imports: [Loading],
   template: `
     @if (detail() === undefined) {
-      <app-skeleton kind="lines" [count]="3" [label]="t('trips.map.loading')" />
+      <app-loading kind="lines" [count]="3" [label]="t('trips.map.loading')" />
     } @else if (detail() && !detail()!.points.length) {
       <p class="muted">{{ t('trips.map.none') }}</p>
     }

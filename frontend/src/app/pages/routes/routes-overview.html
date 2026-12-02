@@ -1,6 +1,6 @@
 <!-- Lines to pick: a row per kind of line, a column per geometry; thicker and darker buttons carry more. -->
 @if (!routes().length && !error()) {
-  <app-skeleton kind="chips" [count]="48" [label]="t('routes.loadingLines')" />
+  <app-loading kind="chips" [count]="48" [label]="t('routes.loadingLines')" />
 } @else {
   <app-route-chooser [table]="table()" (choose)="open($event)" />
 }
@@ -9,7 +9,7 @@
 @if (!stats() && loadingStats()) {
   <div class="rankings">
     @for (i of [1, 2, 3, 4, 5, 6, 7, 8]; track i) {
-      <app-skeleton kind="card" [count]="6" height="0px" [label]="t('routes.loadingRankings')" />
+      <app-loading kind="card" [count]="6" height="0px" [label]="t('routes.loadingRankings')" />
     }
   </div>
 }

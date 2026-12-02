@@ -20,7 +20,7 @@ import { RouteHeatmap } from './route-heatmap';
 import { MIN_MAP_RUNS, StretchMap } from './stretch-map';
 import { TripProfile } from './trip-profile';
 import { int, percent } from '../../shared/format/number';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 import { RouteBadge } from '../../shared/route-kind/route-kinds';
@@ -61,7 +61,7 @@ export const DEFAULT_PRESET = '1w';
   selector: 'app-delay-generation',
   imports: [
     RouteBadge,
-    Skeleton,
+    Loading,
     LocalDatePipe,
     RouteHeatmap,
     StretchMap,

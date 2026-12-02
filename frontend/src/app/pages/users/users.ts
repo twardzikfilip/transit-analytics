@@ -7,7 +7,7 @@ import { UsersActions } from '../../store/users/users.actions';
 import { usersFeature } from '../../store/users/users.reducer';
 import { Icon } from '../../shared/icons/icon';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { t } from '../../core/i18n/t';
 import { DeleteUserDialog } from './delete-user-dialog';
 import { NewUserDialog, NewUserData } from './new-user-dialog';
@@ -15,7 +15,7 @@ import { NewUserDialog, NewUserData } from './new-user-dialog';
 /** Users (admins only): every user with their role; add one in a dialog, or delete one (not yourself). */
 @Component({
   selector: 'app-users',
-  imports: [Icon, LocalDatePipe, Skeleton],
+  imports: [Icon, LocalDatePipe, Loading],
   templateUrl: './users.html',
   styleUrl: './users.scss',
 })

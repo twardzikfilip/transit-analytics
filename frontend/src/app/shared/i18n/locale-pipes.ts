@@ -26,3 +26,8 @@ export class LocalNumberPipe implements PipeTransform {
     return formatNumber(Number(value), angularLocale(), digitsInfo);
   }
 }
+
+/** A number in the language shown, for code ("1,234" / "1 234"). */
+export function formatLocalNumber(value: number, digitsInfo?: string): string {
+  return formatNumber(value, angularLocale(), digitsInfo);
+}
