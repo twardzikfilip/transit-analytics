@@ -17,7 +17,9 @@ import { DEFAULT_PRESET, fleetQuery, loadReport, openVehicle } from './fleet';
 import { dailyBars, dayLabel, hoursAxis, isShortWindow, timelineRows } from './fleet-format';
 import { RunTimeline } from './run-timeline';
 import { VehicleSearch } from './vehicle-search';
-import { Loading } from '../../shared/ui/loading';
+import { MatButton } from '@angular/material/button';
+import { MatTableModule } from '@angular/material/table';
+import { Card, Loading, Tag } from '../../shared/ui';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 import { decimal } from '../../shared/format/number';
@@ -39,6 +41,10 @@ import { RouteBadge } from '../../shared/route-kind/route-kinds';
     RunTimeline,
     IncidentStory,
     VehicleSearch,
+    Card,
+    Tag,
+    MatButton,
+    MatTableModule,
   ],
   templateUrl: './vehicle.html',
   styleUrl: './fleet.scss',
@@ -105,6 +111,9 @@ export class VehiclePage {
         this.store.dispatch(FleetActions.loadVehicle({ id, window: windowQuery(q.window) }));
       });
   }
+
+  protected readonly incidentColumns = ['day', 'departure', 'line', 'what', 'seen'];
+  protected readonly hasStory = (_: number, i: VehicleIncident) => i.timeline.length > 0;
 
   protected storyOpen(i: VehicleIncident): boolean {
     return i.timeline.length > 0 && !this.folded().has(i.scheduledDeparture + i.kind);

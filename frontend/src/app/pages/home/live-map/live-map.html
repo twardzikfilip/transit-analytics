@@ -19,52 +19,66 @@
     }
   </span>
 </div>
-<div class="filters">
-  <label>
-    {{ t('live.operator') }}
-    <select class="agency" [value]="agency()" (change)="setAgency($any($event.target).value)">
-      <option value="">{{ t('live.allOperators') }}</option>
+<app-filter-bar class="filters">
+  <mat-form-field appearance="outline">
+    <mat-label>{{ t('live.operator') }}</mat-label>
+    <mat-select class="agency" [value]="agency()" (selectionChange)="setAgency($event.value)">
+      <mat-option value="">{{ t('live.allOperators') }}</mat-option>
       @for (a of agencies(); track a) {
-        <option [value]="a" [selected]="a === agency()">{{ a }}</option>
+        <mat-option [value]="a">{{ a }}</mat-option>
       }
-    </select>
-  </label>
-  <label>
-    {{ t('live.lines') }}
-    <select class="line-type" (change)="setRouteType($any($event.target).value)">
-      <option value="" [selected]="routeType() === null">{{ t('live.allLines') }}</option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>{{ t('live.lines') }}</mat-label>
+    <mat-select
+      class="line-type"
+      [value]="routeType() ?? ''"
+      (selectionChange)="setRouteType($event.value)"
+    >
+      <mat-option value="">{{ t('live.allLines') }}</mat-option>
       @for (type of routeTypes; track type.key) {
-        <option [value]="type.key" [selected]="type.key === routeType()">
-          {{ t(type.label) }}
-        </option>
+        <mat-option [value]="type.key">{{ t(type.label) }}</mat-option>
       }
-    </select>
-  </label>
-  <label class="delay">
-    {{ t('live.delayOver') }}
-    <span class="input-with-unit">
-      <input
-        type="number"
-        min="0"
-        step="1"
-        inputmode="numeric"
-        [placeholder]="t('live.any')"
-        [attr.aria-label]="t('live.delayInput')"
-        [value]="minDelay() ?? ''"
-        (input)="setMinDelay($any($event.target).value)"
-      />
-      {{ t('live.min') }}
-    </span>
-  </label>
-  @for (preset of [2, 5, 10]; track preset) {
-    <button type="button" [class.active]="minDelay() === preset" (click)="setMinDelay('' + preset)">
-      {{ t('live.over', { n: preset }) }}
-    </button>
-  }
-  <button type="button" class="reset" [disabled]="!filtering()" (click)="resetFilters()">
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" class="delay">
+    <mat-label>{{ t('live.delayOver') }}</mat-label>
+    <input
+      matInput
+      type="number"
+      min="0"
+      step="1"
+      inputmode="numeric"
+      [placeholder]="t('live.any')"
+      [attr.aria-label]="t('live.delayInput')"
+      [value]="minDelay() ?? ''"
+      (input)="setMinDelay($any($event.target).value)"
+    />
+    <span matTextSuffix>{{ t('live.min') }}</span>
+  </mat-form-field>
+  <mat-button-toggle-group
+    class="delay-presets"
+    hideSingleSelectionIndicator
+    [value]="minDelay()"
+    [attr.aria-label]="t('live.delayOver')"
+  >
+    @for (preset of [2, 5, 10]; track preset) {
+      <mat-button-toggle [value]="preset" (change)="setMinDelay('' + preset)">
+        {{ t('live.over', { n: preset }) }}
+      </mat-button-toggle>
+    }
+  </mat-button-toggle-group>
+  <button
+    matButton="outlined"
+    type="button"
+    class="reset"
+    [disabled]="!filtering()"
+    (click)="resetFilters()"
+  >
     {{ t('live.reset') }}
   </button>
-</div>
+</app-filter-bar>
 <div #map class="map"></div>
 <app-legend class="legend muted" [attr.aria-label]="t('live.mapLegend')">
   <span class="group">

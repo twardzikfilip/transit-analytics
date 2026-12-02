@@ -4,7 +4,7 @@
 </app-time-window>
 
 @if (shown(); as d) {
-  <section class="card detail" [class.loading]="loadingVehicle()">
+  <app-card class="detail" [class.loading]="loadingVehicle()">
     <div class="detail-header">
       <span class="badge">{{ d.vehicle.number }}</span>
       @if (logo(); as src) {
@@ -48,67 +48,72 @@
     }
 
     <h4>{{ t('fleet.abnormal') }}</h4>
-    <div class="data-table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>{{ t('fleet.col.day') }}</th>
-            <th>{{ t('fleet.col.departure') }}</th>
-            <th>{{ t('fleet.col.line') }}</th>
-            <th>{{ t('fleet.col.what') }}</th>
-            <th>{{ t('fleet.col.seen') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (i of d.incidents; track i.scheduledDeparture + i.kind) {
-            <tr>
-              <td class="nowrap">{{ dayLabel(i.day) }}</td>
-              <td>{{ time(i.scheduledDeparture) }}</td>
-              <td class="nowrap">
-                <span class="route-badge" [appRouteBadge]="i.route">{{ i.route }}</span>
-                <span class="muted">{{ i.brigade }}</span>
-              </td>
-              <td>
-                <span
-                  class="tag"
-                  [class.danger]="i.kind === 'vehicle-changed'"
-                  [class.warning]="i.kind === 'missed'"
-                >
-                  {{ t(i.kind === 'vehicle-changed' ? 'fleet.busChanged' : 'fleet.missed') }}
-                </span>
-              </td>
-              <td>
-                {{ phrasesText(i.note) }}
-                @if (i.timeline.length) {
-                  <button
-                    type="button"
-                    class="story-toggle"
-                    [attr.aria-expanded]="storyOpen(i)"
-                    (click)="toggleStory(i)"
-                  >
-                    {{ storyOpen(i) ? '▾' : '▸' }} {{ t('fleet.timeline') }}
-                  </button>
-                }
-              </td>
-            </tr>
-            @if (storyOpen(i)) {
-              <tr class="story-row">
-                <td colspan="5">
-                  <app-incident-story [timeline]="i.timeline" [paths]="i.paths" />
-                </td>
-              </tr>
+    <div class="scroll">
+      <table mat-table class="incidents" multiTemplateDataRows [dataSource]="d.incidents">
+        <ng-container matColumnDef="day">
+          <th mat-header-cell *matHeaderCellDef>{{ t('fleet.col.day') }}</th>
+          <td mat-cell *matCellDef="let i" class="nowrap">{{ dayLabel(i.day) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="departure">
+          <th mat-header-cell *matHeaderCellDef>{{ t('fleet.col.departure') }}</th>
+          <td mat-cell *matCellDef="let i">{{ time(i.scheduledDeparture) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="line">
+          <th mat-header-cell *matHeaderCellDef>{{ t('fleet.col.line') }}</th>
+          <td mat-cell *matCellDef="let i" class="nowrap">
+            <span class="route-badge" [appRouteBadge]="i.route">{{ i.route }}</span>
+            <span class="muted">{{ i.brigade }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="what">
+          <th mat-header-cell *matHeaderCellDef>{{ t('fleet.col.what') }}</th>
+          <td mat-cell *matCellDef="let i">
+            <app-tag [tone]="i.kind === 'vehicle-changed' ? 'danger' : 'warning'">
+              {{ t(i.kind === 'vehicle-changed' ? 'fleet.busChanged' : 'fleet.missed') }}
+            </app-tag>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="seen">
+          <th mat-header-cell *matHeaderCellDef>{{ t('fleet.col.seen') }}</th>
+          <td mat-cell *matCellDef="let i">
+            {{ phrasesText(i.note) }}
+            @if (i.timeline.length) {
+              <button
+                matButton
+                type="button"
+                class="story-toggle"
+                [attr.aria-expanded]="storyOpen(i)"
+                (click)="toggleStory(i)"
+              >
+                {{ storyOpen(i) ? '▾' : '▸' }} {{ t('fleet.timeline') }}
+              </button>
             }
-          } @empty {
-            <tr>
-              <td colspan="5" class="muted">
-                {{ t('fleet.noTrouble') }}
-              </td>
-            </tr>
-          }
-        </tbody>
+          </td>
+        </ng-container>
+        <!-- A bus change's time line and map, on a row of its own under it while open. -->
+        <ng-container matColumnDef="story">
+          <td mat-cell *matCellDef="let i" [attr.colspan]="incidentColumns.length">
+            @if (storyOpen(i)) {
+              <app-incident-story [timeline]="i.timeline" [paths]="i.paths" />
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="incidentColumns"></tr>
+        <tr mat-row *matRowDef="let i; columns: incidentColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let i; columns: ['story']; when: hasStory"
+          class="story-row"
+          [class.open]="storyOpen(i)"
+        ></tr>
+        <tr class="mat-mdc-row mat-mdc-no-data-row" *matNoDataRow>
+          <td class="mat-mdc-cell muted" [attr.colspan]="incidentColumns.length">
+            {{ t('fleet.noTrouble') }}
+          </td>
+        </tr>
       </table>
     </div>
-  </section>
+  </app-card>
 } @else if (loadingVehicle()) {
   <app-loading kind="card" [count]="2" height="260px" [label]="t('fleet.loadingBus')" />
 }

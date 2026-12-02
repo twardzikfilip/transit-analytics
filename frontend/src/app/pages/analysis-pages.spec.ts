@@ -1,3 +1,5 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
@@ -391,7 +393,7 @@ describe('Position history rankings and dwell', () => {
 });
 
 describe('Position history controls', () => {
-  it('put the time range, a custom window, the line and the operator in the URL', () => {
+  it('put the time range, a custom window, the line and the operator in the URL', async () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date(2026, 10, 16, 12, 0, 30));
     const { el, fixture } = renderPage(
@@ -423,19 +425,24 @@ describe('Position history controls', () => {
       ...merge({ range: null, from: '2026-11-16T08:00', to: '2026-11-16T12:00' }),
     );
 
-    const agency = el.querySelector('select.agency') as HTMLSelectElement;
-    expect([...agency.options].map(text)).toEqual(['All operators', 'BKM', 'TUROSN']);
-    expect(agency.value).toBe('BKM');
-    agency.value = 'TUROSN';
-    agency.dispatchEvent(new Event('change'));
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const agency = await loader.getHarness(
+      MatSelectHarness.with({ selector: 'mat-select.agency' }),
+    );
+    expect(await agency.getValueText()).toBe('BKM');
+    await agency.open();
+    expect(await Promise.all((await agency.getOptions()).map((o) => o.getText()))).toEqual([
+      'All operators',
+      'BKM',
+      'TUROSN',
+    ]);
+    await agency.clickOptions({ text: 'TUROSN' });
     expect(navigate).toHaveBeenLastCalledWith(...merge({ agency: 'TUROSN', route: null }));
-    agency.value = 'all';
-    agency.dispatchEvent(new Event('change'));
+    await agency.clickOptions({ text: 'All operators' });
     expect(navigate).toHaveBeenLastCalledWith(...merge({ agency: 'all', route: null }));
 
-    const route = el.querySelectorAll('select:not(.window-preset)')[1] as HTMLSelectElement;
-    route.value = '';
-    route.dispatchEvent(new Event('change'));
+    const route = await loader.getHarness(MatSelectHarness.with({ selector: 'mat-select.route' }));
+    await route.clickOptions({ text: 'All lines' });
     expect(navigate).toHaveBeenLastCalledWith(...merge({ route: null }));
   });
 });
@@ -480,9 +487,9 @@ describe('Live map (Home)', () => {
     useValue: { schedule: () => of({ brigade: '', serviceDay: '', runs: [] }) },
   };
 
-  it('polls the live positions and filters them by delay and operator from the URL', () => {
+  it('polls the live positions and filters them by delay and operator from the URL', async () => {
     vi.useFakeTimers();
-    const { el, store, render } = renderPage(
+    const { el, store, render, fixture } = renderPage(
       LiveMap,
       live(
         position('230', 600),
@@ -500,37 +507,47 @@ describe('Live map (Home)', () => {
     expect(text(el.querySelector('.header .status'))).toContain(
       '1 of 4 vehicles (BKM, delayed over 5 min)',
     );
-    expect([...el.querySelectorAll('select.agency option')].map(text)).toEqual([
+    // Material's harness waits on real timers.
+    vi.useRealTimers();
+    const agency = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatSelectHarness.with({ selector: 'mat-select.agency' }),
+    );
+    await agency.open();
+    expect(await Promise.all((await agency.getOptions()).map((o) => o.getText()))).toEqual([
       'All operators',
       'BKM',
       'WSCHODEXPRESS',
     ]);
   });
 
-  it('puts the operator and the kind of line in the URL, and resets every filter', () => {
+  it('puts the operator and the kind of line in the URL, and resets every filter', async () => {
     const { el, fixture } = renderPage(LiveMap, live(position('230', 600)), { mapMinDelay: '5' }, [
       noSchedules,
     ]);
     const router = fixture.debugElement.injector.get(Router);
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
 
-    const select = el.querySelector('select.agency') as HTMLSelectElement;
-    select.value = 'BKM';
-    select.dispatchEvent(new Event('change'));
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const select = await loader.getHarness(
+      MatSelectHarness.with({ selector: 'mat-select.agency' }),
+    );
+    await select.clickOptions({ text: 'BKM' });
     expect(navigate).toHaveBeenLastCalledWith([], {
       queryParams: { mapAgency: 'BKM' },
       queryParamsHandling: 'merge',
     });
 
-    const routes = el.querySelector('select.line-type') as HTMLSelectElement;
-    expect([...routes.options].map((o) => o.textContent?.trim())).toEqual([
+    const routes = await loader.getHarness(
+      MatSelectHarness.with({ selector: 'mat-select.line-type' }),
+    );
+    await routes.open();
+    expect(await Promise.all((await routes.getOptions()).map((o) => o.getText()))).toEqual([
       'All lines',
       'Urban',
       'Suburban',
       'Regional (4xx)',
     ]);
-    routes.value = 'suburban';
-    routes.dispatchEvent(new Event('change'));
+    await routes.clickOptions({ text: 'Suburban' });
     expect(navigate).toHaveBeenLastCalledWith([], {
       queryParams: { mapRouteType: 'suburban' },
       queryParamsHandling: 'merge',

@@ -1,3 +1,4 @@
+import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { TestBed } from '@angular/core/testing';
@@ -352,7 +353,7 @@ describe('Fleet page', () => {
     expect(await operators.getValueText()).toBe('BKM');
   });
 
-  it('searches for a bus and shows it, loading it for the window', () => {
+  it('searches for a bus and shows it, loading it for the window', async () => {
     const { el, fixture, render } = renderPage(
       Fleet,
       stateAfter(fleetFeature, FleetActions.loaded({ report: report() })),
@@ -362,22 +363,26 @@ describe('Fleet page', () => {
       .spyOn(fixture.debugElement.injector.get(Router), 'navigate')
       .mockResolvedValue(true);
     const input = el.querySelector('.search input') as HTMLInputElement;
-    input.value = 'lion';
-    input.dispatchEvent(new Event('input'));
-    render();
-    const options = [...el.querySelectorAll('.matches button')];
-    expect(options.map(text)).toEqual(['1230MAN Lion’s City · BKM4.0 h']);
-    (options[0] as HTMLButtonElement).click();
+    const search =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(MatAutocompleteHarness);
+    await search.enterText('lion');
+    const options = await search.getOptions();
+    expect(await Promise.all(options.map((o) => o.getText()))).toEqual([
+      '1230MAN Lion’s City · BKM4.0 h',
+    ]);
+    await options[0].click();
     // Its own page, in the same window.
     const opened = (id: number) => [['/vehicles', id], { queryParamsHandling: 'preserve' }];
     expect(navigate).toHaveBeenLastCalledWith(...opened(2));
 
-    input.value = 'nothing';
-    input.dispatchEvent(new Event('input'));
+    await search.clear();
+    await search.enterText('nothing');
     render();
     expect(text(el.querySelector('.search'))).toContain('No bus matches “nothing”.');
-    input.value = '230';
-    input.dispatchEvent(new Event('input'));
+    // Enter, the suggestions closed: the best match.
+    await search.clear();
+    await search.enterText('230');
+    await search.blur();
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     expect(navigate).toHaveBeenLastCalledWith(...opened(1));
 
@@ -489,12 +494,9 @@ describe('Fleet page', () => {
       `Bus 230: standing still, ${localTime('2026-11-16T07:10:00Z')}–${localTime('2026-11-16T07:44:00Z')}`,
     );
     expect(parseFloat(bars[0].style.left)).toBeLessThan(parseFloat(bars[1].style.left));
-    expect([...story()!.querySelectorAll('app-incident-timeline .legend app-legend-item')].map(text)).toEqual([
-      'On the trip',
-      'Standing still',
-      'On its way, no brigade',
-      'On the brigade',
-    ]);
+    expect(
+      [...story()!.querySelectorAll('app-incident-timeline .legend app-legend-item')].map(text),
+    ).toEqual(['On the trip', 'Standing still', 'On its way, no brigade', 'On the brigade']);
     expect(story()!.querySelectorAll('.tick').length).toBeGreaterThan(1);
     // Both buses on a map: the replaced one in orange, ringed where last seen; the other in blue.
     const map = story()!.querySelector('app-path-map')!;

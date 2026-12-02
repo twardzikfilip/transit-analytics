@@ -39,7 +39,13 @@ import { cssColor } from '../../../shared/palette';
 import { injectCityBoundaries } from '../../../shared/map/city-boundaries';
 import { LocalDatePipe } from '../../../shared/i18n/locale-pipes';
 import { t, tn } from '../../../core/i18n/t';
-import { Legend, LegendItem } from '../../../shared/ui';
+import { FilterBar, Legend, LegendItem } from '../../../shared/ui';
+import { MatButton } from '@angular/material/button';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatOption } from '@angular/material/core';
+import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatSelect } from '@angular/material/select';
 
 const REFRESH_MS = 5000;
 /**
@@ -48,7 +54,21 @@ const REFRESH_MS = 5000;
  */
 @Component({
   selector: 'app-live-map',
-  imports: [LocalDatePipe, Legend, LegendItem],
+  imports: [
+    LocalDatePipe,
+    Legend,
+    LegendItem,
+    FilterBar,
+    MatButton,
+    MatButtonToggleGroup,
+    MatButtonToggle,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatSuffix,
+    MatSelect,
+    MatOption,
+  ],
   templateUrl: './live-map.html',
   styleUrl: './live-map.scss',
 })
