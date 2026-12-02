@@ -204,7 +204,9 @@
             <div class="scroll timetable-wrap">
               <table mat-table class="times" [dataSource]="way.stations">
                 <ng-container matColumnDef="station">
-                  <th mat-header-cell *matHeaderCellDef scope="col" class="corner"></th>
+                  <th mat-header-cell *matHeaderCellDef scope="col" class="corner">
+                    <span class="sr-only">{{ t('cityRail.proposal.station') }}</span>
+                  </th>
                   <th mat-cell *matCellDef="let s" scope="row">
                     {{ s.name }}
                     @if (s.kind === 'new' || s.kind === 'passed') {

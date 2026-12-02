@@ -153,7 +153,7 @@ describe('Brigades page', () => {
     const navigate = vi
       .spyOn(fixture.debugElement.injector.get(Router), 'navigate')
       .mockResolvedValue(true);
-    (el.querySelectorAll('.brigade-chips mat-chip-option button')[1] as HTMLButtonElement).click();
+    (el.querySelectorAll('.brigade-chips button')[1] as HTMLButtonElement).click();
     expect(navigate).toHaveBeenCalledWith(['/brigades', '103-05'], {
       queryParams: { agency: 'BKM' },
     });
@@ -188,7 +188,7 @@ describe('Brigades page', () => {
     const routes = [...el.querySelectorAll('.brigade-lines dt .route-badge')];
     expect(routes.map(text)).toEqual(['16', '103']);
     expect(routes.map((l) => l.getAttribute('aria-label'))).toEqual(['Line 16', 'Line 103']);
-    expect([...el.querySelectorAll('.brigade-chips mat-chip-option')].map(text)).toEqual([
+    expect([...el.querySelectorAll('.brigade-chips button')].map(text)).toEqual([
       '016-02',
       '103-05',
     ]);

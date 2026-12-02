@@ -39,7 +39,9 @@
               "src/theme.scss",
               "src/styles.scss"
             ],
-            "allowedCommonJsDependencies": ["leaflet"]
+            "allowedCommonJsDependencies": [
+              "leaflet"
+            ]
           },
           "configurations": {
             "production": {
@@ -89,17 +91,50 @@
         "test": {
           "builder": "@angular/build:unit-test",
           "options": {
-            "coverageInclude": ["src/app/**/*.ts"],
-            "coverageExclude": ["src/app/**/*.spec.ts", "src/app/testing/**"],
-            "coverageReporters": ["text-summary", "html", "lcovonly"],
+            "coverageInclude": [
+              "src/app/**/*.ts"
+            ],
+            "coverageExclude": [
+              "src/app/**/*.spec.ts",
+              "src/app/testing/**"
+            ],
+            "coverageReporters": [
+              "text-summary",
+              "html",
+              "lcovonly"
+            ],
             "coverageThresholds": {
               "statements": 82,
               "branches": 74,
               "functions": 76,
               "lines": 82
             },
-            "setupFiles": ["src/test-setup.ts"],
+            "setupFiles": [
+              "src/test-setup.ts"
+            ],
             "providersFile": "src/test-providers.ts"
+          }
+        },
+        "storybook": {
+          "builder": "@storybook/angular-vite:start-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "frontend:build",
+            "tsConfig": ".storybook/tsconfig.json",
+            "compodoc": false,
+            "zoneless": true,
+            "port": 6006
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular-vite:build-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "frontend:build",
+            "tsConfig": ".storybook/tsconfig.json",
+            "compodoc": false,
+            "zoneless": true,
+            "outputDir": "dist/storybook"
           }
         }
       }

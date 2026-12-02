@@ -34,7 +34,8 @@
           <span class="label">{{ t(group.label) }}</span>
         </h2>
       }
-      <mat-nav-list>
+      <!-- Each list is a navigation landmark of its own (Material's): named after its group. -->
+      <mat-nav-list [attr.aria-label]="t(group.label ?? group.items[0].label)">
         @for (item of group.items; track item.path) {
           <!-- An item with pages of its own: it opens and closes their submenu (narrowed, it opens its first page). -->
           @if (item.children && !collapsed()) {
@@ -52,7 +53,11 @@
               <app-icon matListItemMeta class="chevron" name="chevronRight" />
             </button>
             @if (expanded(item)) {
-              <mat-nav-list class="sub" [id]="'sub' + item.path.replaceAll('/', '-')">
+              <mat-nav-list
+                class="sub"
+                [id]="'sub' + item.path.replaceAll('/', '-')"
+                [attr.aria-label]="t('nav.subpages', { name: t(item.label) })"
+              >
                 @for (child of item.children; track child.path) {
                   <a
                     mat-list-item

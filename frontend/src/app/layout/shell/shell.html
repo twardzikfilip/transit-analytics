@@ -37,7 +37,11 @@
           <app-icon name="sidebar" />
         </button>
       }
-      <h1 class="page-title">{{ pageTitle() }}</h1>
+      @if (pageTitle()) {
+        <h1 class="page-title">{{ pageTitle() }}</h1>
+      } @else {
+        <span class="page-title"></span>
+      }
       <span class="user"
         >{{ username() }} <span class="role">{{ role() }}</span></span
       >

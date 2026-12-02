@@ -32,7 +32,8 @@
     "backToFleet": "Retour à la vue d'ensemble de la flotte",
     "cityRail": "Train urbain",
     "cityRailCurrent": "État actuel",
-    "cityRailProposal": "Proposition n° 1"
+    "cityRailProposal": "Proposition n° 1",
+    "subpages": "{{name}} : pages"
   },
   "titles": {
     "home": "Accueil",

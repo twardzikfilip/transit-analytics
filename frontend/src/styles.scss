@@ -19,7 +19,8 @@ $lightblue_bkm: #2393ca;
   --fg: #212529;
   /* A shaded row inside a white table or box (detail rows). */
   --subtle: #f8f9fa;
-  --muted: #6c757d;
+  /* Bootstrap's gray-600 a shade darker: 4.5:1 or more against every light surface (the page, cards, hover). */
+  --muted: #646c74;
   /* Bootstrap's $gray-500: the rest of a progress bar, beyond its filled part. */
   --progress-rest: #adb5bd;
   --border: #dee2e6;
@@ -27,8 +28,8 @@ $lightblue_bkm: #2393ca;
   /* Focus rings, chosen buttons and other selected elements. */
   --accent: var(--primary);
   --accent-soft: #e0f5f7;
-  /* Text links: the primary colour darkened enough to read on white. */
-  --link: #007a88;
+  /* Text links: the primary colour darkened enough to read on white and on the accent tint (4.5:1 or more). */
+  --link: #007582;
   --danger: #dc3545;
   /* Trains in City Rail's timetables: Polregio's green, PKP Intercity's blue. */
   --polregio: #2b8a3e;

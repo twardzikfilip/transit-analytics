@@ -96,7 +96,9 @@ import { GtfsFeed } from '../../core/models/models';
             </td>
           </ng-container>
           <ng-container matColumnDef="import">
-            <th mat-header-cell *matHeaderCellDef></th>
+            <th mat-header-cell *matHeaderCellDef>
+              <span class="sr-only">{{ t('settings.import') }}</span>
+            </th>
             <td mat-cell *matCellDef="let f" class="action">
               <button
                 matButton="filled"

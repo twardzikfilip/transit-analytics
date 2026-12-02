@@ -32,7 +32,8 @@
     "backToFleet": "Wróć do przeglądu taboru",
     "cityRail": "Kolej Miejska",
     "cityRailCurrent": "Stan obecny",
-    "cityRailProposal": "Propozycja nr 1"
+    "cityRailProposal": "Propozycja nr 1",
+    "subpages": "{{name}}: strony"
   },
   "titles": {
     "home": "Start",

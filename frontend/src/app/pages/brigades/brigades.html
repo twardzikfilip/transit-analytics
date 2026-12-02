@@ -46,17 +46,23 @@
           >
         </dt>
         <dd>
-          <mat-chip-listbox
+          <div
             class="brigade-chips"
+            role="group"
             [attr.aria-label]="t('brigades.lineX', { route: g.route })"
-            (change)="$event.value && choose($event.value)"
           >
             @for (b of g.brigades; track b.brigade) {
-              <mat-chip-option [value]="b.brigade" [matTooltip]="describe(b)">
+              <button
+                matButton="tonal"
+                type="button"
+                class="brigade"
+                [matTooltip]="describe(b)"
+                (click)="choose(b.brigade)"
+              >
                 {{ b.brigade }}
-              </mat-chip-option>
+              </button>
             }
-          </mat-chip-listbox>
+          </div>
         </dd>
       }
     </dl>

@@ -14,10 +14,10 @@ import { MatCard } from '@angular/material/card';
   template: `
     <mat-card appearance="outlined">
       @if (heading()) {
-        <header class="head">
+        <div class="head">
           <h2>{{ heading() }}</h2>
           <ng-content select="[card-actions]" />
-        </header>
+        </div>
       } @else {
         <ng-content select="[card-title]" />
       }

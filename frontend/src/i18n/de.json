@@ -32,7 +32,8 @@
     "backToFleet": "Zurück zur Flottenübersicht",
     "cityRail": "Stadtbahn",
     "cityRailCurrent": "Heutiger Stand",
-    "cityRailProposal": "Vorschlag Nr. 1"
+    "cityRailProposal": "Vorschlag Nr. 1",
+    "subpages": "{{name}}: Seiten"
   },
   "titles": {
     "home": "Start",

@@ -32,7 +32,8 @@
     "backToFleet": "Back to the fleet overview",
     "cityRail": "City Rail",
     "cityRailCurrent": "Current state",
-    "cityRailProposal": "Proposal no. 1"
+    "cityRailProposal": "Proposal no. 1",
+    "subpages": "{{name}}: pages"
   },
   "titles": {
     "home": "Home",

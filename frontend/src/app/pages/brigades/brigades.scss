@@ -19,13 +19,22 @@
   }
 }
 
+/* A brigade: a small, round Material button in the accent tint, as a chip. */
 .brigade-chips {
-  --mat-chip-container-height: 1.8rem;
-  --mat-chip-label-text-size: 0.9rem;
-  --mat-chip-outline-color: transparent;
-  --mat-chip-elevated-container-color: var(--accent-soft);
-  --mat-chip-label-text-color: var(--fg);
-  --mat-chip-selected-label-text-color: var(--fg);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  --mat-button-tonal-container-height: 1.8rem;
+  --mat-button-tonal-container-shape: 999px;
+  --mat-button-tonal-horizontal-padding: 0.65rem;
+  --mat-button-tonal-label-text-size: 0.9rem;
+  --mat-button-tonal-label-text-weight: 400;
+  --mat-button-tonal-container-color: var(--accent-soft);
+  --mat-button-tonal-label-text-color: var(--fg);
+
+  .brigade {
+    min-width: 0;
+  }
 }
 
 .agency-field {
