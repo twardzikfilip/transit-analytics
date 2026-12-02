@@ -39,6 +39,7 @@ import { cssColor } from '../../../shared/palette';
 import { injectCityBoundaries } from '../../../shared/map/city-boundaries';
 import { LocalDatePipe } from '../../../shared/i18n/locale-pipes';
 import { t, tn } from '../../../core/i18n/t';
+import { Legend, LegendItem } from '../../../shared/ui';
 
 const REFRESH_MS = 5000;
 /**
@@ -47,7 +48,7 @@ const REFRESH_MS = 5000;
  */
 @Component({
   selector: 'app-live-map',
-  imports: [LocalDatePipe],
+  imports: [LocalDatePipe, Legend, LegendItem],
   templateUrl: './live-map.html',
   styleUrl: './live-map.scss',
 })

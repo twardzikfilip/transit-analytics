@@ -1,31 +1,35 @@
 @if (proposal(); as p) {
   @if (variant(); as v) {
-    <section class="card controls">
-      <label>
-        {{ t('cityRail.proposal.frequency') }}
-        <select [value]="v.frequency" (change)="chooseFrequency($any($event.target).value)">
-          @for (f of frequencies; track f) {
-            <option [value]="f" [selected]="f === v.frequency">
-              {{ t('cityRail.proposal.frequencies.' + f) }}
-            </option>
-          }
-        </select>
-      </label>
-      <label>
-        {{ t('cityRail.proposal.fleet') }}
-        <select [value]="fleet()" (change)="chooseFleet($any($event.target).value)">
-          @for (n of fleets(); track n) {
-            <option [value]="n" [selected]="n === fleet()">{{ n }}</option>
-          }
-        </select>
-      </label>
-      <span class="muted">
-        {{ t('cityRail.proposal.fleetUsed', { used: v.vehicles, of: fleet() }) }}
-      </span>
-    </section>
+    <app-card class="controls">
+      <app-filter-bar>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('cityRail.proposal.frequency') }}</mat-label>
+          <mat-select
+            class="frequency"
+            [value]="v.frequency"
+            (selectionChange)="chooseFrequency($event.value)"
+          >
+            @for (f of frequencies; track f) {
+              <mat-option [value]="f">{{ t('cityRail.proposal.frequencies.' + f) }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline">
+          <mat-label>{{ t('cityRail.proposal.fleet') }}</mat-label>
+          <mat-select class="fleet" [value]="fleet()" (selectionChange)="chooseFleet($event.value)">
+            @for (n of fleets(); track n) {
+              <mat-option [value]="n">{{ n }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+        <span class="muted">
+          {{ t('cityRail.proposal.fleetUsed', { used: v.vehicles, of: fleet() }) }}
+        </span>
+      </app-filter-bar>
+    </app-card>
 
     @if (shown()) {
-      <section class="card map-card">
+      <app-card flush class="map-card">
         <app-proposal-map
           [railways]="railways()"
           [routes]="mapLines()"
@@ -33,105 +37,137 @@
           [highlighted]="highlighted()"
           (choose)="choose($event)"
         />
-        <ul class="legend inset muted">
+        <app-legend inset class="legend muted">
           @for (route of routes(); track route.id) {
-            <li>
+            <app-legend-item shape="none">
               <span class="route-badge" [style.--route-color]="route.color">{{ route.id }}</span>
               {{ route.name }}
-            </li>
+            </app-legend-item>
           }
-          <li>
+          <app-legend-item shape="none">
             <span class="dot" [style.background]="newColor"></span
             >{{ t('cityRail.proposal.legend.new') }}
-          </li>
-        </ul>
-      </section>
+          </app-legend-item>
+        </app-legend>
+      </app-card>
 
-      <section class="card">
-        <h2>{{ t('cityRail.proposal.linesTitle') }}</h2>
-        <p class="muted intro">
-          {{
-            t('cityRail.proposal.' + id() + 'Intro') +
-              ' ' +
-              t('cityRail.proposal.linesIntro', { day: (p.day | date: 'EEEE d MMMM') })
-          }}
-        </p>
-        <div class="data-table-wrap">
-          <table class="data-table clickable lines">
-            <thead>
-              <tr>
-                <th>{{ t('cityRail.proposal.line') }}</th>
-                <th class="num">{{ t('cityRail.proposal.length') }}</th>
-                <th class="num">{{ t('cityRail.proposal.stations') }}</th>
-                <th class="num">{{ t('cityRail.proposal.spacing') }}</th>
-                <th class="num">{{ t('cityRail.proposal.runTime') }}</th>
-                <th class="num">{{ t('cityRail.proposal.speed') }}</th>
-                <th class="num">{{ t('cityRail.proposal.trains') }}</th>
-                <th class="num">{{ t('cityRail.proposal.interval') }}</th>
-                <th class="num">{{ t('cityRail.proposal.vehicles') }}</th>
-                <th class="num">{{ t('cityRail.proposal.closest') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (route of routes(); track route.id) {
-                <tr
-                  tabindex="0"
-                  [class.selected]="chosen()?.id === route.id"
-                  [attr.aria-selected]="chosen()?.id === route.id"
-                  (click)="choose(route.id)"
-                  (keydown.enter)="choose(route.id)"
-                  (mouseenter)="hovered.set(route.id)"
-                  (mouseleave)="hovered.set(null)"
-                >
-                  <td>
-                    <span class="route-badge" [style.--route-color]="route.color">{{
-                      route.id
-                    }}</span>
-                    {{ route.name }}
-                  </td>
-                  <td class="num">
-                    {{ t('cityRail.proposal.kmValue', { km: (route.km | number: '1.1-1') }) }}
-                  </td>
-                  <td class="num">{{ route.calls }}</td>
-                  <td class="num">
-                    {{
-                      t('cityRail.proposal.kmValue', { km: (route.spacingKm | number: '1.2-2') })
-                    }}
-                  </td>
-                  <td class="num">
-                    {{
-                      t('cityRail.proposal.minutesBoth', {
-                        out: route.runMinutes,
-                        back: route.runMinutesBack,
-                      })
-                    }}
-                  </td>
-                  <td class="num">
-                    {{ t('cityRail.proposal.kmh', { v: (route.speed | number: '1.0-0') }) }}
-                  </td>
-                  <td class="num">{{ route.trainsPerDay }}</td>
-                  <td class="num">
-                    {{ t('cityRail.vsBus.min', { n: route.maxIntervalMinutes }) }}
-                  </td>
-                  <td class="num">{{ route.vehicles }}</td>
-                  <td class="num" [class.conflict]="route.conflicts > 0">
-                    @if (route.closestMinutes !== null) {
-                      {{ t('cityRail.vsBus.min', { n: route.closestMinutes }) }}
-                    } @else {
-                      –
-                    }
-                  </td>
-                </tr>
-              }
-            </tbody>
+      <app-card
+        [heading]="t('cityRail.proposal.linesTitle')"
+        [intro]="
+          t('cityRail.proposal.' + id() + 'Intro') +
+          ' ' +
+          t('cityRail.proposal.linesIntro', { day: (p.day | date: 'EEEE d MMMM') })
+        "
+      >
+        <div class="scroll">
+          <table mat-table class="clickable lines" [dataSource]="routes()">
+            <ng-container matColumnDef="line">
+              <th mat-header-cell *matHeaderCellDef>{{ t('cityRail.proposal.line') }}</th>
+              <td mat-cell *matCellDef="let route">
+                <span class="route-badge" [style.--route-color]="route.color">{{ route.id }}</span>
+                {{ route.name }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="length">
+              <th mat-header-cell *matHeaderCellDef class="num">
+                {{ t('cityRail.proposal.length') }}
+              </th>
+              <td mat-cell *matCellDef="let route" class="num">
+                {{ t('cityRail.proposal.kmValue', { km: (route.km | number: '1.1-1') }) }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="stations">
+              <th mat-header-cell *matHeaderCellDef class="num">
+                {{ t('cityRail.proposal.stations') }}
+              </th>
+              <td mat-cell *matCellDef="let route" class="num">{{ route.calls }}</td>
+            </ng-container>
+            <ng-container matColumnDef="spacing">
+              <th mat-header-cell *matHeaderCellDef class="num">
+                {{ t('cityRail.proposal.spacing') }}
+              </th>
+              <td mat-cell *matCellDef="let route" class="num">
+                {{ t('cityRail.proposal.kmValue', { km: (route.spacingKm | number: '1.2-2') }) }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="runTime">
+              <th mat-header-cell *matHeaderCellDef class="num">
+                {{ t('cityRail.proposal.runTime') }}
+              </th>
+              <td mat-cell *matCellDef="let route" class="num">
+                {{
+                  t('cityRail.proposal.minutesBoth', {
+                    out: route.runMinutes,
+                    back: route.runMinutesBack,
+                  })
+                }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="speed">
+              <th mat-header-cell *matHeaderCellDef class="num">
+                {{ t('cityRail.proposal.speed') }}
+              </th>
+              <td mat-cell *matCellDef="let route" class="num">
+                {{ t('cityRail.proposal.kmh', { v: (route.speed | number: '1.0-0') }) }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="trains">
+              <th mat-header-cell *matHeaderCellDef class="num">
+                {{ t('cityRail.proposal.trains') }}
+              </th>
+              <td mat-cell *matCellDef="let route" class="num">{{ route.trainsPerDay }}</td>
+            </ng-container>
+            <ng-container matColumnDef="interval">
+              <th mat-header-cell *matHeaderCellDef class="num">
+                {{ t('cityRail.proposal.interval') }}
+              </th>
+              <td mat-cell *matCellDef="let route" class="num">
+                {{ t('cityRail.vsBus.min', { n: route.maxIntervalMinutes }) }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="vehicles">
+              <th mat-header-cell *matHeaderCellDef class="num">
+                {{ t('cityRail.proposal.vehicles') }}
+              </th>
+              <td mat-cell *matCellDef="let route" class="num">{{ route.vehicles }}</td>
+            </ng-container>
+            <ng-container matColumnDef="closest">
+              <th mat-header-cell *matHeaderCellDef class="num">
+                {{ t('cityRail.proposal.closest') }}
+              </th>
+              <td
+                mat-cell
+                *matCellDef="let route"
+                class="num"
+                [class.conflict]="route.conflicts > 0"
+              >
+                @if (route.closestMinutes !== null) {
+                  {{ t('cityRail.vsBus.min', { n: route.closestMinutes }) }}
+                } @else {
+                  –
+                }
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="lineColumns"></tr>
+            <tr
+              mat-row
+              *matRowDef="let route; columns: lineColumns"
+              tabindex="0"
+              [class.selected]="chosen()?.id === route.id"
+              [attr.aria-selected]="chosen()?.id === route.id"
+              (click)="choose(route.id)"
+              (keydown.enter)="choose(route.id)"
+              (mouseenter)="hovered.set(route.id)"
+              (mouseleave)="hovered.set(null)"
+            ></tr>
           </table>
         </div>
         <p class="muted note">{{ t('cityRail.proposal.tableNote') }}</p>
-      </section>
+      </app-card>
 
       @if (chosen(); as route) {
-        <section class="card timetable">
-          <h2>
+        <app-card class="timetable">
+          <h2 card-title class="card-heading">
             <span class="route-badge" [style.--route-color]="route.color">{{ route.id }}</span>
             {{ t('cityRail.proposal.timetable', { name: route.name }) }}
           </h2>
@@ -149,74 +185,78 @@
               }}</span>
             }
           </p>
-          <ul class="legend muted">
-            <li>
+          <app-legend class="legend muted">
+            <app-legend-item shape="none">
               <span class="kind-swatch city"></span>{{ t('cityRail.proposal.kindsOfTrain.city') }}
-            </li>
-            <li>
+            </app-legend-item>
+            <app-legend-item shape="none">
               <span class="kind-swatch PR"></span>{{ t('cityRail.proposal.kindsOfTrain.PR') }}
-            </li>
-            <li>
+            </app-legend-item>
+            <app-legend-item shape="none">
               <span class="kind-swatch IC"></span>{{ t('cityRail.proposal.kindsOfTrain.IC') }}
-            </li>
-            <li><b>|</b> {{ t('cityRail.proposal.passes') }}</li>
-          </ul>
+            </app-legend-item>
+            <app-legend-item shape="none"
+              ><b>|</b> {{ t('cityRail.proposal.passes') }}</app-legend-item
+            >
+          </app-legend>
           @for (way of ways(); track way.key) {
             <h3>{{ way.title }}</h3>
-            <div class="data-table-wrap timetable-wrap">
-              <table class="data-table times">
-                <thead>
-                  <tr>
-                    <th scope="col" class="corner"></th>
-                    @for (trip of way.trips; track $index) {
-                      <th scope="col" [class]="'time ' + trip.kind" [attr.title]="title(trip)">
-                        @if (trip.kind === 'city') {
-                          <span class="pill" [style.border-color]="route.color">{{
-                            trip.label
-                          }}</span>
-                        } @else {
-                          {{ short(trip) }}
-                        }
-                      </th>
+            <div class="scroll timetable-wrap">
+              <table mat-table class="times" [dataSource]="way.stations">
+                <ng-container matColumnDef="station">
+                  <th mat-header-cell *matHeaderCellDef scope="col" class="corner"></th>
+                  <th mat-cell *matCellDef="let s" scope="row">
+                    {{ s.name }}
+                    @if (s.kind === 'new' || s.kind === 'passed') {
+                      <app-tag [class]="s.kind">{{
+                        t('cityRail.proposal.kinds.' + s.kind)
+                      }}</app-tag>
                     }
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (s of way.stations; track s.name; let i = $index) {
-                    <tr>
-                      <th scope="row">
-                        {{ s.name }}
-                        @if (s.kind === 'new' || s.kind === 'passed') {
-                          <span class="tag" [class]="s.kind">{{
-                            t('cityRail.proposal.kinds.' + s.kind)
-                          }}</span>
-                        }
-                      </th>
-                      @for (trip of way.trips; track $index) {
-                        <td
-                          [class]="'time ' + trip.kind"
-                          [class.conflict]="trip.conflict"
-                          [attr.title]="trip.conflict ? t('cityRail.proposal.tooClose') : null"
-                        >
-                          {{ trip.times[i] ?? '' }}
-                        </td>
+                  </th>
+                </ng-container>
+                @for (trip of way.trips; track $index; let ti = $index) {
+                  <ng-container [matColumnDef]="'trip' + ti">
+                    <th
+                      mat-header-cell
+                      *matHeaderCellDef
+                      scope="col"
+                      [class]="'time ' + trip.kind"
+                      [attr.title]="title(trip)"
+                    >
+                      @if (trip.kind === 'city') {
+                        <span class="pill" [style.border-color]="route.color">{{
+                          trip.label
+                        }}</span>
+                      } @else {
+                        {{ short(trip) }}
                       }
-                    </tr>
-                  }
-                </tbody>
+                    </th>
+                    <td
+                      mat-cell
+                      *matCellDef="let s; let i = index"
+                      [class]="'time ' + trip.kind"
+                      [class.conflict]="trip.conflict"
+                      [attr.title]="trip.conflict ? t('cityRail.proposal.tooClose') : null"
+                    >
+                      {{ trip.times[i] ?? '' }}
+                    </td>
+                  </ng-container>
+                }
+                <tr mat-header-row *matHeaderRowDef="timeColumns(way.trips)"></tr>
+                <tr mat-row *matRowDef="let s; columns: timeColumns(way.trips)"></tr>
               </table>
             </div>
           }
-        </section>
+        </app-card>
       }
     } @else if (variantLoading()) {
       <app-loading kind="map" height="560px" [label]="t('cityRail.proposal.loading')" />
       <app-loading kind="table" [count]="6" />
     }
   } @else {
-    <section class="card">
+    <app-card>
       <p class="muted">{{ t('cityRail.notLoaded') }}</p>
-    </section>
+    </app-card>
   }
 } @else if (loading()) {
   <app-loading kind="map" height="560px" [label]="t('cityRail.proposal.loading')" />

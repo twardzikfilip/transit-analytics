@@ -6,12 +6,17 @@ h3 {
   margin: 0 0 0.5rem;
 }
 
-.card {
-  margin-bottom: 1rem;
+.scroll {
+  overflow-x: auto;
 }
 
-.coverage-card h3:has(.collapse-toggle[aria-expanded='false']) {
-  margin-bottom: 0;
+.card-heading {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
+}
+
+th.wrap {
+  white-space: normal;
 }
 
 tr.official th,
@@ -27,7 +32,7 @@ tr.official td {
   line-height: 1.5;
 }
 
-.data-table {
+table {
   th.num,
   td.num {
     text-align: right;
@@ -39,8 +44,9 @@ tr.official td {
     border-top: 2px solid var(--border);
   }
 
-  td,
-  th {
+  td.mat-mdc-cell,
+  th.mat-mdc-header-cell,
+  .mat-mdc-footer-cell {
     padding: 0.4rem 0.7rem;
   }
 }

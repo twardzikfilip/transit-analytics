@@ -147,13 +147,13 @@ describe('Network coverage page', () => {
       'Stops within 500 m',
       'Stops within 600 m',
     ]);
-    const tiles = (s: Element) => [...s.querySelectorAll('.tile strong')].map(text);
+    const tiles = (s: Element) => [...s.querySelectorAll('app-stat-tile .value')].map(text);
     expect(tiles(sections[0])).toEqual(['101.94 km²', '74.0%', '21.35 km²', '5.38 km²', '82.3%']);
     expect(tiles(sections[1])).toEqual(['101.94 km²', '81.0%', '21.35 km²', '5.38 km²', '88.0%']);
-    expect(text(sections[0].querySelectorAll('.tile .muted')[8])).toContain(
+    expect(text(sections[0].querySelectorAll('app-stat-tile :is(.label, .note)')[8])).toContain(
       'Without the woods and the Biała valley',
     );
-    expect(text(sections[2].querySelectorAll('.tile .muted')[2])).toBe(
+    expect(text(sections[2].querySelectorAll('app-stat-tile :is(.label, .note)')[2])).toBe(
       'Within 600 m of the nearest bus stop',
     );
     expect(el.querySelectorAll('app-coverage-map')).toHaveLength(3);
@@ -162,9 +162,9 @@ describe('Network coverage page', () => {
     );
 
     // Rolling up the 500 m map leaves the others.
-    const toggle = sections[1].querySelector('.collapse-toggle') as HTMLButtonElement;
+    const toggle = sections[1].querySelector('mat-expansion-panel-header') as HTMLElement;
     expect(text(toggle)).toBe(
-      '▾ Area within 500 m of the nearest bus stop, the woods and the Biała valley',
+      'Area within 500 m of the nearest bus stop, the woods and the Biała valley',
     );
     toggle.click();
     fixture.detectChanges();
@@ -179,7 +179,7 @@ describe('Network coverage page', () => {
     const wood = el.querySelector('.leaflet-woods-pane path');
     const id = wood?.getAttribute('fill')?.match(/url\(#(.+)\)/)?.[1];
     expect(el.querySelector(`.leaflet-woods-pane pattern#${id} line`)).not.toBeNull();
-    expect(text(el.querySelector('table.data-table tbody tr'))).toContain('Las Solnicki');
+    expect(text(el.querySelector('table.woods tbody tr'))).toContain('Las Solnicki');
 
     // The Biała valley: light blue, hatched, on its own pane, in the legend and in its own table.
     const valley = sections[0].querySelector('.leaflet-valley-pane path');

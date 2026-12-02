@@ -42,7 +42,7 @@ describe('HourChart', () => {
     expect(el.querySelectorAll('circle:not(.marker)')).toHaveLength(1);
     expect(el.querySelectorAll('path.band')).toHaveLength(1);
     expect(el.querySelector('.ref-label')?.textContent?.trim()).toBe('Scheduled shortest 45');
-    expect([...el.querySelectorAll('.legend li')].map((li) => li.textContent?.trim())).toEqual([
+    expect([...el.querySelectorAll('.legend app-legend-item')].map((li) => li.textContent?.trim())).toEqual([
       'Shortest–longest run',
       'Average',
       'Scheduled shortest',

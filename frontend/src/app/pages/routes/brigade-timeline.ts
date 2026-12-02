@@ -6,6 +6,7 @@ import { Brigade, RouteVariant } from '../../core/models/models';
 import { clock, duration, hourTickStep } from '../../shared/format/time';
 import { hourRange } from './format';
 import { t as tr } from '../../core/i18n/t';
+import { Legend, LegendItem } from '../../shared/ui';
 
 const ROW = 26;
 const BAR = 12;
@@ -54,6 +55,7 @@ interface Hover {
  */
 @Component({
   selector: 'app-brigade-timeline',
+  imports: [Legend, LegendItem],
   templateUrl: './brigade-timeline.html',
   styleUrl: '../../shared/timeline/timeline.scss',
 })

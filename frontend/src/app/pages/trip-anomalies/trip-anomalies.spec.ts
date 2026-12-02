@@ -370,7 +370,7 @@ describe('Abnormal trips page', () => {
       p.getAttribute('stroke'),
     );
     expect(strokes).toEqual(['#1e88e5', ...Array(5).fill('#eb6834')]);
-    expect([...map.querySelectorAll('.legend li')].map(text)).toEqual([
+    expect([...map.querySelectorAll('.legend app-legend-item')].map(text)).toEqual([
       'Usual route',
       "The bus's path (dots: its reports)",
     ]);

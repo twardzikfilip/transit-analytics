@@ -5,6 +5,7 @@ import { escapeHtml } from '../../shared/format/html';
 import { leafletHost } from '../../shared/map/leaflet-host';
 import { DELAY_CHANGE_CLASSES, changeClass, signedChange } from './delay-scale';
 import { t } from '../../core/i18n/t';
+import { Legend, LegendItem } from '../../shared/ui';
 
 /** Stretches measured fewer times in the chosen part of the day aren't drawn. */
 export const MIN_MAP_RUNS = 5;
@@ -41,16 +42,18 @@ export function offsetLine(
  */
 @Component({
   selector: 'app-stretch-map',
+  imports: [Legend, LegendItem],
   template: `
     <div #map class="leaflet-map" role="region" [attr.aria-label]="t('delayGen.mapLabel')"></div>
-    <div class="legend inset">
+    <app-legend inset class="legend">
       <span class="muted">{{ t('delayGen.changePerBus') }}</span>
       @for (c of classes; track c.to) {
-        <span class="item"
-          ><span class="swatch" [style.background]="c.color"></span>{{ t(c.label) }}</span
+        <app-legend-item shape="none"
+          ><span class="swatch" [style.background]="c.color"></span
+          >{{ t(c.label) }}</app-legend-item
         >
       }
-    </div>
+    </app-legend>
   `,
   styles: `
     :host {

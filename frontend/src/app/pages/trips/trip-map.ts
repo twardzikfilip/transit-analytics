@@ -16,6 +16,7 @@ import {
 import { Loading } from '../../shared/ui/loading';
 import { departureDelayText } from '../brigades/brigade-format';
 import { t } from '../../core/i18n/t';
+import { Legend, LegendItem } from '../../shared/ui';
 
 /** Two reports further apart than this aren't joined: the bus wasn't seen in between. */
 const GAP_MS = 2 * 60_000;
@@ -67,7 +68,7 @@ export function stopTooltip(stop: TripDetailStop, total: number): string {
  */
 @Component({
   selector: 'app-trip-map',
-  imports: [Loading],
+  imports: [Loading, Legend, LegendItem],
   template: `
     @if (detail() === undefined) {
       <app-loading kind="lines" [count]="3" [label]="t('trips.map.loading')" />
@@ -80,15 +81,17 @@ export function stopTooltip(stop: TripDetailStop, total: number): string {
       role="img"
       [attr.aria-label]="t('trips.map.label', { route: run().trip.route })"
     ></div>
-    <div class="legend muted">
-      <span class="item"><span class="key route"></span>{{ t('trips.map.route') }}</span>
-      <span class="item">
+    <app-legend class="legend muted">
+      <app-legend-item shape="none"
+        ><span class="key route"></span>{{ t('trips.map.route') }}</app-legend-item
+      >
+      <app-legend-item shape="none">
         {{ t('trips.ranDelay') }}
         @for (s of delayStops; track s.seconds) {
           <span class="key" [style.border-color]="s.color"></span>{{ t(s.label) }}
         }
-      </span>
-    </div>
+      </app-legend-item>
+    </app-legend>
   `,
   styles: `
     :host {

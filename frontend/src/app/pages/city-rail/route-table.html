@@ -1,62 +1,66 @@
-<div class="data-table-wrap">
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th rowspan="2">{{ t(stations() ? 'cityRail.route' : 'cityRail.routeOnly') }}</th>
-        <th rowspan="2">{{ t('cityRail.destinations') }}</th>
-        @for (d of days(); track d.kind) {
-          <th colspan="2" class="day">
-            {{ t('cityRail.day.' + d.kind) }}
-            <span class="date">{{ d.date | date: 'd MMM' }}</span>
-          </th>
-        }
-      </tr>
-      <tr>
-        @for (d of days(); track d.kind) {
-          <th class="num first">{{ t('cityRail.fromCity') }}</th>
-          <th class="num">{{ t('cityRail.toCity') }}</th>
-        }
-      </tr>
-    </thead>
-    <tbody>
-      @for (route of rows(); track route.id) {
-        <tr
-          [class.chosen]="chosen() === route.id"
-          (mouseenter)="hover.emit(route.id)"
-          (mouseleave)="hover.emit(null)"
-          (click)="choose.emit(route.id)"
+<div class="scroll">
+  <table mat-table [dataSource]="rows()" [trackBy]="trackRoute">
+    <ng-container matColumnDef="route">
+      <th mat-header-cell *matHeaderCellDef rowspan="2">
+        {{ t(stations() ? 'cityRail.route' : 'cityRail.routeOnly') }}
+      </th>
+      <td mat-cell *matCellDef="let route">
+        <button
+          type="button"
+          class="name"
+          matRipple
+          [attr.aria-pressed]="chosen() === route.id"
+          (focus)="hover.emit(route.id)"
+          (blur)="hover.emit(null)"
+          (click)="choose.emit(route.id); $event.stopPropagation()"
         >
-          <td>
-            <button
-              type="button"
-              class="name"
-              [attr.aria-pressed]="chosen() === route.id"
-              (focus)="hover.emit(route.id)"
-              (blur)="hover.emit(null)"
-              (click)="choose.emit(route.id); $event.stopPropagation()"
-            >
-              <span class="line" [style.background]="route.color"></span>{{ route.name }}
-            </button>
-            @if (stations()) {
-              <p class="muted stations">{{ route.stationNames }}</p>
-            }
-          </td>
-          <td>{{ route.trains.destinations.join(', ') }}</td>
-          @for (n of route.trains.departures; track $index) {
-            <td class="num first">{{ n.fromCity }}</td>
-            <td class="num">{{ n.toCity }}</td>
-          }
-        </tr>
-      }
-    </tbody>
-    <tfoot>
-      <tr>
-        <td colspan="2">{{ t('cityRail.total') }}</td>
-        @for (n of totals(); track $index) {
-          <td class="num first">{{ n.fromCity }}</td>
-          <td class="num">{{ n.toCity }}</td>
+          <span class="line" [style.background]="route.color"></span>{{ route.name }}
+        </button>
+        @if (stations()) {
+          <p class="muted stations">{{ route.stationNames }}</p>
         }
-      </tr>
-    </tfoot>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="destinations">
+      <th mat-header-cell *matHeaderCellDef rowspan="2">{{ t('cityRail.destinations') }}</th>
+      <td mat-cell *matCellDef="let route">{{ route.trains.destinations.join(', ') }}</td>
+    </ng-container>
+    <!-- The sums: one cell under both columns above. -->
+    <ng-container matColumnDef="total">
+      <td mat-footer-cell *matFooterCellDef colspan="2">{{ t('cityRail.total') }}</td>
+    </ng-container>
+    @for (d of days(); track d.kind; let i = $index) {
+      <ng-container [matColumnDef]="'day' + i">
+        <th mat-header-cell *matHeaderCellDef colspan="2" class="day">
+          {{ t('cityRail.day.' + d.kind) }}
+          <span class="date">{{ d.date | date: 'd MMM' }}</span>
+        </th>
+      </ng-container>
+      <ng-container [matColumnDef]="'from' + i">
+        <th mat-header-cell *matHeaderCellDef class="num first">{{ t('cityRail.fromCity') }}</th>
+        <td mat-cell *matCellDef="let route" class="num first">
+          {{ route.trains.departures[i].fromCity }}
+        </td>
+        <td mat-footer-cell *matFooterCellDef class="num first">{{ totals()[i].fromCity }}</td>
+      </ng-container>
+      <ng-container [matColumnDef]="'to' + i">
+        <th mat-header-cell *matHeaderCellDef class="num">{{ t('cityRail.toCity') }}</th>
+        <td mat-cell *matCellDef="let route" class="num">
+          {{ route.trains.departures[i].toCity }}
+        </td>
+        <td mat-footer-cell *matFooterCellDef class="num">{{ totals()[i].toCity }}</td>
+      </ng-container>
+    }
+    <tr mat-header-row *matHeaderRowDef="dayColumns()"></tr>
+    <tr mat-header-row *matHeaderRowDef="wayColumns()"></tr>
+    <tr
+      mat-row
+      *matRowDef="let route; columns: columns()"
+      [class.chosen]="chosen() === route.id"
+      (mouseenter)="hover.emit(route.id)"
+      (mouseleave)="hover.emit(null)"
+      (click)="choose.emit(route.id)"
+    ></tr>
+    <tr mat-footer-row *matFooterRowDef="footerColumns()"></tr>
   </table>
 </div>

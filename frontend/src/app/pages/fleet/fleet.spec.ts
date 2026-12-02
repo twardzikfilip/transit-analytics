@@ -489,7 +489,7 @@ describe('Fleet page', () => {
       `Bus 230: standing still, ${localTime('2026-11-16T07:10:00Z')}–${localTime('2026-11-16T07:44:00Z')}`,
     );
     expect(parseFloat(bars[0].style.left)).toBeLessThan(parseFloat(bars[1].style.left));
-    expect([...story()!.querySelectorAll('app-incident-timeline .legend li')].map(text)).toEqual([
+    expect([...story()!.querySelectorAll('app-incident-timeline .legend app-legend-item')].map(text)).toEqual([
       'On the trip',
       'Standing still',
       'On its way, no brigade',
@@ -498,7 +498,7 @@ describe('Fleet page', () => {
     expect(story()!.querySelectorAll('.tick').length).toBeGreaterThan(1);
     // Both buses on a map: the replaced one in orange, ringed where last seen; the other in blue.
     const map = story()!.querySelector('app-path-map')!;
-    expect([...map.querySelectorAll('.legend li')].map(text)).toEqual([
+    expect([...map.querySelectorAll('.legend app-legend-item')].map(text)).toEqual([
       'Bus 230 (replaced)',
       'Bus 412 (took over)',
     ]);

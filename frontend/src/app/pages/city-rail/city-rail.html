@@ -1,21 +1,23 @@
 @if (report(); as r) {
-  <section class="card map-card">
+  <app-card flush class="map-card">
     <app-rail-map
       [railways]="r.railways"
       [routes]="routes()"
       [highlighted]="highlighted()"
       (choose)="choose($event)"
     />
-    <p class="legend inset muted">
-      <span class="item"><span class="swatch railway"></span>{{ t('cityRail.railways') }}</span>
-      <span class="item"><span class="swatch spur"></span>{{ t('cityRail.spurs') }}</span>
+    <app-legend inset class="legend muted">
+      <app-legend-item shape="none"
+        ><span class="swatch railway"></span>{{ t('cityRail.railways') }}</app-legend-item
+      >
+      <app-legend-item shape="none"
+        ><span class="swatch spur"></span>{{ t('cityRail.spurs') }}</app-legend-item
+      >
       <span>{{ t('cityRail.reach') }}</span>
-    </p>
-  </section>
+    </app-legend>
+  </app-card>
 
-  <section class="card routes">
-    <h2>{{ t('cityRail.routes') }}</h2>
-    <p class="muted intro">{{ t('cityRail.intro') }}</p>
+  <app-card class="routes" [heading]="t('cityRail.routes')" [intro]="t('cityRail.intro')">
     @if (routes().length) {
       <app-route-table
         [routes]="routes()"
@@ -29,12 +31,10 @@
     } @else {
       <p class="muted">{{ t('cityRail.notLoaded') }}</p>
     }
-  </section>
+  </app-card>
 
   @if (routes().length) {
-    <section class="card routes">
-      <h2>{{ t('cityRail.allTrains') }}</h2>
-      <p class="muted intro">{{ t('cityRail.allIntro') }}</p>
+    <app-card class="routes" [heading]="t('cityRail.allTrains')" [intro]="t('cityRail.allIntro')">
       <app-route-table
         [routes]="routes()"
         [days]="r.days"
@@ -44,12 +44,11 @@
         (hover)="hovered.set($event)"
       />
       <p class="muted note">{{ t('cityRail.note') }}</p>
-    </section>
+    </app-card>
   }
 
   @if (comparison() || comparisonLoading()) {
-    <section class="card routes">
-      <h2>{{ t('cityRail.vsBus.title') }}</h2>
+    <app-card class="routes" [heading]="t('cityRail.vsBus.title')">
       @if (comparison(); as c) {
         @if (c.day) {
           <app-rail-bus-table [comparison]="c" />
@@ -59,7 +58,7 @@
       } @else {
         <app-loading kind="table" [count]="8" [label]="t('cityRail.vsBus.loading')" />
       }
-    </section>
+    </app-card>
   }
 } @else if (loading()) {
   <app-loading kind="map" height="560px" [label]="t('cityRail.loading')" />

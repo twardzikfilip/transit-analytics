@@ -66,40 +66,40 @@
   </button>
 </div>
 <div #map class="map"></div>
-<div class="legend muted" [attr.aria-label]="t('live.mapLegend')">
+<app-legend class="legend muted" [attr.aria-label]="t('live.mapLegend')">
   <span class="group">
     {{ t('live.lineKinds') }}
     @for (k of kindLegend; track k.label) {
-      <span class="item"
+      <app-legend-item shape="none"
         ><span class="pill-swatch" [style.background]="'var(' + k.token + ')'"></span
-        >{{ t(k.label) }}</span
+        >{{ t(k.label) }}</app-legend-item
       >
     }
   </span>
   <span class="group">
     {{ t('live.delayRing') }}
     @for (s of lateStops; track s.seconds) {
-      <span class="item"
-        ><span class="ring" [style.border-color]="s.color"></span>{{ t(s.label) }}</span
+      <app-legend-item shape="none"
+        ><span class="ring" [style.border-color]="s.color"></span>{{ t(s.label) }}</app-legend-item
       >
     }
-    <span class="item">{{ t('live.noRing') }}</span>
+    <app-legend-item shape="none">{{ t('live.noRing') }}</app-legend-item>
   </span>
   <span class="group">
     {{ t('live.linesOnMap') }}
     @for (b of boundaries; track b.label) {
-      <span class="item"
+      <app-legend-item shape="none"
         ><span
           class="line-swatch"
           [class.bus-lane]="b.label === 'palette.busLane'"
           [style.border-top-color]="b.color"
           [style.border-top-style]="b.dashArray ? 'dashed' : 'solid'"
         ></span
-        >{{ t(b.label) }}</span
+        >{{ t(b.label) }}</app-legend-item
       >
     }
   </span>
-</div>
+</app-legend>
 <p class="muted source">
   {{ t('live.liveData') }}
   <a href="https://zbiorkom.live" target="_blank" rel="noopener">zbiorkom.live</a>

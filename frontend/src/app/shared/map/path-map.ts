@@ -11,6 +11,7 @@ import * as L from 'leaflet';
 import { createBaseMap } from './base-map';
 import { WHITE } from '../palette';
 import { t } from '../../core/i18n/t';
+import { Legend, LegendItem } from '../ui';
 
 /** A line on a {@link PathMap}: points [lat, lon] in order, its colour (a CSS colour) and its name in the legend. */
 export interface PathLine {
@@ -32,20 +33,21 @@ export interface PathLine {
  */
 @Component({
   selector: 'app-path-map',
+  imports: [Legend, LegendItem],
   template: `
     <div #map class="map" role="img" [attr.aria-label]="label() || t('charts.map')"></div>
-    <ul class="legend">
+    <app-legend class="legend">
       @for (l of lines(); track l.label) {
-        <li>
+        <app-legend-item shape="none">
           <span
             class="key"
             [style.border-color]="l.color"
             [style.border-top-width.px]="l.weight ?? 3"
           ></span>
           {{ l.label }}
-        </li>
+        </app-legend-item>
       }
-    </ul>
+    </app-legend>
   `,
   styles: `
     :host {
@@ -66,15 +68,8 @@ export interface PathLine {
       gap: 0.25rem 1rem;
       margin: 0;
       padding: 0;
-      list-style: none;
       font-size: 0.8rem;
       color: var(--muted);
-
-      li {
-        display: flex;
-        align-items: center;
-        gap: 0.4rem;
-      }
     }
 
     .key {

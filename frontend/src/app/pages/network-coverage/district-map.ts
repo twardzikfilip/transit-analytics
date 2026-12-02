@@ -15,6 +15,7 @@ import {
 } from '../../shared/palette';
 import { densityColor, densityStepLabel, densityTooltip, labelMinKm2 } from './coverage-format';
 import { t } from '../../core/i18n/t';
+import { Legend, LegendItem } from '../../shared/ui';
 
 /** Panes, bottom to top: the places' fills, the woods, the outlines and the city limits. */
 const PANES = { fills: 410, woods: 420, lines: 430 };
@@ -27,21 +28,24 @@ const PANES = { fills: 410, woods: 420, lines: 430 };
  */
 @Component({
   selector: 'app-district-map',
+  imports: [Legend, LegendItem],
   template: `
     <div #map class="leaflet-map" role="region" [attr.aria-label]="t('coverage.districtMap')"></div>
-    <ul class="legend" [attr.aria-label]="t('coverage.perKm2')">
-      <li class="muted">{{ t('coverage.perKm2Colon') }}</li>
-      <li>
+    <app-legend class="legend" [attr.aria-label]="t('coverage.perKm2')">
+      <app-legend-item shape="none" class="muted">{{ t('coverage.perKm2Colon') }}</app-legend-item>
+      <app-legend-item shape="none">
         <span class="swatch outlined" [style.background]="noneSwatch"></span
         >{{ t('coverage.zeroEmpty') }}
-      </li>
+      </app-legend-item>
       @for (s of scale; track s.min) {
-        <li>
+        <app-legend-item shape="none">
           <span class="swatch outlined" [style.background]="s.color"></span>{{ stepLabel(s) }}
-        </li>
+        </app-legend-item>
       }
-      <li><span class="swatch unknown"></span>{{ t('coverage.noFigureLegend') }}</li>
-    </ul>
+      <app-legend-item shape="none"
+        ><span class="swatch unknown"></span>{{ t('coverage.noFigureLegend') }}</app-legend-item
+      >
+    </app-legend>
   `,
   styles: `
     :host {

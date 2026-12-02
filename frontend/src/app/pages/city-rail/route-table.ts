@@ -1,4 +1,6 @@
 import { Component, computed, input, output } from '@angular/core';
+import { MatRipple } from '@angular/material/core';
+import { MatTableModule } from '@angular/material/table';
 import { RailDay } from '../../core/models/models';
 import { t } from '../../core/i18n/t';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
@@ -7,7 +9,7 @@ import { ColoredRoute } from './rail-map';
 /** The routes with their trains per day, from and to the city: Polregio's, or all. */
 @Component({
   selector: 'app-route-table',
-  imports: [LocalDatePipe],
+  imports: [LocalDatePipe, MatTableModule, MatRipple],
   templateUrl: './route-table.html',
   styleUrl: './route-table.scss',
 })
@@ -31,6 +33,18 @@ export class RouteTable {
       trains: route[this.trains()],
     })),
   );
+
+  protected readonly trackRoute = (_: number, route: ColoredRoute) => route.id;
+  /** Two header rows: the days, then from and to the city under each. */
+  private readonly ways = computed(() => this.days().flatMap((_, i) => ['from' + i, 'to' + i]));
+  protected readonly dayColumns = computed(() => [
+    'route',
+    'destinations',
+    ...this.days().map((_, i) => 'day' + i),
+  ]);
+  protected readonly wayColumns = this.ways;
+  protected readonly columns = computed(() => ['route', 'destinations', ...this.ways()]);
+  protected readonly footerColumns = computed(() => ['total', ...this.ways()]);
 
   /** All routes together, per day. */
   protected readonly totals = computed(() =>

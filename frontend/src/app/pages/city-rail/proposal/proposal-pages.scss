@@ -4,19 +4,18 @@
   gap: 0.75rem;
 }
 
-h2 {
+/* The blocks' own margins give way to the column's gap. */
+:host > * {
   margin: 0;
-  font-size: 0.95rem;
-  font-weight: 600;
 }
 
-.intro {
-  margin: 0.25rem 0 0.75rem;
+.card-heading {
+  margin: 0 0 0.5rem;
+  font-size: 1.15rem;
 }
 
-.map-card {
-  padding: 0;
-  overflow: hidden;
+.scroll {
+  overflow-x: auto;
 }
 
 /* As RAILWAY_STYLES in the palette. */
@@ -57,10 +56,15 @@ h2 {
   font-weight: 400;
 }
 
-table.data-table th,
-table.data-table td {
+th.mat-mdc-header-cell,
+.mat-mdc-cell {
   padding-left: 0.6rem;
   padding-right: 0.6rem;
+}
+
+/* A railway's rows: a line above the first, none between them. */
+tr.mat-mdc-row:not(.group) > * {
+  border-top: none;
 }
 
 /* A line above each railway's or line's rows. */
@@ -73,7 +77,7 @@ th.corridor {
   white-space: normal;
   min-width: 12rem;
 
-  .tag {
+  app-tag {
     margin-top: 0.3rem;
   }
 }
@@ -85,19 +89,19 @@ th.num {
   font-variant-numeric: tabular-nums;
 }
 
-.tag.new {
-  background: #e8590c;
-  color: #fff;
+app-tag.new {
+  --tag-bg: #e8590c;
+  --tag-fg: #fff;
 }
 
-.tag.unserved {
-  background: var(--accent-soft);
-  color: var(--fg);
+app-tag.unserved {
+  --tag-bg: var(--accent-soft);
+  --tag-fg: var(--fg);
 }
 
-.tag.passed {
-  background: var(--hover);
-  color: var(--fg);
+app-tag.passed {
+  --tag-bg: var(--hover);
+  --tag-fg: var(--fg);
 }
 
 .rules,

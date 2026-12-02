@@ -1,4 +1,7 @@
-import { TestBed } from '@angular/core/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
+import en from '../../../../i18n/en.json';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, convertToParamMap } from '@angular/router';
 import { BehaviorSubject, of } from 'rxjs';
 import {
@@ -133,6 +136,18 @@ function solutionRoute(solution: string, query: Record<string, string> = {}) {
   };
 }
 
+/** The solution's two dropdowns: the frequency and the number of trains. */
+async function dropdowns(fixture: ComponentFixture<unknown>): Promise<MatSelectHarness[]> {
+  const loader = TestbedHarnessEnvironment.loader(fixture);
+  return [
+    await loader.getHarness(MatSelectHarness.with({ selector: '.frequency' })),
+    await loader.getHarness(MatSelectHarness.with({ selector: '.fleet' })),
+  ];
+}
+
+/** The frequencies' names, as the dropdown shows them. */
+const FREQ = en.cityRail.proposal.frequencies as Record<string, string>;
+
 describe('City rail proposal', () => {
   it('loads the proposal and the railways, and has a tab for each of its pages', () => {
     const { el, store } = renderPage(Proposal, stateAfter(cityRailFeature));
@@ -150,11 +165,18 @@ describe('City rail proposal', () => {
     useSvgMaps();
     const { el } = renderPage(ProposalOverview, loaded());
 
-    expect(el.querySelectorAll('th.corridor')).toHaveLength(2);
-    expect(text(el.querySelectorAll('th.corridor')[1])).toContain('Białystok – Henrykowo');
-    expect(text(el.querySelectorAll('th.corridor')[1])).toContain('No passenger trains today');
-    expect(text(el.querySelector('.tag.new')?.closest('tr'))).toContain('Białystok Białostoczek');
-    expect(el.querySelectorAll('.tag.unserved')).toHaveLength(1);
+    // Each railway heads its first row.
+    expect(el.querySelectorAll('th.corridor .line-swatch')).toHaveLength(2);
+    expect(text(el.querySelectorAll('th.corridor .line-swatch')[1].closest('th'))).toContain(
+      'Białystok – Henrykowo',
+    );
+    expect(text(el.querySelectorAll('th.corridor .line-swatch')[1].closest('th'))).toContain(
+      'No passenger trains today',
+    );
+    expect(text(el.querySelector('app-tag.new')?.closest('tr'))).toContain(
+      'Białystok Białostoczek',
+    );
+    expect(el.querySelectorAll('app-tag.unserved')).toHaveLength(1);
     expect(text(el.querySelector('.rules'))).toContain('at least 10 minutes');
     expect(text(el.querySelector('.rules'))).toContain('129 trains');
     // Stations are named only on pointing at them.
@@ -205,14 +227,17 @@ describe('City rail proposal', () => {
     expect(out.querySelectorAll('td.IC')).toHaveLength(3);
   });
 
-  it('opens at a train an hour and at most 10 trains, and says how many the timetable needs', () => {
+  it('opens at a train an hour and at most 10 trains, and says how many the timetable needs', async () => {
     useSvgMaps();
-    const { el } = renderPage(ProposalSolutionPage, loaded(), {}, [solutionRoute('radial')]);
+    const { el, fixture } = renderPage(ProposalSolutionPage, loaded(), {}, [
+      solutionRoute('radial'),
+    ]);
 
-    const [frequency, fleet] = [...el.querySelectorAll('.controls select')] as HTMLSelectElement[];
-    expect(frequency.value).toBe('1tph');
-    expect(fleet.value).toBe('10');
-    expect([...fleet.options].map((o) => o.value)).toEqual([
+    const [frequency, fleet] = await dropdowns(fixture);
+    expect(await frequency.getValueText()).toBe(FREQ['1tph']);
+    expect(await fleet.getValueText()).toBe('10');
+    await fleet.open();
+    expect(await Promise.all((await fleet.getOptions()).map((o) => o.getText()))).toEqual([
       '3',
       '4',
       '5',
@@ -227,54 +252,52 @@ describe('City rail proposal', () => {
     expect(text(el.querySelector('.controls'))).toContain('needs 4 of the 10 trains');
   });
 
-  it('with a frequency chosen, shows the trains it needs', () => {
+  it('with a frequency chosen, shows the trains it needs', async () => {
     useSvgMaps();
-    const { el } = renderPage(ProposalSolutionPage, loaded('radial', '2tph'), {}, [
+    const { fixture } = renderPage(ProposalSolutionPage, loaded('radial', '2tph'), {}, [
       solutionRoute('radial', { freq: '2tph' }),
     ]);
 
-    const [frequency, fleet] = [...el.querySelectorAll('.controls select')] as HTMLSelectElement[];
-    expect(frequency.value).toBe('2tph');
-    expect(fleet.value).toBe('8');
+    const [frequency, fleet] = await dropdowns(fixture);
+    expect(await frequency.getValueText()).toBe(FREQ['2tph']);
+    expect(await fleet.getValueText()).toBe('8');
   });
 
-  it('with a number of trains chosen, shows the most frequent timetable they run', () => {
+  it('with a number of trains chosen, shows the most frequent timetable they run', async () => {
     useSvgMaps();
-    const { el } = renderPage(ProposalSolutionPage, loaded(), {}, [
+    const { el, fixture } = renderPage(ProposalSolutionPage, loaded(), {}, [
       solutionRoute('radial', { fleet: '7' }),
     ]);
 
-    const [frequency, fleet] = [...el.querySelectorAll('.controls select')] as HTMLSelectElement[];
-    expect(frequency.value).toBe('1tph');
-    expect(fleet.value).toBe('7');
+    const [frequency, fleet] = await dropdowns(fixture);
+    expect(await frequency.getValueText()).toBe(FREQ['1tph']);
+    expect(await fleet.getValueText()).toBe('7');
     expect(text(el.querySelector('.controls'))).toContain('needs 4 of the 7 trains');
   });
 
-  it('takes at least the trains the least frequent timetable needs', () => {
+  it('takes at least the trains the least frequent timetable needs', async () => {
     useSvgMaps();
-    const { el } = renderPage(ProposalSolutionPage, loaded('radial', '1tp2h'), {}, [
+    const { fixture } = renderPage(ProposalSolutionPage, loaded('radial', '1tp2h'), {}, [
       solutionRoute('radial', { fleet: '1' }),
     ]);
 
-    const [frequency, fleet] = [...el.querySelectorAll('.controls select')] as HTMLSelectElement[];
-    expect(frequency.value).toBe('1tp2h');
-    expect(fleet.value).toBe('3');
+    const [frequency, fleet] = await dropdowns(fixture);
+    expect(await frequency.getValueText()).toBe(FREQ['1tp2h']);
+    expect(await fleet.getValueText()).toBe('3');
   });
 
-  it('puts the choice of one dropdown in the URL, in place of the other', () => {
+  it('puts the choice of one dropdown in the URL, in place of the other', async () => {
     useSvgMaps();
-    const { el } = renderPage(ProposalSolutionPage, loaded(), {}, [solutionRoute('radial')]);
+    const { fixture } = renderPage(ProposalSolutionPage, loaded(), {}, [solutionRoute('radial')]);
     const navigate = vi.spyOn(TestBed.inject(Router), 'navigate').mockResolvedValue(true);
-    const [frequency, fleet] = [...el.querySelectorAll('.controls select')] as HTMLSelectElement[];
+    const [frequency, fleet] = await dropdowns(fixture);
 
-    frequency.value = '3tph';
-    frequency.dispatchEvent(new Event('change'));
+    await frequency.clickOptions({ text: FREQ['3tph'] });
     expect(navigate).toHaveBeenCalledWith([], {
       queryParams: { freq: '3tph', fleet: null },
       queryParamsHandling: 'merge',
     });
-    fleet.value = '5';
-    fleet.dispatchEvent(new Event('change'));
+    await fleet.clickOptions({ text: '5' });
     expect(navigate).toHaveBeenCalledWith([], {
       queryParams: { fleet: 5, freq: null },
       queryParamsHandling: 'merge',
@@ -318,7 +341,7 @@ describe('City rail proposal', () => {
     expect(store.dispatch).toHaveBeenCalledWith(
       CityRailActions.loadVariant({ solution: 'radial', frequency: '3tph' }),
     );
-    expect(el.querySelector('.controls select')).not.toBeNull();
+    expect(el.querySelector('.controls mat-select')).not.toBeNull();
     expect(el.querySelector('table.lines')).toBeNull();
     expect(el.querySelector('app-loading')).not.toBeNull();
   });

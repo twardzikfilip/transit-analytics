@@ -1,12 +1,22 @@
-<nav class="tabs" [attr.aria-label]="t('cityRail.proposal.tabs.label')">
+<nav
+  mat-tab-nav-bar
+  class="tabs"
+  [tabPanel]="panel"
+  [attr.aria-label]="t('cityRail.proposal.tabs.label')"
+>
   @for (tab of tabs; track tab.path) {
     <a
+      mat-tab-link
       [routerLink]="tab.path"
-      routerLinkActive="active"
+      routerLinkActive
+      #rla="routerLinkActive"
       [routerLinkActiveOptions]="{ exact: tab.exact }"
+      [active]="rla.isActive"
       ariaCurrentWhenActive="page"
       >{{ t(tab.label) }}</a
     >
   }
 </nav>
-<router-outlet />
+<mat-tab-nav-panel #panel>
+  <router-outlet />
+</mat-tab-nav-panel>

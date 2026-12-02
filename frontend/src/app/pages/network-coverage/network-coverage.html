@@ -1,8 +1,8 @@
-<div class="page-header">
+<app-page-header>
   @if (data(); as d) {
-    <span class="muted">{{ t('coverage.header', { city: d.city.name, n: d.stops.length }) }}</span>
+    {{ t('coverage.header', { city: d.city.name, n: d.stops.length }) }}
   }
-</div>
+</app-page-header>
 
 @if (loading()) {
   <app-loading kind="tiles" [count]="4" [label]="t('coverage.working')" />
@@ -13,259 +13,278 @@
       <h2 [id]="'coverage-' + c.radiusMeters">
         {{ t('coverage.stopsWithin', { m: c.radiusMeters }) }}
       </h2>
-      <div class="tiles">
-        <div class="card tile">
-          <span class="muted">{{ t('coverage.cityArea') }}</span>
-          <strong>{{ area(d.city.areaKm2) }}</strong>
-          <span class="muted small">{{ t('coverage.withinLimits') }}</span>
-        </div>
-        <div class="card tile">
-          <span class="muted">{{ t('coverage.withinNearest', { m: c.radiusMeters }) }}</span>
-          <strong>{{ percent(c.city.share) }}</strong>
-          <span class="muted small">{{
-            t('coverage.ofCity', { area: area(c.city.coveredKm2) })
-          }}</span>
-        </div>
-        <div class="card tile">
-          <span class="muted">{{ t('coverage.woods') }}</span>
-          <strong>{{ area(d.forestKm2) }}</strong>
-          <span class="muted small">{{
-            t('coverage.shareOfCity', { share: percent(d.forestKm2 / d.city.areaKm2) })
-          }}</span>
-        </div>
-        <div class="card tile">
-          <span class="muted">{{ t('coverage.valley') }}</span>
-          <strong>{{ area(d.valleyKm2) }}</strong>
-          <span class="muted small">{{
-            t('coverage.shareOfCity', { share: percent(d.valleyKm2 / d.city.areaKm2) })
-          }}</span>
-        </div>
-        <div class="card tile">
-          <span class="muted">{{ t('coverage.withoutBoth', { m: c.radiusMeters }) }}</span>
-          <strong>{{ percent(c.withoutWoodsAndValley.share) }}</strong>
-          <span class="muted small">{{
+      <app-tile-grid>
+        <app-stat-tile
+          [label]="t('coverage.cityArea')"
+          [value]="area(d.city.areaKm2)"
+          [note]="t('coverage.withinLimits')"
+        />
+        <app-stat-tile
+          [label]="t('coverage.withinNearest', { m: c.radiusMeters })"
+          [value]="percent(c.city.share)"
+          [note]="t('coverage.ofCity', { area: area(c.city.coveredKm2) })"
+        />
+        <app-stat-tile
+          [label]="t('coverage.woods')"
+          [value]="area(d.forestKm2)"
+          [note]="t('coverage.shareOfCity', { share: percent(d.forestKm2 / d.city.areaKm2) })"
+        />
+        <app-stat-tile
+          [label]="t('coverage.valley')"
+          [value]="area(d.valleyKm2)"
+          [note]="t('coverage.shareOfCity', { share: percent(d.valleyKm2 / d.city.areaKm2) })"
+        />
+        <app-stat-tile
+          [label]="t('coverage.withoutBoth', { m: c.radiusMeters })"
+          [value]="percent(c.withoutWoodsAndValley.share)"
+          [note]="
             t('coverage.areaOf', {
               covered: area(c.withoutWoodsAndValley.coveredKm2),
               total: area(c.withoutWoodsAndValley.areaKm2),
             })
-          }}</span>
-        </div>
-      </div>
+          "
+        />
+      </app-tile-grid>
 
-      <section class="card coverage-card">
-        <h3>
-          <button
-            type="button"
-            class="collapse-toggle"
-            [attr.aria-expanded]="isOpen(c.radiusMeters)"
-            [attr.aria-controls]="'coverage-map-' + c.radiusMeters"
-            (click)="toggle(c.radiusMeters)"
-          >
-            <span class="chevron" aria-hidden="true">▾</span>
-            {{ t('coverage.mapToggle', { m: c.radiusMeters }) }}
-          </button>
-        </h3>
+      <app-collapsible
+        framed
+        class="coverage-card"
+        [title]="t('coverage.mapToggle', { m: c.radiusMeters })"
+        [expanded]="isOpen(c.radiusMeters)"
+        (expandedChange)="$event !== isOpen(c.radiusMeters) && toggle(c.radiusMeters)"
+      >
         @if (isOpen(c.radiusMeters)) {
           <div [id]="'coverage-map-' + c.radiusMeters">
             <p class="muted">{{ t('coverage.mapIntro', { m: c.radiusMeters }) }}</p>
             <app-coverage-map [data]="d" [radius]="c.radiusMeters" />
           </div>
         }
-      </section>
+      </app-collapsible>
     </section>
   }
 
-  <section class="card">
-    <h3>{{ t('coverage.woodsTitle') }}</h3>
-    <p class="muted">{{ t('coverage.woodsIntro') }}</p>
-    <div class="data-table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>{{ t('coverage.col.wood') }}</th>
-            <th>{{ t('coverage.col.district') }}</th>
-            <th class="num">{{ t('coverage.col.area') }}</th>
-            <th class="num">{{ t('coverage.col.share') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (f of d.forests; track f.name) {
-            <tr [class.muted]="!f.named">
-              <td>
-                {{ f.name }}
-                @if (f.pieces > 1) {
-                  <span class="muted small">{{ t('coverage.areas', { n: f.pieces }) }}</span>
-                }
-              </td>
-              <td>{{ f.district ?? '–' }}</td>
-              <td class="num">{{ area(f.areaKm2) }}</td>
-              <td class="num">{{ percent(f.areaKm2 / d.city.areaKm2) }}</td>
-            </tr>
-          }
-        </tbody>
-        <tfoot>
-          <tr>
-            <th>{{ t('coverage.allWoods') }}</th>
-            <td></td>
-            <td class="num">{{ area(d.forestKm2) }}</td>
-            <td class="num">{{ percent(d.forestKm2 / d.city.areaKm2) }}</td>
-          </tr>
-        </tfoot>
+  <app-card [heading]="t('coverage.woodsTitle')" [intro]="t('coverage.woodsIntro')">
+    <div class="scroll">
+      <table mat-table class="woods" [dataSource]="d.forests">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>{{ t('coverage.col.wood') }}</th>
+          <td mat-cell *matCellDef="let f">
+            {{ f.name }}
+            @if (f.pieces > 1) {
+              <span class="muted small">{{ t('coverage.areas', { n: f.pieces }) }}</span>
+            }
+          </td>
+          <th mat-footer-cell *matFooterCellDef>{{ t('coverage.allWoods') }}</th>
+        </ng-container>
+        <ng-container matColumnDef="district">
+          <th mat-header-cell *matHeaderCellDef>{{ t('coverage.col.district') }}</th>
+          <td mat-cell *matCellDef="let f">{{ f.district ?? '–' }}</td>
+          <td mat-footer-cell *matFooterCellDef></td>
+        </ng-container>
+        <ng-container matColumnDef="area">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.area') }}</th>
+          <td mat-cell *matCellDef="let f" class="num">{{ area(f.areaKm2) }}</td>
+          <td mat-footer-cell *matFooterCellDef class="num">{{ area(d.forestKm2) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="share">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.share') }}</th>
+          <td mat-cell *matCellDef="let f" class="num">
+            {{ percent(f.areaKm2 / d.city.areaKm2) }}
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="num">
+            {{ percent(d.forestKm2 / d.city.areaKm2) }}
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="woodColumns"></tr>
+        <tr mat-row *matRowDef="let f; columns: woodColumns" [class.muted]="!f.named"></tr>
+        <tr mat-footer-row *matFooterRowDef="woodColumns"></tr>
       </table>
     </div>
-  </section>
+  </app-card>
 
-  <section class="card">
-    <h3>{{ t('coverage.valleyTitle') }}</h3>
-    <p class="muted">{{ t('coverage.valleyIntro') }}</p>
-    <div class="data-table-wrap">
-      <table class="data-table valley">
-        <thead>
-          <tr>
-            <th>{{ t('coverage.col.stretch') }}</th>
-            <th class="num">{{ t('coverage.col.area') }}</th>
-            <th class="num">{{ t('coverage.col.share') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (v of d.valley; track v.name) {
-            <tr>
-              <td>{{ v.name }}</td>
-              <td class="num">{{ area(v.areaKm2) }}</td>
-              <td class="num">{{ percent(v.areaKm2 / d.city.areaKm2) }}</td>
-            </tr>
-          }
-        </tbody>
-        <tfoot>
-          <tr>
-            <th>{{ t('coverage.allValley') }}</th>
-            <td class="num">{{ area(d.valleyKm2) }}</td>
-            <td class="num">{{ percent(d.valleyKm2 / d.city.areaKm2) }}</td>
-          </tr>
-        </tfoot>
+  <app-card [heading]="t('coverage.valleyTitle')" [intro]="t('coverage.valleyIntro')">
+    <div class="scroll">
+      <table mat-table class="valley" [dataSource]="d.valley">
+        <ng-container matColumnDef="name">
+          <th mat-header-cell *matHeaderCellDef>{{ t('coverage.col.stretch') }}</th>
+          <td mat-cell *matCellDef="let v">{{ v.name }}</td>
+          <th mat-footer-cell *matFooterCellDef>{{ t('coverage.allValley') }}</th>
+        </ng-container>
+        <ng-container matColumnDef="area">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.area') }}</th>
+          <td mat-cell *matCellDef="let v" class="num">{{ area(v.areaKm2) }}</td>
+          <td mat-footer-cell *matFooterCellDef class="num">{{ area(d.valleyKm2) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="share">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.share') }}</th>
+          <td mat-cell *matCellDef="let v" class="num">
+            {{ percent(v.areaKm2 / d.city.areaKm2) }}
+          </td>
+          <td mat-footer-cell *matFooterCellDef class="num">
+            {{ percent(d.valleyKm2 / d.city.areaKm2) }}
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="valleyColumns"></tr>
+        <tr mat-row *matRowDef="let v; columns: valleyColumns"></tr>
+        <tr mat-footer-row *matFooterRowDef="valleyColumns"></tr>
       </table>
     </div>
-  </section>
+  </app-card>
 
   <section aria-labelledby="density-title">
     <h2 id="density-title">{{ t('coverage.densityTitle') }}</h2>
 
-    <section class="card">
-      <h3>{{ t('coverage.districtsBelt') }}</h3>
-      <p class="muted">{{ t('coverage.districtsIntro', { n: d.districts.length }) }}</p>
+    <app-card
+      [heading]="t('coverage.districtsBelt')"
+      [intro]="t('coverage.districtsIntro', { n: d.districts.length })"
+    >
       <app-district-map [data]="d" />
-    </section>
+    </app-card>
 
-    <section class="card">
-      <h3>{{ t('coverage.areaResidents') }}</h3>
-      <div class="data-table-wrap">
-        <table class="data-table districts">
-          <thead>
-            <tr>
-              <th>{{ t('coverage.col.district') }}</th>
-              <th class="num">{{ t('coverage.col.area') }}</th>
-              <th class="num">{{ t('coverage.col.registered') }}</th>
-              <th class="num">{{ t('coverage.col.density') }}</th>
-              @for (c of d.coverages; track c.radiusMeters) {
-                <th class="num">{{ t('coverage.col.within', { m: c.radiusMeters }) }}</th>
-              }
-            </tr>
-          </thead>
-          <tbody>
-            @for (x of districts(); track x.name) {
-              <tr>
-                <td>{{ x.name }}</td>
-                <td class="num">{{ area(x.areaKm2) }}</td>
-                <td class="num">{{ x.population === null ? '–' : int(x.population) }}</td>
-                <td class="num">{{ x.density === null ? '–' : density(x.density) }}</td>
-                @for (s of x.coveredShares; track $index) {
-                  <td class="num">{{ percent(s) }}</td>
-                }
-              </tr>
-            }
-          </tbody>
-          <tfoot>
-            <tr>
-              <th>{{ t('coverage.city') }}</th>
-              <td class="num">{{ area(totals().km2) }}</td>
-              <td class="num">{{ int(totals().people) }}</td>
-              <td class="num">{{ density(totals().density) }}</td>
-              @for (c of d.coverages; track c.radiusMeters) {
-                <td class="num">{{ percent(c.city.share) }}</td>
-              }
-            </tr>
-            <tr class="official">
-              <th>{{ t('coverage.official') }}</th>
-              <td class="num">{{ area(d.city.areaKm2) }}</td>
-              <td class="num">{{ int(d.official.population) }}</td>
-              <td class="num">{{ density(d.official.population / d.city.areaKm2) }}</td>
-              @for (c of d.coverages; track c.radiusMeters) {
-                <td></td>
-              }
-            </tr>
-          </tfoot>
+    <app-card [heading]="t('coverage.areaResidents')">
+      <div class="scroll">
+        <table mat-table class="districts" [dataSource]="districts()">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>{{ t('coverage.col.district') }}</th>
+            <td mat-cell *matCellDef="let x">{{ x.name }}</td>
+            <th mat-footer-cell *matFooterCellDef>{{ t('coverage.city') }}</th>
+          </ng-container>
+          <ng-container matColumnDef="area">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.area') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">{{ area(x.areaKm2) }}</td>
+            <td mat-footer-cell *matFooterCellDef class="num">{{ area(totals().km2) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="registered">
+            <th mat-header-cell *matHeaderCellDef class="num">
+              {{ t('coverage.col.registered') }}
+            </th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ x.population === null ? '–' : int(x.population) }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="num">{{ int(totals().people) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="density">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.density') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ x.density === null ? '–' : density(x.density) }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="num">
+              {{ density(totals().density) }}
+            </td>
+          </ng-container>
+          @for (c of d.coverages; track c.radiusMeters; let ci = $index) {
+            <ng-container [matColumnDef]="'within' + ci">
+              <th mat-header-cell *matHeaderCellDef class="num">
+                {{ t('coverage.col.within', { m: c.radiusMeters }) }}
+              </th>
+              <td mat-cell *matCellDef="let x" class="num">{{ percent(x.coveredShares[ci]) }}</td>
+              <td mat-footer-cell *matFooterCellDef class="num">{{ percent(c.city.share) }}</td>
+            </ng-container>
+            <ng-container [matColumnDef]="'officialWithin' + ci">
+              <td mat-footer-cell *matFooterCellDef></td>
+            </ng-container>
+          }
+          <!-- The city's own figures: a second footer row, under the districts' sums. -->
+          <ng-container matColumnDef="officialName">
+            <th mat-footer-cell *matFooterCellDef>{{ t('coverage.official') }}</th>
+          </ng-container>
+          <ng-container matColumnDef="officialArea">
+            <td mat-footer-cell *matFooterCellDef class="num">{{ area(d.city.areaKm2) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="officialPeople">
+            <td mat-footer-cell *matFooterCellDef class="num">
+              {{ int(d.official.population) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="officialDensity">
+            <td mat-footer-cell *matFooterCellDef class="num">
+              {{ density(d.official.population / d.city.areaKm2) }}
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="districtColumns()"></tr>
+          <tr mat-row *matRowDef="let x; columns: districtColumns()"></tr>
+          <tr mat-footer-row *matFooterRowDef="districtColumns()"></tr>
+          <tr mat-footer-row *matFooterRowDef="officialColumns()" class="official"></tr>
         </table>
       </div>
-    </section>
+    </app-card>
 
-    <section class="card">
-      <h3>{{ t('coverage.withoutTitle') }}</h3>
-      <p class="muted">{{ t('coverage.withoutIntro', { share: percent(d.forestShare) }) }}</p>
-      <div class="data-table-wrap">
-        <table class="data-table wooded">
-          <thead>
-            <tr>
-              <th>{{ t('coverage.col.district') }}</th>
-              <th class="num">{{ t('coverage.col.area') }}</th>
-              <th class="num">{{ t('coverage.col.woods') }}</th>
-              <th class="num">{{ t('coverage.col.valley') }}</th>
-              <th class="num">{{ t('coverage.col.landArea') }}</th>
-              <th class="num">{{ t('coverage.col.residents') }}</th>
-              <th class="num">{{ t('coverage.col.density') }}</th>
-              <th class="num">{{ t('coverage.col.without') }}</th>
-              <th class="num">{{ t('coverage.col.change') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (x of wooded(); track x.name) {
-              <tr>
-                <td>{{ x.name }}</td>
-                <td class="num">{{ area(x.areaKm2) }}</td>
-                <td class="num">
-                  {{ area(x.forestKm2) }} <span class="muted small">{{ forestShare(x) }}</span>
-                </td>
-                <td class="num">{{ x.valleyKm2 ? area(x.valleyKm2) : '–' }}</td>
-                <td class="num">{{ area(x.landKm2) }}</td>
-                <td class="num">{{ x.population === null ? '–' : int(x.population) }}</td>
-                <td class="num">{{ x.density === null ? '–' : density(x.density) }}</td>
-                <td class="num">
-                  <strong>{{ x.landDensity === null ? '–' : density(x.landDensity) }}</strong>
-                </td>
-                <td class="num">{{ rise(x) }}</td>
-              </tr>
-            }
-          </tbody>
-          <tfoot>
-            <tr>
-              <th>{{ t('coverage.city') }}</th>
-              <td class="num">{{ area(totals().km2) }}</td>
-              <td class="num">{{ area(d.forestKm2) }}</td>
-              <td class="num">{{ area(d.valleyKm2) }}</td>
-              <td class="num">{{ area(totals().land) }}</td>
-              <td class="num">{{ int(totals().people) }}</td>
-              <td class="num">{{ density(totals().density) }}</td>
-              <td class="num">
-                <strong>{{ density(totals().landDensity) }}</strong>
-              </td>
-              <td></td>
-            </tr>
-          </tfoot>
+    <app-card
+      [heading]="t('coverage.withoutTitle')"
+      [intro]="t('coverage.withoutIntro', { share: percent(d.forestShare) })"
+    >
+      <div class="scroll">
+        <table mat-table class="wooded" [dataSource]="wooded()">
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>{{ t('coverage.col.district') }}</th>
+            <td mat-cell *matCellDef="let x">{{ x.name }}</td>
+            <th mat-footer-cell *matFooterCellDef>{{ t('coverage.city') }}</th>
+          </ng-container>
+          <ng-container matColumnDef="area">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.area') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">{{ area(x.areaKm2) }}</td>
+            <td mat-footer-cell *matFooterCellDef class="num">{{ area(totals().km2) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="woods">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.woods') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ area(x.forestKm2) }} <span class="muted small">{{ forestShare(x) }}</span>
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="num">{{ area(d.forestKm2) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="valley">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.valley') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ x.valleyKm2 ? area(x.valleyKm2) : '–' }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="num">{{ area(d.valleyKm2) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="land">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.landArea') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">{{ area(x.landKm2) }}</td>
+            <td mat-footer-cell *matFooterCellDef class="num">{{ area(totals().land) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="residents">
+            <th mat-header-cell *matHeaderCellDef class="num">
+              {{ t('coverage.col.residents') }}
+            </th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ x.population === null ? '–' : int(x.population) }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="num">{{ int(totals().people) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="density">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.density') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ x.density === null ? '–' : density(x.density) }}
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="num">
+              {{ density(totals().density) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="without">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.without') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">
+              <strong>{{ x.landDensity === null ? '–' : density(x.landDensity) }}</strong>
+            </td>
+            <td mat-footer-cell *matFooterCellDef class="num">
+              <strong>{{ density(totals().landDensity) }}</strong>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="change">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.change') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">{{ rise(x) }}</td>
+            <td mat-footer-cell *matFooterCellDef></td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="woodedColumns"></tr>
+          <tr mat-row *matRowDef="let x; columns: woodedColumns"></tr>
+          <tr mat-footer-row *matFooterRowDef="woodedColumns"></tr>
         </table>
       </div>
-    </section>
+    </app-card>
 
-    <section class="card" aria-labelledby="belt-title">
-      <h3 id="belt-title">{{ t('coverage.beltTitle') }}</h3>
+    <app-card aria-labelledby="belt-title">
+      <h2 card-title id="belt-title" class="card-heading">{{ t('coverage.beltTitle') }}</h2>
       <p class="muted">
         {{
           t('coverage.beltIntro', {
@@ -278,62 +297,81 @@
           })
         }}
       </p>
-      <div class="data-table-wrap">
-        <table class="data-table belt">
-          <thead>
-            <tr>
-              <th>{{ t('coverage.col.place') }}</th>
-              <th>{{ t('coverage.col.gmina') }}</th>
-              <th class="num">{{ t('coverage.col.area') }}</th>
-              <th class="num">{{ t('coverage.col.residents') }}</th>
-              <th>{{ t('coverage.col.asOf') }}</th>
-              <th class="num">{{ t('coverage.col.density') }}</th>
-              <th class="num" style="white-space: normal">{{ t('coverage.col.withoutBoth') }}</th>
-              @for (c of d.coverages; track c.radiusMeters) {
-                <th class="num">{{ t('coverage.col.within', { m: c.radiusMeters }) }}</th>
+      <div class="scroll">
+        <table mat-table class="belt" [dataSource]="belt()">
+          <ng-container matColumnDef="place">
+            <th mat-header-cell *matHeaderCellDef>{{ t('coverage.col.place') }}</th>
+            <td mat-cell *matCellDef="let p">
+              {{ p.name }}
+              @if (p.kind === 'town') {
+                <span class="muted small">{{ t('coverage.town') }}</span>
               }
-            </tr>
-          </thead>
-          <tbody>
-            @for (p of belt(); track p.name + p.gmina) {
-              <tr [class.muted]="p.population === null">
-                <td>
-                  {{ p.name }}
-                  @if (p.kind === 'town') {
-                    <span class="muted small">{{ t('coverage.town') }}</span>
-                  }
-                </td>
-                <td>{{ p.gmina?.replace('gmina ', '') ?? '–' }}</td>
-                <td class="num">{{ area(p.areaKm2) }}</td>
-                <td class="num">
-                  {{ p.population === null ? t('coverage.noFigure') : int(p.population) }}
-                </td>
-                <td [title]="p.populationSource ?? ''">{{ asOf(p.populationDate) }}</td>
-                <td class="num">{{ p.density === null ? '–' : density(p.density) }}</td>
-                <td class="num">
-                  @if (p.landDensity !== null && p.forestKm2 + p.openKm2 > 0) {
-                    {{ density(p.landDensity) }}
-                    <br />
-                    <span class="muted small">{{
-                      t('coverage.woodsOpen', { woods: forestShare(p), open: openShare(p) })
-                    }}</span>
-                  } @else {
-                    –
-                  }
-                </td>
-                @for (s of p.coveredShares; track $index) {
-                  <td class="num">{{ percent(s) }}</td>
-                }
-              </tr>
-            }
-          </tbody>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="gmina">
+            <th mat-header-cell *matHeaderCellDef>{{ t('coverage.col.gmina') }}</th>
+            <td mat-cell *matCellDef="let p">{{ p.gmina?.replace('gmina ', '') ?? '–' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="area">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.area') }}</th>
+            <td mat-cell *matCellDef="let p" class="num">{{ area(p.areaKm2) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="residents">
+            <th mat-header-cell *matHeaderCellDef class="num">
+              {{ t('coverage.col.residents') }}
+            </th>
+            <td mat-cell *matCellDef="let p" class="num">
+              {{ p.population === null ? t('coverage.noFigure') : int(p.population) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="asOf">
+            <th mat-header-cell *matHeaderCellDef>{{ t('coverage.col.asOf') }}</th>
+            <td mat-cell *matCellDef="let p" [title]="p.populationSource ?? ''">
+              {{ asOf(p.populationDate) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="density">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('coverage.col.density') }}</th>
+            <td mat-cell *matCellDef="let p" class="num">
+              {{ p.density === null ? '–' : density(p.density) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="withoutBoth">
+            <th mat-header-cell *matHeaderCellDef class="num wrap">
+              {{ t('coverage.col.withoutBoth') }}
+            </th>
+            <td mat-cell *matCellDef="let p" class="num">
+              @if (p.landDensity !== null && p.forestKm2 + p.openKm2 > 0) {
+                {{ density(p.landDensity) }}
+                <br />
+                <span class="muted small">{{
+                  t('coverage.woodsOpen', { woods: forestShare(p), open: openShare(p) })
+                }}</span>
+              } @else {
+                –
+              }
+            </td>
+          </ng-container>
+          @for (c of d.coverages; track c.radiusMeters; let ci = $index) {
+            <ng-container [matColumnDef]="'within' + ci">
+              <th mat-header-cell *matHeaderCellDef class="num">
+                {{ t('coverage.col.within', { m: c.radiusMeters }) }}
+              </th>
+              <td mat-cell *matCellDef="let p" class="num">{{ percent(p.coveredShares[ci]) }}</td>
+            </ng-container>
+          }
+          <tr mat-header-row *matHeaderRowDef="beltColumns()"></tr>
+          <tr
+            mat-row
+            *matRowDef="let p; columns: beltColumns()"
+            [class.muted]="p.population === null"
+          ></tr>
         </table>
       </div>
-    </section>
+    </app-card>
   </section>
 
-  <section class="card how">
-    <h3>{{ t('coverage.how') }}</h3>
+  <app-collapsible framed class="how" [title]="t('coverage.how')" [expanded]="true">
     <ul>
       <li>
         {{
@@ -357,5 +395,5 @@
       </li>
       <li>{{ t('coverage.how5') }}</li>
     </ul>
-  </section>
+  </app-collapsible>
 }

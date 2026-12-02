@@ -12,6 +12,7 @@ import { cityRailFeature } from '../../store/city-rail/city-rail.reducer';
 import { RailBusTable } from './rail-bus-table';
 import { RailMap } from './rail-map';
 import { RouteTable } from './route-table';
+import { Card, Legend, LegendItem } from '../../shared/ui';
 
 /**
  * City rail: the railways in and around the city on a map, and the routes on them, each in its colour with its
@@ -20,7 +21,7 @@ import { RouteTable } from './route-table';
  */
 @Component({
   selector: 'app-city-rail',
-  imports: [RailBusTable, RailMap, RouteTable, Loading],
+  imports: [RailBusTable, RailMap, RouteTable, Loading, Legend, LegendItem, Card],
   templateUrl: './city-rail.html',
   styleUrl: './city-rail.scss',
 })

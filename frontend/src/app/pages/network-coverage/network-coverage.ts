@@ -7,7 +7,8 @@ import { area, density, int, percent } from '../../shared/format/number';
 import { asOf } from './coverage-format';
 import { CoverageMap } from './coverage-map';
 import { DistrictMap } from './district-map';
-import { Loading } from '../../shared/ui/loading';
+import { MatTableModule } from '@angular/material/table';
+import { Card, Collapsible, Loading, PageHeader, StatTile, TileGrid } from '../../shared/ui';
 import { t } from '../../core/i18n/t';
 
 type Loaded = { state: 'loading' } | { state: 'error' } | { state: 'ready'; data: NetworkCoverage };
@@ -19,7 +20,17 @@ type Loaded = { state: 'loading' } | { state: 'error' } | { state: 'ready'; data
  */
 @Component({
   selector: 'app-network-coverage',
-  imports: [Loading, CoverageMap, DistrictMap],
+  imports: [
+    Loading,
+    CoverageMap,
+    DistrictMap,
+    Card,
+    Collapsible,
+    PageHeader,
+    StatTile,
+    TileGrid,
+    MatTableModule,
+  ],
   templateUrl: './network-coverage.html',
   styleUrl: './network-coverage.scss',
 })
@@ -100,6 +111,48 @@ export class NetworkCoveragePage {
       km2: places.reduce((s, p) => s + p.areaKm2, 0),
     };
   });
+
+  protected readonly woodColumns = ['name', 'district', 'area', 'share'];
+  protected readonly valleyColumns = ['name', 'area', 'share'];
+  protected readonly woodedColumns = [
+    'name',
+    'area',
+    'woods',
+    'valley',
+    'land',
+    'residents',
+    'density',
+    'without',
+    'change',
+  ];
+  /** A column per stop radius, after the fixed ones. */
+  private readonly withinColumns = computed(() =>
+    (this.data()?.coverages ?? []).map((_, i) => 'within' + i),
+  );
+  protected readonly districtColumns = computed(() => [
+    'name',
+    'area',
+    'registered',
+    'density',
+    ...this.withinColumns(),
+  ]);
+  protected readonly officialColumns = computed(() => [
+    'officialName',
+    'officialArea',
+    'officialPeople',
+    'officialDensity',
+    ...this.withinColumns().map((c) => 'official' + c[0].toUpperCase() + c.slice(1)),
+  ]);
+  protected readonly beltColumns = computed(() => [
+    'place',
+    'gmina',
+    'area',
+    'residents',
+    'asOf',
+    'density',
+    'withoutBoth',
+    ...this.withinColumns(),
+  ]);
 
   protected readonly area = area;
   protected readonly density = density;
