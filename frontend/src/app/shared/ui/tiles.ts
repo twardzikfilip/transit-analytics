@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
 import { MatCard } from '@angular/material/card';
 
 /** A row of figure tiles that wraps; `min` is the narrowest a tile may get (two side by side on a phone). */
@@ -27,12 +27,13 @@ export class TileGrid {
 
 /**
  * A figure in a Material card: a label, the figure in large type and a note under it. Anything projected follows
- * the note (e.g. a meter).
+ * the note (e.g. a meter). `alert` shows the figure in the danger colour (a count of problems above zero).
  */
 @Component({
   selector: 'app-stat-tile',
   imports: [MatCard],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.alert]': 'alert()' },
   template: `
     <mat-card appearance="outlined">
       <span class="label">{{ label() }}</span>
@@ -60,6 +61,9 @@ export class TileGrid {
       font-size: 1.6rem;
       font-variant-numeric: tabular-nums;
     }
+    :host(.alert) .value {
+      color: var(--danger);
+    }
     .note {
       color: var(--muted);
       font-size: 0.8rem;
@@ -70,4 +74,5 @@ export class StatTile {
   readonly label = input('');
   readonly value = input<string | number | null>('');
   readonly note = input('');
+  readonly alert = input(false, { transform: booleanAttribute });
 }

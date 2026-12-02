@@ -1,21 +1,31 @@
 import { Component, inject } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatButton } from '@angular/material/button';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogActions,
+  MatDialogContent,
+  MatDialogRef,
+  MatDialogTitle,
+} from '@angular/material/dialog';
 import { t } from '../../core/i18n/t';
 
 /** Asks before a user is deleted; closes with true to delete. */
 @Component({
   selector: 'app-delete-user-dialog',
+  imports: [MatDialogTitle, MatDialogContent, MatDialogActions, MatButton],
   template: `
-    <div class="dialog">
-      <h2>{{ t('users.deleteTitle') }}</h2>
+    <h2 mat-dialog-title>{{ t('users.deleteTitle') }}</h2>
+    <mat-dialog-content>
       <p>{{ t('users.deleteQuestion', { name: data.username }) }}</p>
-      <div class="actions">
-        <button type="button" (click)="ref.close(false)">{{ t('users.cancel') }}</button>
-        <button type="button" class="primary danger-fill" (click)="ref.close(true)">
-          {{ t('users.delete') }}
-        </button>
-      </div>
-    </div>
+    </mat-dialog-content>
+    <mat-dialog-actions align="end">
+      <button matButton type="button" class="cancel" (click)="ref.close(false)">
+        {{ t('users.cancel') }}
+      </button>
+      <button matButton="filled" type="button" class="delete" (click)="ref.close(true)">
+        {{ t('users.delete') }}
+      </button>
+    </mat-dialog-actions>
   `,
   styleUrl: './dialog.scss',
 })

@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { MatCard } from '@angular/material/card';
 
 /**
@@ -71,5 +71,5 @@ import { MatCard } from '@angular/material/card';
 export class Card {
   readonly heading = input('');
   readonly intro = input('');
-  readonly flush = input(false);
+  readonly flush = input(false, { transform: booleanAttribute });
 }

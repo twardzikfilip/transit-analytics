@@ -1,3 +1,6 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -150,7 +153,7 @@ describe('Brigades page', () => {
     const navigate = vi
       .spyOn(fixture.debugElement.injector.get(Router), 'navigate')
       .mockResolvedValue(true);
-    (el.querySelectorAll('.brigade-chips button')[1] as HTMLButtonElement).click();
+    (el.querySelectorAll('.brigade-chips mat-chip-option button')[1] as HTMLButtonElement).click();
     expect(navigate).toHaveBeenCalledWith(['/brigades', '103-05'], {
       queryParams: { agency: 'BKM' },
     });
@@ -173,8 +176,8 @@ describe('Brigades page', () => {
     ]);
   });
 
-  it('offers the brigades to pick from, with the agencies', () => {
-    const { el, store } = renderPage(
+  it('offers the brigades to pick from, with the agencies', async () => {
+    const { el, store, fixture } = renderPage(
       BrigadesPage,
       stateAfter(brigadesFeature, BrigadesActions.listLoaded({ list: LIST })),
     );
@@ -185,13 +188,19 @@ describe('Brigades page', () => {
     const routes = [...el.querySelectorAll('.brigade-lines dt .route-badge')];
     expect(routes.map(text)).toEqual(['16', '103']);
     expect(routes.map((l) => l.getAttribute('aria-label'))).toEqual(['Line 16', 'Line 103']);
-    expect([...el.querySelectorAll('.brigade-chips button')].map(text)).toEqual([
+    expect([...el.querySelectorAll('.brigade-chips mat-chip-option')].map(text)).toEqual([
       '016-02',
       '103-05',
     ]);
-    expect(el.querySelectorAll('datalist option')).toHaveLength(2);
-    expect(text(el.querySelector('datalist option'))).toContain('line 103');
-    expect([...el.querySelectorAll('select option')].map(text)).toEqual([
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const search = await loader.getHarness(MatAutocompleteHarness);
+    await search.focus();
+    const suggestions = await search.getOptions();
+    expect(suggestions).toHaveLength(2);
+    expect(await suggestions[0].getText()).toContain('line 103');
+    const agency = await loader.getHarness(MatSelectHarness.with({ selector: '.agency' }));
+    await agency.open();
+    expect(await Promise.all((await agency.getOptions()).map((o) => o.getText()))).toEqual([
       'BKM',
       'Other',
       'Wschód Express',
@@ -229,7 +238,7 @@ describe('Brigade page', () => {
     expect(controls.querySelector('button')).toBeNull();
     expect(text(el)).not.toContain('service day 2026-11-18');
     expect(el.querySelector('input[type=search]')).toBeNull();
-    expect(el.querySelector('select')).toBeNull();
+    expect(el.querySelector('mat-select')).toBeNull();
     const navigate = vi
       .spyOn(fixture.debugElement.injector.get(Router), 'navigate')
       .mockResolvedValue(true);
@@ -240,9 +249,9 @@ describe('Brigade page', () => {
     // Gone with the page.
     fixture.destroy();
     expect(TestBed.inject(PageBack).link()).toBeNull();
-    expect(text(el.querySelector('.tile.alert strong'))).toBe('2');
-    expect(text(el.querySelector('.tiles'))).toContain('209, 486');
-    expect(text(el.querySelector('.tiles'))).toContain('the bus changed during the day');
+    expect(text(el.querySelector('app-stat-tile.alert .value'))).toBe('2');
+    expect(text(el.querySelector('app-tile-grid'))).toContain('209, 486');
+    expect(text(el.querySelector('app-tile-grid'))).toContain('the bus changed during the day');
     expect(el.querySelector('app-brigade-day-chart svg')).not.toBeNull();
   });
 
@@ -260,8 +269,8 @@ describe('Brigade page', () => {
     const rows = el.querySelectorAll('app-trip-list .trip');
     expect(rows).toHaveLength(4);
     expect(text(rows[1])).toContain('209 → 486');
-    expect(text(rows[1].querySelector('.tag.danger'))).toBe('Bus changed');
-    expect(text(rows[3].querySelector('.tag'))).toBe('Upcoming');
+    expect(text(rows[1].querySelector('app-tag[data-tone=danger]'))).toBe('Bus changed');
+    expect(text(rows[3].querySelector('app-tag'))).toBe('Upcoming');
     expect(el.querySelector('app-trip-detail')).toBeNull();
     TestBed.resetTestingModule();
 

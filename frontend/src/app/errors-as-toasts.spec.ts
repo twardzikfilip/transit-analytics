@@ -110,7 +110,7 @@ describe('Backend errors show as toasts, never on the page', () => {
         if (url === '/settings') {
           // The timetable import fails too.
           (harness.fixture.nativeElement as HTMLElement)
-            .querySelector<HTMLButtonElement>('section.gtfs button.primary')
+            .querySelector<HTMLButtonElement>('app-card.gtfs button.import')
             ?.click();
         }
         await answerAllWith(harness, backend, status);

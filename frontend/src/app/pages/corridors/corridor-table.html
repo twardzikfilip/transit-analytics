@@ -1,5 +1,19 @@
-<div class="card data-table-wrap">
-  <table class="data-table" [class.loading]="loading()">
+<app-table-card
+  [rows]="sorted().length"
+  [loading]="loading()"
+  [loadingLabel]="t('corridors.finding')"
+  [empty]="t('corridors.none')"
+>
+  <table
+    mat-table
+    matSort
+    [dataSource]="sorted()"
+    [trackBy]="trackCorridor"
+    [matSortActive]="sort().key"
+    [matSortDirection]="sort().descending ? 'desc' : 'asc'"
+    matSortDisableClear
+    (matSortChange)="sortBy($any($event.active))"
+  >
     <colgroup>
       <col class="c-rank" />
       <col class="c-corridor" />
@@ -12,134 +26,166 @@
       <col class="c-cv" />
       <col class="c-cv" />
     </colgroup>
-    <thead>
-      <tr class="groups">
-        <th rowspan="2" class="num">#</th>
-        <th rowspan="2" [attr.aria-sort]="ariaSort('from')">
-          <button type="button" class="sort" (click)="sortBy('from')">
-            {{ t('corridors.col.corridor') }}
-          </button>
-        </th>
-        <th rowspan="2" class="num sep" [attr.aria-sort]="ariaSort('stops')">
-          <button type="button" class="sort" (click)="sortBy('stops')">
-            {{ t('corridors.col.stops') }}
-          </button>
-        </th>
-        <th rowspan="2" class="sep">{{ t('corridors.col.lines') }}</th>
-        <th rowspan="2" class="num sep" [attr.aria-sort]="ariaSort('km')">
-          <button type="button" class="sort" (click)="sortBy('km')">
-            {{ t('corridors.col.length') }}
-          </button>
-        </th>
-        <th rowspan="2" class="num sep" [attr.aria-sort]="ariaSort('buses')">
-          <button
-            type="button"
-            class="sort"
-            (click)="sortBy('buses')"
-            [title]="t('corridors.col.busesTitle')"
-          >
-            {{ t('corridors.col.buses') }}
-          </button>
-        </th>
-        <th colspan="2" class="group sep">{{ t('corridors.col.interval') }}</th>
-        <th colspan="2" class="group sep" [title]="t('corridors.col.regularityTitle')">
-          {{ t('corridors.col.regularity') }}
-        </th>
-      </tr>
-      <tr>
-        <th class="num sep" [attr.aria-sort]="ariaSort('peakIntervalMin')">
-          <button type="button" class="sort" (click)="sortBy('peakIntervalMin')">
-            {{ t('corridors.col.peak') }}
-          </button>
-        </th>
-        <th class="num" [attr.aria-sort]="ariaSort('offPeakIntervalMin')">
-          <button type="button" class="sort" (click)="sortBy('offPeakIntervalMin')">
-            {{ t('corridors.col.offPeak') }}
-          </button>
-        </th>
-        <th class="num sep" [attr.aria-sort]="ariaSort('peakCv')">
-          <button type="button" class="sort" (click)="sortBy('peakCv')">
-            {{ t('corridors.col.peak') }}
-          </button>
-        </th>
-        <th class="num" [attr.aria-sort]="ariaSort('offPeakCv')">
-          <button type="button" class="sort" (click)="sortBy('offPeakCv')">
-            {{ t('corridors.col.offPeak') }}
-          </button>
-        </th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (c of sorted(); track c.from + c.to + c.routes.join(); let i = $index) {
-        <tr>
-          <td class="num muted">{{ i + 1 }}</td>
-          <td>
-            <details class="stops">
-              <summary>
-                {{ c.from }} {{ c.oneWay ? '→' : '⇄' }} {{ c.to }}
-                @if (c.oneWay) {
-                  <span class="one-way">{{ t('corridors.oneWay') }}</span>
-                }
-              </summary>
-              <ol>
-                @for (s of c.stops; track $index) {
-                  <li>{{ s }}</li>
-                }
-              </ol>
-            </details>
-          </td>
-          <td class="num sep">{{ c.stops.length }}</td>
-          <td class="sep">
-            <span class="lines">
-              @for (l of c.routes; track l) {
-                <a
-                  class="route-badge"
-                  [appRouteBadge]="l"
-                  [class.partial]="!c.throughRoutes.includes(l)"
-                  [attr.title]="t(c.throughRoutes.includes(l) ? 'corridors.all' : 'corridors.part')"
-                  [routerLink]="['/routes/route', l]"
-                  >{{ l }}</a
-                >
-              }
-            </span>
-          </td>
-          <td class="num sep">
-            @if (c.km !== null) {
-              {{ c.km | number: '1.1-1' }} <span class="unit">{{ t('corridors.km') }}</span>
-            } @else {
-              —
+
+    <ng-container matColumnDef="rank">
+      <th mat-header-cell *matHeaderCellDef rowspan="2" class="num">#</th>
+      <td mat-cell *matCellDef="let c; let i = index" class="num muted">{{ i + 1 }}</td>
+    </ng-container>
+    <ng-container matColumnDef="from">
+      <th mat-header-cell *matHeaderCellDef rowspan="2" mat-sort-header>
+        {{ t('corridors.col.corridor') }}
+      </th>
+      <td mat-cell *matCellDef="let c">
+        <details class="stops">
+          <summary>
+            {{ c.from }} {{ c.oneWay ? '→' : '⇄' }} {{ c.to }}
+            @if (c.oneWay) {
+              <app-tag class="one-way">{{ t('corridors.oneWay') }}</app-tag>
             }
-          </td>
-          <td class="num sep">{{ c.buses }}</td>
-          @for (v of [c.peakIntervalMin, c.offPeakIntervalMin]; track $index) {
-            <td class="num" [class.sep]="$first">
-              @if (v !== null) {
-                {{ v | number: '1.1-1' }} <span class="unit">{{ t('corridors.min') }}</span>
-              } @else {
-                —
-              }
-            </td>
+          </summary>
+          <ol>
+            @for (s of c.stops; track $index) {
+              <li>{{ s }}</li>
+            }
+          </ol>
+        </details>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="stops">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        rowspan="2"
+        mat-sort-header
+        arrowPosition="before"
+        class="num sep"
+      >
+        {{ t('corridors.col.stops') }}
+      </th>
+      <td mat-cell *matCellDef="let c" class="num sep">{{ c.stops.length }}</td>
+    </ng-container>
+    <ng-container matColumnDef="lines">
+      <th mat-header-cell *matHeaderCellDef rowspan="2" class="sep">
+        {{ t('corridors.col.lines') }}
+      </th>
+      <td mat-cell *matCellDef="let c" class="sep">
+        <span class="lines">
+          @for (l of c.routes; track l) {
+            <a
+              class="route-badge"
+              [appRouteBadge]="l"
+              [class.partial]="!c.throughRoutes.includes(l)"
+              [attr.title]="t(c.throughRoutes.includes(l) ? 'corridors.all' : 'corridors.part')"
+              [routerLink]="['/routes/route', l]"
+              >{{ l }}</a
+            >
           }
-          @for (cv of [c.peakCv, c.offPeakCv]; track $index) {
-            <td class="num" [class.sep]="$first" [attr.title]="regularityMeaning(cv)">
-              @if (cv !== null) {
-                {{ cv | number: '1.2-2' }}
-                <span class="grade" [attr.data-grade]="regularityGrade(cv)">{{
-                  regularityGrade(cv)
-                }}</span>
-              } @else {
-                —
-              }
-            </td>
+        </span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="km">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        rowspan="2"
+        mat-sort-header
+        arrowPosition="before"
+        class="num sep"
+      >
+        {{ t('corridors.col.length') }}
+      </th>
+      <td mat-cell *matCellDef="let c" class="num sep">
+        @if (c.km !== null) {
+          {{ c.km | number: '1.1-1' }} <span class="unit">{{ t('corridors.km') }}</span>
+        } @else {
+          —
+        }
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="buses">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        rowspan="2"
+        mat-sort-header
+        arrowPosition="before"
+        class="num sep"
+        [matTooltip]="t('corridors.col.busesTitle')"
+      >
+        {{ t('corridors.col.buses') }}
+      </th>
+      <td mat-cell *matCellDef="let c" class="num sep">{{ c.buses }}</td>
+    </ng-container>
+    <ng-container matColumnDef="interval">
+      <th mat-header-cell *matHeaderCellDef colspan="2" class="group sep">
+        {{ t('corridors.col.interval') }}
+      </th>
+    </ng-container>
+    <ng-container matColumnDef="regularity">
+      <th
+        mat-header-cell
+        *matHeaderCellDef
+        colspan="2"
+        class="group sep"
+        [matTooltip]="t('corridors.col.regularityTitle')"
+      >
+        {{ t('corridors.col.regularity') }}
+      </th>
+    </ng-container>
+    @for (p of intervals; track p.key) {
+      <ng-container [matColumnDef]="p.key">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+          arrowPosition="before"
+          class="num"
+          [class.sep]="$first"
+        >
+          {{ t(p.label) }}
+        </th>
+        <td mat-cell *matCellDef="let c" class="num" [class.sep]="$first">
+          @if (c[p.key] !== null) {
+            {{ c[p.key] | number: '1.1-1' }} <span class="unit">{{ t('corridors.min') }}</span>
+          } @else {
+            —
           }
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="10" class="muted">
-            {{ t(loading() ? 'corridors.finding' : 'corridors.none') }}
-          </td>
-        </tr>
-      }
-    </tbody>
+        </td>
+      </ng-container>
+    }
+    @for (p of regularities; track p.key) {
+      <ng-container [matColumnDef]="p.key">
+        <th
+          mat-header-cell
+          *matHeaderCellDef
+          mat-sort-header
+          arrowPosition="before"
+          class="num"
+          [class.sep]="$first"
+        >
+          {{ t(p.label) }}
+        </th>
+        <td
+          mat-cell
+          *matCellDef="let c"
+          class="num"
+          [class.sep]="$first"
+          [attr.title]="regularityMeaning(c[p.key])"
+        >
+          @if (c[p.key] !== null) {
+            {{ c[p.key] | number: '1.2-2' }}
+            <span class="grade" [attr.data-grade]="regularityGrade(c[p.key])">{{
+              regularityGrade(c[p.key])
+            }}</span>
+          } @else {
+            —
+          }
+        </td>
+      </ng-container>
+    }
+
+    <tr mat-header-row *matHeaderRowDef="groupColumns" class="groups"></tr>
+    <tr mat-header-row *matHeaderRowDef="periodColumns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
   </table>
-</div>
+</app-table-card>

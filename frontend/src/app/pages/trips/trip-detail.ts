@@ -1,3 +1,5 @@
+import { MatButton } from '@angular/material/button';
+import { MatTooltip } from '@angular/material/tooltip';
 import { Component, computed, input, output, signal } from '@angular/core';
 import { TripRun, TripRunDetail } from '../../core/models/models';
 import { hostWidth } from '../../shared/host-width';
@@ -32,14 +34,16 @@ const HEIGHT = SPEED.top + SPEED.height + 8;
  */
 @Component({
   selector: 'app-trip-detail',
+  imports: [MatButton, MatTooltip],
   template: `
     <button
       type="button"
       class="map-button"
+      [matButton]="mapShown() ? 'filled' : 'outlined'"
       [class.active]="mapShown()"
       [style.top.px]="ACTUAL_Y - 4"
       [attr.aria-pressed]="mapShown()"
-      [title]="t('trips.map.button')"
+      [matTooltip]="t('trips.map.button')"
       (click)="toggleMap.emit()"
     >
       {{ t('trips.map.short') }}
@@ -378,10 +382,19 @@ const HEIGHT = SPEED.top + SPEED.height + 8;
     }
     .map-button {
       position: absolute;
+      z-index: 1;
       left: 30px;
-      padding: 0 0.4rem;
-      font-size: 0.75rem;
-      line-height: 1.3rem;
+      min-width: 0;
+      --mat-button-outlined-container-height: 1.4rem;
+      --mat-button-filled-container-height: 1.4rem;
+      --mat-button-outlined-horizontal-padding: 0.4rem;
+      --mat-button-filled-horizontal-padding: 0.4rem;
+      --mat-button-outlined-label-text-size: 0.75rem;
+      --mat-button-filled-label-text-size: 0.75rem;
+      background: var(--surface);
+    }
+    .map-button.active {
+      background: var(--primary);
     }
     .tooltip {
       position: absolute;

@@ -1,14 +1,16 @@
-<form class="card" [formGroup]="form" (ngSubmit)="submit()">
-  <h1>Transit Analytics</h1>
-  <label>
-    {{ t('login.username') }}
-    <input formControlName="username" autocomplete="username" autofocus />
-  </label>
-  <label>
-    {{ t('login.password') }}
-    <input formControlName="password" type="password" autocomplete="current-password" />
-  </label>
-  <button type="submit" class="primary" [disabled]="loading()">
-    {{ t(loading() ? 'login.signingIn' : 'login.signIn') }}
-  </button>
-</form>
+<mat-card appearance="outlined" class="login">
+  <form [formGroup]="form" (ngSubmit)="submit()">
+    <h1>Transit Analytics</h1>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ t('login.username') }}</mat-label>
+      <input matInput formControlName="username" autocomplete="username" autofocus />
+    </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ t('login.password') }}</mat-label>
+      <input matInput formControlName="password" type="password" autocomplete="current-password" />
+    </mat-form-field>
+    <button matButton="filled" type="submit" [disabled]="loading()">
+      {{ t(loading() ? 'login.signingIn' : 'login.signIn') }}
+    </button>
+  </form>
+</mat-card>

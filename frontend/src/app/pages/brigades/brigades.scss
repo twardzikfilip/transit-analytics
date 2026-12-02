@@ -1,24 +1,5 @@
-.controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  gap: 0.6rem 1rem;
-  margin-bottom: 1rem;
-
-  label {
-    display: flex;
-    flex-direction: column;
-    gap: 0.2rem;
-    font-size: 0.85rem;
-  }
-}
-
-.search {
+.search-field {
   min-width: 16rem;
-}
-
-.card {
-  margin-bottom: 1rem;
 }
 
 .brigade-lines {
@@ -39,55 +20,16 @@
 }
 
 .brigade-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
+  --mat-chip-container-height: 1.8rem;
+  --mat-chip-label-text-size: 0.9rem;
+  --mat-chip-outline-color: transparent;
+  --mat-chip-elevated-container-color: var(--accent-soft);
+  --mat-chip-label-text-color: var(--fg);
+  --mat-chip-selected-label-text-color: var(--fg);
 }
 
-.tiles {
-  --tile-min: 11rem;
-
-  @media (max-width: 600px) {
-    --tile-min: 9rem;
-  }
-}
-
-.tile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  margin: 0;
-
-  strong {
-    font-size: 1.35rem;
-  }
-
-  &.alert strong {
-    color: var(--danger);
-  }
-}
-
-.small {
-  font-size: 0.8rem;
-}
-
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1rem;
-  margin: 0.6rem 0 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.82rem;
-
-  li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-  }
+.agency-field {
+  min-width: 18rem;
 }
 
 .swatch {

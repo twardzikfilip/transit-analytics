@@ -161,7 +161,7 @@ describe('Trips page', () => {
     expect(text(row.querySelector('.route-badge'))).toBe('103');
     expect(text(row.querySelector('.to'))).toBe('→ Choroszcz');
     expect(text(row.querySelector('.second'))).toContain('Brigade 103-05 · bus 230 → 231');
-    expect(row.querySelector('.second .tag.danger')).not.toBeNull();
+    expect(row.querySelector('.second app-tag[data-tone=danger]')).not.toBeNull();
     expect(row.querySelectorAll('app-trip-lane rect.stand')).toHaveLength(1);
     expect(row.querySelectorAll('app-trip-lane .marker')).toHaveLength(1);
     expect(el.querySelector('app-trip-detail')).toBeNull();

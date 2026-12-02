@@ -928,7 +928,8 @@
     "assumed": {
       "tag": "Horaire supposé",
       "note": "{{operator}}, {{from}} – {{to}} : aucun horaire n'est publié pour ces jours. Les mêmes jours de la dernière semaine connue (le dimanche pour les jours fériés) sont supposés ; les courses et les retards peuvent donc être faux."
-    }
+    },
+    "filters": "Filtres"
   },
   "sources": {
     "col": {

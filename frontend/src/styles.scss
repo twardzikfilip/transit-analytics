@@ -320,6 +320,44 @@ table.data-table {
   }
 }
 
+/* Material's outlined form fields on the surface colour, as boxes on the grey page. */
+.mat-mdc-form-field .mdc-text-field--outlined {
+  background: var(--surface);
+  border-radius: var(--radius);
+}
+
+/* Material tables (inside app-table-card): numbers in tabular figures, row numbers narrow and muted, headers on one
+   line, no line under the last row. */
+.mat-mdc-table {
+  width: 100%;
+
+  .mat-mdc-header-cell {
+    white-space: nowrap;
+  }
+
+  .mat-mdc-cell,
+  .mat-mdc-header-cell {
+    padding: 0.4rem 1rem;
+  }
+
+  .index {
+    width: 1%;
+    text-align: right;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .num,
+  .time {
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  tbody tr:last-child td {
+    border-bottom: none;
+  }
+}
+
 /* A line number in its route colour, e.g. [103]. */
 .route-badge {
   display: inline-block;

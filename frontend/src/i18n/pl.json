@@ -941,7 +941,8 @@
     "assumed": {
       "tag": "Rozkład zakładany",
       "note": "{{operator}}, {{from}} – {{to}}: brak opublikowanego rozkładu na te dni. Przyjęto te same dni tygodnia z ostatniego znanego tygodnia (w święta: niedzielę), więc kursy i opóźnienia mogą być błędne."
-    }
+    },
+    "filters": "Filtry"
   },
   "sources": {
     "col": {

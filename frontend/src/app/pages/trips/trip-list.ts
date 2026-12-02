@@ -1,6 +1,8 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { MatRipple } from '@angular/material/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { Card, EmptyState, Legend, LegendItem, Tag } from '../../shared/ui';
 import { catchError, of, startWith, switchMap } from 'rxjs';
 import { TripRunApi } from '../../core/api/api.services';
 import { TripRun, TripRunDetail } from '../../core/models/models';
@@ -31,7 +33,21 @@ export function tripKey(r: TripRun): string {
  */
 @Component({
   selector: 'app-trip-list',
-  imports: [RouterLink, RouteBadge, TripLane, TripAxis, TripLanePatterns, TripDetail, TripMap],
+  imports: [
+    RouterLink,
+    RouteBadge,
+    TripLane,
+    TripAxis,
+    TripLanePatterns,
+    TripDetail,
+    TripMap,
+    Card,
+    EmptyState,
+    Legend,
+    LegendItem,
+    Tag,
+    MatRipple,
+  ],
   templateUrl: './trip-list.html',
   styleUrl: './trip-list.scss',
 })

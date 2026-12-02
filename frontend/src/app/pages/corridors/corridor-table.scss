@@ -2,13 +2,18 @@
   display: block;
 }
 
-thead .group {
+th.group.mat-mdc-header-cell {
   text-align: center;
   border-bottom: 1px solid var(--border);
 }
 
 thead th {
   vertical-align: bottom;
+}
+
+/* Numbers' headings on the right, over their figures. */
+th.num ::ng-deep .mat-sort-header-container {
+  justify-content: flex-end;
 }
 
 th.num,
@@ -30,11 +35,16 @@ table {
   min-width: 1100px;
 }
 
-table.data-table th,
-table.data-table td {
+/* Narrow columns: less padding than other tables, and headings that may wrap. */
+th.mat-mdc-header-cell,
+td.mat-mdc-cell {
   padding-left: 0.5rem;
   padding-right: 0.5rem;
   vertical-align: top;
+}
+
+th.mat-mdc-header-cell {
+  white-space: normal;
 }
 
 col.c-rank {
@@ -72,12 +82,6 @@ col.c-cv {
 
 .one-way {
   margin-left: 0.35rem;
-  padding: 0 0.35rem;
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  font-size: 0.75rem;
-  color: var(--muted);
-  white-space: nowrap;
 }
 
 .lines {

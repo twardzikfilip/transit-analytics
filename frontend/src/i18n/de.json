@@ -915,7 +915,8 @@
     "assumed": {
       "tag": "Angenommener Fahrplan",
       "note": "{{operator}}, {{from}} – {{to}}: Für diese Tage ist kein Fahrplan veröffentlicht. Angenommen werden dieselben Wochentage der letzten bekannten Woche (an Feiertagen der Sonntag); Fahrten und Verspätungen können daher falsch sein."
-    }
+    },
+    "filters": "Filter"
   },
   "sources": {
     "col": {

@@ -8,7 +8,9 @@ import { gtfsImportFeature } from '../../store/gtfs-import/gtfs-import.reducer';
 import { VersionsActions } from '../../store/versions/versions.actions';
 import { versionsFeature } from '../../store/versions/versions.reducer';
 import { APP_RELEASED, APP_VERSION } from '../../core/version';
-import { Loading } from '../../shared/ui/loading';
+import { MatButton } from '@angular/material/button';
+import { MatTableModule } from '@angular/material/table';
+import { Card, Loading } from '../../shared/ui';
 import { ThemeSwitch } from './theme-switch';
 import { angularLocale, t } from '../../core/i18n/t';
 import { LocalDatePipe, LocalNumberPipe } from '../../shared/i18n/locale-pipes';
@@ -25,9 +27,12 @@ import { GtfsFeed } from '../../core/models/models';
     ThemeSwitch,
     LanguagePicker,
     Loading,
+    Card,
+    MatButton,
+    MatTableModule,
   ],
   template: `
-    <div class="card">
+    <app-card class="account">
       <dl>
         <dt>{{ t('settings.username') }}</dt>
         <dd>{{ username() }}</dd>
@@ -39,10 +44,9 @@ import { GtfsFeed } from '../../core/models/models';
         <dd><app-language-picker /></dd>
       </dl>
       <p class="muted">{{ t('settings.remembered') }}</p>
-    </div>
+    </app-card>
 
-    <section class="card versions">
-      <h2>{{ t('settings.versions') }}</h2>
+    <app-card class="versions" [heading]="t('settings.versions')">
       <dl>
         <dt>{{ t('settings.versionApp') }}</dt>
         <dd>{{ appVersion }} · {{ released(appReleased) }}</dd>
@@ -67,44 +71,46 @@ import { GtfsFeed } from '../../core/models/models';
           <dd><app-loading kind="lines" [count]="1" /></dd>
         }
       </dl>
-    </section>
+    </app-card>
 
-    <section *appHasRole="'ADMIN'" class="card gtfs">
-      <h2>{{ t('settings.gtfsTitle') }}</h2>
-      <p class="muted">{{ t('settings.gtfsIntro') }}</p>
+    <app-card
+      *appHasRole="'ADMIN'"
+      class="gtfs"
+      [heading]="t('settings.gtfsTitle')"
+      [intro]="t('settings.gtfsIntro')"
+    >
       @if (feeds(); as list) {
-        <table class="data-table feeds">
-          <thead>
-            <tr>
-              <th>{{ t('settings.feed') }}</th>
-              <th>{{ t('settings.lastImport') }}</th>
-              <th></th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (f of list; track f.key) {
-              <tr>
-                <td>{{ feedName(f) }}</td>
-                <td>
-                  @if (f.last; as last) {
-                    {{ last.importedAt | date: 'medium' }}
-                  } @else {
-                    <span class="muted">{{ t('settings.never') }}</span>
-                  }
-                </td>
-                <td>
-                  <button
-                    type="button"
-                    class="primary"
-                    [disabled]="running() !== null"
-                    (click)="importFeed(f.key)"
-                  >
-                    {{ t(running() === f.key ? 'settings.importing' : 'settings.import') }}
-                  </button>
-                </td>
-              </tr>
-            }
-          </tbody>
+        <table mat-table class="feeds" [dataSource]="list">
+          <ng-container matColumnDef="feed">
+            <th mat-header-cell *matHeaderCellDef>{{ t('settings.feed') }}</th>
+            <td mat-cell *matCellDef="let f">{{ feedName(f) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="last">
+            <th mat-header-cell *matHeaderCellDef>{{ t('settings.lastImport') }}</th>
+            <td mat-cell *matCellDef="let f">
+              @if (f.last; as last) {
+                {{ last.importedAt | date: 'medium' }}
+              } @else {
+                <span class="muted">{{ t('settings.never') }}</span>
+              }
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="import">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let f" class="action">
+              <button
+                matButton="filled"
+                type="button"
+                class="import"
+                [disabled]="running() !== null"
+                (click)="importFeed(f.key)"
+              >
+                {{ t(running() === f.key ? 'settings.importing' : 'settings.import') }}
+              </button>
+            </td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="feedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: feedColumns"></tr>
         </table>
       } @else {
         <app-loading kind="lines" [count]="5" />
@@ -132,15 +138,14 @@ import { GtfsFeed } from '../../core/models/models';
                 })
               }}
             </p>
-            <table class="data-table">
-              <tbody>
-                @for (row of r.rows | keyvalue: keepOrder; track row.key) {
-                  <tr>
-                    <th>{{ label(row.key) }}</th>
-                    <td class="num">{{ row.value | number }}</td>
-                  </tr>
-                }
-              </tbody>
+            <table mat-table [dataSource]="r.rows | keyvalue: keepOrder">
+              <ng-container matColumnDef="table">
+                <td mat-cell *matCellDef="let row">{{ label(row.key) }}</td>
+              </ng-container>
+              <ng-container matColumnDef="rows">
+                <td mat-cell *matCellDef="let row" class="num">{{ row.value | number }}</td>
+              </ng-container>
+              <tr mat-row *matRowDef="let row; columns: resultColumns"></tr>
             </table>
             @for (s of r.skipped | keyvalue; track s.key) {
               <p class="muted">
@@ -155,7 +160,7 @@ import { GtfsFeed } from '../../core/models/models';
           }
         </div>
       }
-    </section>
+    </app-card>
   `,
   styles: `
     dl {
@@ -174,17 +179,9 @@ import { GtfsFeed } from '../../core/models/models';
     .versions dl {
       margin-bottom: 0;
     }
-    .versions,
-    .gtfs {
-      margin-top: 1rem;
-      h2 {
-        font-size: 1.1rem;
-        margin: 0 0 0.5rem;
-      }
-    }
     .feeds {
       max-width: 48rem;
-      td:last-child {
+      .action {
         text-align: right;
         white-space: nowrap;
       }
@@ -195,12 +192,7 @@ import { GtfsFeed } from '../../core/models/models';
     .result {
       margin-top: 1rem;
       max-width: 28rem;
-      th {
-        color: var(--fg);
-        font-weight: normal;
-        font-size: inherit;
-      }
-      td {
+      td.num {
         text-align: right;
       }
     }
@@ -209,6 +201,8 @@ import { GtfsFeed } from '../../core/models/models';
 export class Settings {
   private readonly store = inject(Store);
   protected readonly t = t;
+  protected readonly feedColumns = ['feed', 'last', 'import'];
+  protected readonly resultColumns = ['table', 'rows'];
   protected readonly username = this.store.selectSignal(authFeature.selectUsername);
   protected readonly role = this.store.selectSignal(authFeature.selectRole);
 

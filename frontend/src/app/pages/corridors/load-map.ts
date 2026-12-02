@@ -5,6 +5,7 @@ import { SEQUENTIAL_BLUE } from '../../shared/palette';
 import { MAX_WIDTH, colorClasses, colorFor, widthFor } from './load-scale';
 import { leafletHost } from '../../shared/map/leaflet-host';
 import { t } from '../../core/i18n/t';
+import { Legend, LegendItem } from '../../shared/ui';
 
 /**
  * Every stretch between two stops on a map (grey base map), drawn by its peak-hour buses: as route width in proportion
@@ -12,6 +13,7 @@ import { t } from '../../core/i18n/t';
  */
 @Component({
   selector: 'app-load-map',
+  imports: [Legend, LegendItem],
   templateUrl: './load-map.html',
   styleUrl: './load-map.scss',
 })

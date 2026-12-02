@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@angular/core';
 
 /** A legend under a chart or map: items in a row that wraps. `inset` adds a card's side padding (edge-to-edge maps). */
 @Component({
@@ -21,7 +21,7 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
   `,
 })
 export class Legend {
-  readonly inset = input(false);
+  readonly inset = input(false, { transform: booleanAttribute });
 }
 
 /**
@@ -73,5 +73,5 @@ export class Legend {
 export class LegendItem {
   readonly color = input('');
   readonly shape = input<'swatch' | 'line' | 'none'>('swatch');
-  readonly dashed = input(false);
+  readonly dashed = input(false, { transform: booleanAttribute });
 }

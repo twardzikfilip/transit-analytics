@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input, model } from '@angular/core';
+import { booleanAttribute, ChangeDetectionStrategy, Component, input, model } from '@angular/core';
 import {
   MatExpansionPanel,
   MatExpansionPanelHeader,
@@ -7,12 +7,14 @@ import {
 
 /**
  * Content folded under a title (a Material expansion panel): "How this is calculated", "Show as a table". Closed
- * unless `expanded`; the content is rendered only when opened. A title with markup goes in `[collapsible-title]`.
+ * unless `expanded`. A title with markup goes in `[collapsible-title]`. `framed` makes it a card of its own (a
+ * section of the page); without it, it sits inside a card.
  */
 @Component({
   selector: 'app-collapsible',
   imports: [MatExpansionPanel, MatExpansionPanelHeader, MatExpansionPanelTitle],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '[class.framed]': 'framed()' },
   template: `
     <mat-expansion-panel [(expanded)]="expanded" [hideToggle]="false">
       <mat-expansion-panel-header>
@@ -35,6 +37,22 @@ import {
     }
     mat-panel-title {
       font-weight: 600;
+      color: var(--fg);
+    }
+    :host(.framed) {
+      margin: 0 0 1rem;
+    }
+    :host(.framed) mat-expansion-panel {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow) !important;
+      background: var(--surface);
+    }
+    :host(.framed) mat-expansion-panel ::ng-deep .mat-expansion-panel-header {
+      padding: 0 1.25rem;
+    }
+    :host(.framed) mat-expansion-panel ::ng-deep .mat-expansion-panel-body {
+      padding: 0 1.25rem 1rem;
     }
     mat-expansion-panel ::ng-deep .mat-expansion-panel-header {
       padding: 0 0.25rem;
@@ -47,4 +65,5 @@ import {
 export class Collapsible {
   readonly title = input('');
   readonly expanded = model(false);
+  readonly framed = input(false, { transform: booleanAttribute });
 }

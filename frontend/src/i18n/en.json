@@ -915,7 +915,8 @@
     "assumed": {
       "tag": "Assumed timetable",
       "note": "{{operator}}, {{from}} – {{to}}: no timetable is published for these days. The same weekdays of its last known week are assumed (its Sunday on public holidays), so trips and delays may be wrong."
-    }
+    },
+    "filters": "Filters"
   },
   "sources": {
     "col": {

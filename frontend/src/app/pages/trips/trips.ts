@@ -15,7 +15,9 @@ import {
 import { PageMeta, TripRunQuery } from '../../core/models/models';
 import { AssumedTimetable } from '../../shared/assumed-timetable';
 import { Pager } from '../../shared/pager/pager';
-import { Loading } from '../../shared/ui/loading';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { Loading, PageHeader } from '../../shared/ui';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { TimeWindowPicker } from '../../shared/time-window/time-window-picker';
 import {
@@ -58,7 +60,18 @@ export function readQuery(params: ParamMap, now = new Date()): TripRunQuery & { 
  */
 @Component({
   selector: 'app-trips',
-  imports: [AssumedTimetable, TimeWindowPicker, Pager, Loading, LocalDatePipe, TripList],
+  imports: [
+    AssumedTimetable,
+    TimeWindowPicker,
+    Pager,
+    Loading,
+    LocalDatePipe,
+    TripList,
+    PageHeader,
+    MatFormField,
+    MatLabel,
+    MatInput,
+  ],
   templateUrl: './trips.html',
   styleUrl: './trips.scss',
 })

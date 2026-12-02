@@ -1,3 +1,5 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { GtfsImportActions } from '../../store/gtfs-import/gtfs-import.actions';
 import { gtfsImportFeature } from '../../store/gtfs-import/gtfs-import.reducer';
 import { VersionsActions } from '../../store/versions/versions.actions';
@@ -138,11 +140,11 @@ describe('Settings page', () => {
       ...stateAfter(gtfsImportFeature),
     }).el;
     expect(guest.querySelector('.gtfs')).toBeNull();
-    expect([...guest.querySelectorAll('div.card dd')].map(text)).toEqual([
+    // The language's select is checked in its own test.
+    expect([...guest.querySelectorAll('.account dd')].map(text).slice(0, 3)).toEqual([
       'ann',
       'GUEST',
       'Light Dark',
-      'English▾',
     ]);
   });
 
@@ -175,17 +177,18 @@ describe('Settings page', () => {
 
   it('switches the language in a dropdown of flags and native names, at once and remembered', async () => {
     localStorage.removeItem('language');
-    const { el, render } = renderPage(Settings, {
+    const { el, fixture, render } = renderPage(Settings, {
       ...signedIn('GUEST'),
       ...stateAfter(versionsFeature),
       ...stateAfter(gtfsImportFeature),
     });
-    const button = el.querySelector('app-language-picker button.current') as HTMLButtonElement;
-    expect(button.getAttribute('aria-haspopup')).toBe('listbox');
-    button.click();
-    render();
-    const options = [...el.querySelectorAll('[role=option]')] as HTMLElement[];
-    expect(options.map(text)).toEqual(['English✓', 'Polski', 'Deutsch', 'Français']);
+    const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatSelectHarness.with({ selector: 'app-language-picker mat-select' }),
+    );
+    expect(await select.getValueText()).toBe('English');
+    await select.open();
+    const options = [...document.querySelectorAll('mat-option')] as HTMLElement[];
+    expect(options.map(text)).toEqual(['English', 'Polski', 'Deutsch', 'Français']);
     expect(options.map((o) => o.querySelector('app-flag svg') !== null)).toEqual([
       true,
       true,
@@ -194,21 +197,16 @@ describe('Settings page', () => {
     ]);
     expect(options[1].getAttribute('lang')).toBe('pl');
 
-    options[1].click();
+    await select.clickOptions({ text: 'Polski' });
     await TestBed.inject(Language).ready();
     render();
-    expect(el.querySelector('[role=listbox]')).toBeNull();
+    expect(await select.isOpen()).toBe(false);
     expect(text(el.querySelector('dt'))).toBe('Nazwa użytkownika');
-    expect(text(button)).toBe('Polski▾');
+    expect(await select.getValueText()).toBe('Polski');
     expect(document.documentElement.lang).toBe('pl');
     expect(localStorage.getItem('language')).toBe('pl');
 
-    // With the keyboard: down to Deutsch, Enter.
-    button.click();
-    render();
-    const list = el.querySelector('[role=listbox]') as HTMLElement;
-    list.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown' }));
-    list.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
+    await select.clickOptions({ text: 'Deutsch' });
     await TestBed.inject(Language).ready();
     render();
     expect(text(el.querySelector('dt'))).toBe('Benutzername');
@@ -222,12 +220,12 @@ describe('Settings page', () => {
       ...stateAfter(gtfsImportFeature),
     });
     const [light, dark] = [
-      ...el.querySelectorAll('app-theme-switch button'),
+      ...el.querySelectorAll('app-theme-switch mat-button-toggle button'),
     ] as HTMLButtonElement[];
-    expect(light.getAttribute('aria-pressed')).toBe('true');
+    expect(light.getAttribute('aria-checked')).toBe('true');
     dark.click();
     render();
-    expect(dark.getAttribute('aria-pressed')).toBe('true');
+    expect(dark.getAttribute('aria-checked')).toBe('true');
     expect(document.documentElement.dataset['theme']).toBe('dark');
     light.click();
     render();
