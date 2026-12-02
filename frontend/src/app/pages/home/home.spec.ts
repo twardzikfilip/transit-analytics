@@ -57,9 +57,9 @@ describe('Faulty trackers tile', () => {
     ]);
     expect(el.querySelector('.tile.alert')).not.toBeNull();
     // Folded at first: the title with the count shows, the list opens on a click.
-    const tile = el.querySelector('details.tile') as HTMLDetailsElement;
-    expect(tile.open).toBe(false);
-    expect(text(el.querySelector('summary h2'))).toBe('Buses with a possibly faulty tracker 1');
+    const header = el.querySelector('.tile mat-expansion-panel-header')!;
+    expect(header.getAttribute('aria-expanded')).toBe('false');
+    expect(text(header.querySelector('h2'))).toBe('Buses with a possibly faulty tracker 1');
     const item = el.querySelector('li')!;
     expect(item.querySelector('a.bus')!.getAttribute('href')).toBe('/vehicles/46');
     expect(text(item)).toContain('43 of 129 trips (33%)');
@@ -109,10 +109,10 @@ describe('Timetable warning', () => {
     expect(items[2]).toContain('has ended');
     expect(items[2]).toContain('assumed until Mon 30 Nov');
     expect(items[3]).toContain('not loaded');
-    expect(el.querySelectorAll('.tag.danger')).toHaveLength(2);
+    expect(el.querySelectorAll('app-tag[data-tone=danger]')).toHaveLength(2);
   });
 
   it('shows nothing while every timetable runs on', () => {
-    expect(render([feed('bialystok', 70, false)]).querySelector('section')).toBeNull();
+    expect(render([feed('bialystok', 70, false)]).querySelector('app-card')).toBeNull();
   });
 });

@@ -84,9 +84,11 @@
   }
 }
 
+.scroll {
+  overflow-x: auto;
+}
+
 .map-card {
-  padding: 0;
-  overflow: hidden;
   --map-height: 440px;
   --map-height-mobile: 320px;
 }
@@ -100,12 +102,6 @@
   list-style: none;
   font-size: 0.85rem;
   color: var(--muted);
-
-  li {
-    display: flex;
-    align-items: center;
-    gap: 0.45rem;
-  }
 
   .key {
     display: inline-block;
@@ -156,29 +152,6 @@
 
 tr.main td:first-child {
   font-weight: 600;
-}
-
-details:not(.how) {
-  margin-top: 0.5rem;
-  font-size: 0.85rem;
-
-  summary {
-    color: var(--muted);
-    cursor: pointer;
-  }
-
-  table {
-    margin-top: 0.5rem;
-  }
-}
-
-.data-table.compact {
-  font-size: 0.85rem;
-
-  th,
-  td {
-    padding: 0.3rem 0.6rem;
-  }
 }
 
 .map-legend .key.depot {

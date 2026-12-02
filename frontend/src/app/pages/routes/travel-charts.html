@@ -32,33 +32,55 @@
         [loading]="loading()"
         [empty]="tr('travel.noRuns')"
       />
-      <details>
-        <summary>{{ tr('travel.asTable') }}</summary>
-        <table class="data-table compact">
-          <thead>
-            <tr>
-              <th>{{ tr('travel.hour') }}</th>
-              <th class="num">{{ tr('travel.runs') }}</th>
-              <th class="num">{{ tr('travel.shortest') }}</th>
-              <th class="num">{{ tr('travel.longest') }}</th>
-              <th class="num">{{ tr('travel.average') }}</th>
-              <th class="num">{{ tr('travel.median') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (h of c.t.durations; track h.hour) {
-              <tr>
-                <td>{{ clock(h.hour * 3600) }}–{{ clock((h.hour + 1) * 3600) }}</td>
-                <td class="num">{{ h.runs }}</td>
-                <td class="num">{{ tr('travel.minValue', { n: h.min }) }}</td>
-                <td class="num">{{ tr('travel.minValue', { n: h.max }) }}</td>
-                <td class="num">{{ tr('travel.minValue', { n: h.avg }) }}</td>
-                <td class="num">{{ tr('travel.minValue', { n: h.median }) }}</td>
-              </tr>
-            }
-          </tbody>
+      <app-collapsible class="as-table" [title]="tr('travel.asTable')">
+        <table mat-table class="compact" [dataSource]="c.t.durations">
+          <ng-container matColumnDef="hour">
+            <th mat-header-cell *matHeaderCellDef>{{ tr('travel.hour') }}</th>
+            <td mat-cell *matCellDef="let x">
+              {{ clock(x.hour * 3600) }}–{{ clock((x.hour + 1) * 3600) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="runs">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ tr('travel.runs') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">{{ x.runs }}</td>
+          </ng-container>
+          <ng-container matColumnDef="shortest">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ tr('travel.shortest') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ tr('travel.minValue', { n: x.min }) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="longest">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ tr('travel.longest') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ tr('travel.minValue', { n: x.max }) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="average">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ tr('travel.average') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ tr('travel.minValue', { n: x.avg }) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="median">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ tr('travel.median') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ tr('travel.minValue', { n: x.median }) }}
+            </td>
+          </ng-container>
+          <tr
+            mat-header-row
+            *matHeaderRowDef="['hour', 'runs', 'shortest', 'longest', 'average', 'median']"
+          ></tr>
+          <tr
+            mat-row
+            *matRowDef="
+              let x;
+              columns: ['hour', 'runs', 'shortest', 'longest', 'average', 'median']
+            "
+          ></tr>
         </table>
-      </details>
+      </app-collapsible>
     </div>
 
     <div class="chart">
@@ -75,31 +97,46 @@
         [loading]="loading()"
         [empty]="tr('travel.noRuns')"
       />
-      <details>
-        <summary>{{ tr('travel.asTable') }}</summary>
-        <table class="data-table compact">
-          <thead>
-            <tr>
-              <th>{{ tr('travel.hour') }}</th>
-              <th class="num">{{ tr('travel.runs') }}</th>
-              <th class="num">{{ tr('travel.slowest') }}</th>
-              <th class="num">{{ tr('travel.fastest') }}</th>
-              <th class="num">{{ tr('travel.average') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (h of c.t.speeds; track h.hour) {
-              <tr>
-                <td>{{ clock(h.hour * 3600) }}–{{ clock((h.hour + 1) * 3600) }}</td>
-                <td class="num">{{ h.runs }}</td>
-                <td class="num">{{ tr('travel.kmhValue', { n: h.min }) }}</td>
-                <td class="num">{{ tr('travel.kmhValue', { n: h.max }) }}</td>
-                <td class="num">{{ tr('travel.kmhValue', { n: h.avg }) }}</td>
-              </tr>
-            }
-          </tbody>
+      <app-collapsible class="as-table" [title]="tr('travel.asTable')">
+        <table mat-table class="compact" [dataSource]="c.t.speeds">
+          <ng-container matColumnDef="hour">
+            <th mat-header-cell *matHeaderCellDef>{{ tr('travel.hour') }}</th>
+            <td mat-cell *matCellDef="let x">
+              {{ clock(x.hour * 3600) }}–{{ clock((x.hour + 1) * 3600) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="runs">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ tr('travel.runs') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">{{ x.runs }}</td>
+          </ng-container>
+          <ng-container matColumnDef="slowest">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ tr('travel.slowest') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ tr('travel.kmhValue', { n: x.min }) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="fastest">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ tr('travel.fastest') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ tr('travel.kmhValue', { n: x.max }) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="average">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ tr('travel.average') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ tr('travel.kmhValue', { n: x.avg }) }}
+            </td>
+          </ng-container>
+          <tr
+            mat-header-row
+            *matHeaderRowDef="['hour', 'runs', 'slowest', 'fastest', 'average']"
+          ></tr>
+          <tr
+            mat-row
+            *matRowDef="let x; columns: ['hour', 'runs', 'slowest', 'fastest', 'average']"
+          ></tr>
         </table>
-      </details>
+      </app-collapsible>
     </div>
   }
 
@@ -116,28 +153,27 @@
       [loading]="loading()"
       [empty]="tr('travel.noDelays')"
     />
-    <details>
-      <summary>{{ tr('travel.asTable') }}</summary>
-      <table class="data-table compact">
-        <thead>
-          <tr>
-            <th>{{ tr('travel.time') }}</th>
-            <th class="num">{{ tr('travel.avgDelay') }}</th>
-            <th class="num">{{ tr('travel.reports') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (s of performance()?.delays ?? []; track s.minute) {
-            <tr>
-              <td>{{ clock(s.minute * 60) }}–{{ clock((s.minute + 15) * 60) }}</td>
-              <td class="num">
-                {{ tr('travel.minValue', { n: delayMinutes(s.avgDelaySeconds / 60) }) }}
-              </td>
-              <td class="num">{{ s.samples }}</td>
-            </tr>
-          }
-        </tbody>
+    <app-collapsible class="as-table" [title]="tr('travel.asTable')">
+      <table mat-table class="compact" [dataSource]="performance()?.delays ?? []">
+        <ng-container matColumnDef="time">
+          <th mat-header-cell *matHeaderCellDef>{{ tr('travel.time') }}</th>
+          <td mat-cell *matCellDef="let x">
+            {{ clock(x.minute * 60) }}–{{ clock((x.minute + 15) * 60) }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="avgDelay">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ tr('travel.avgDelay') }}</th>
+          <td mat-cell *matCellDef="let x" class="num">
+            {{ tr('travel.minValue', { n: delayMinutes(x.avgDelaySeconds / 60) }) }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="reports">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ tr('travel.reports') }}</th>
+          <td mat-cell *matCellDef="let x" class="num">{{ x.samples }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="['time', 'avgDelay', 'reports']"></tr>
+        <tr mat-row *matRowDef="let x; columns: ['time', 'avgDelay', 'reports']"></tr>
       </table>
-    </details>
+    </app-collapsible>
   </div>
 </div>

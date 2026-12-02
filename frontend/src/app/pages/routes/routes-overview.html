@@ -15,21 +15,20 @@
 }
 <div class="rankings" [class.loading]="loadingStats()">
   @for (tile of tiles(); track tile.key) {
-    <section class="card ranking" [attr.data-key]="tile.key">
+    <mat-card appearance="outlined" class="ranking" [attr.data-key]="tile.key">
       <h2>{{ tile.title }}</h2>
       <p class="muted note">{{ tile.note }}</p>
-      <div class="sides" role="group" [attr.aria-label]="tile.title">
+      <mat-button-toggle-group
+        class="sides"
+        hideSingleSelectionIndicator
+        [value]="tile.side"
+        [attr.aria-label]="tile.title"
+        (change)="setSide(tile.key, $event.value)"
+      >
         @for (s of tile.sides; track s.label; let i = $index) {
-          <button
-            type="button"
-            [class.active]="tile.side === i"
-            [attr.aria-pressed]="tile.side === i"
-            (click)="setSide(tile.key, i)"
-          >
-            {{ s.label }}
-          </button>
+          <mat-button-toggle [value]="i">{{ s.label }}</mat-button-toggle>
         }
-      </div>
+      </mat-button-toggle-group>
       <ol class="ranked">
         @for (l of tile.routes; track l.route) {
           <li>
@@ -45,6 +44,6 @@
           <li class="muted">{{ t('routes.rank.none') }}</li>
         }
       </ol>
-    </section>
+    </mat-card>
   }
 </div>

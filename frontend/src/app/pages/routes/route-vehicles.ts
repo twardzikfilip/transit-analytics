@@ -1,3 +1,4 @@
+import { MatTableModule } from '@angular/material/table';
 import { Loading } from '../../shared/ui/loading';
 import { Component, input } from '@angular/core';
 import { RouteVehicles } from '../../core/models/models';
@@ -11,7 +12,7 @@ import { t, tn } from '../../core/i18n/t';
  */
 @Component({
   selector: 'app-route-vehicles',
-  imports: [LocalDatePipe, Loading],
+  imports: [LocalDatePipe, Loading, MatTableModule],
   templateUrl: './route-vehicles.html',
   styleUrl: './route-vehicles.scss',
 })

@@ -19,37 +19,29 @@
   letter-spacing: 0.04em;
 }
 
-ul {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: 0.85rem;
-}
-
+/* A stop: a Material chip with an outline; a depot's yellow and labelled "depot", so it doesn't rely on colour
+   alone. */
 .stop-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.35rem;
-  padding: 0.2rem 0.55rem;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
+  --mat-chip-container-height: 1.75rem;
+  --mat-chip-label-text-size: 0.85rem;
+  --mat-chip-label-text-color: var(--fg);
+  --mat-chip-elevated-container-color: var(--surface);
+  --mat-chip-outline-color: var(--border);
+  --mat-chip-outline-width: 1px;
 
-  /* Yellow, and labelled "depot", so it doesn't rely on colour alone. */
   &.depot {
-    border-color: var(--depot);
-    background: var(--depot-soft);
+    --mat-chip-elevated-container-color: var(--depot-soft);
+    --mat-chip-outline-color: var(--depot);
   }
 
   .also {
+    margin-left: 0.35rem;
     font-size: 0.75rem;
     color: var(--muted);
   }
 
-  .tag {
+  .kind {
+    margin-right: 0.35rem;
     padding: 0;
     font-size: 0.7rem;
     font-weight: 600;

@@ -1,3 +1,4 @@
+import { MatTableModule } from '@angular/material/table';
 import { Component, computed, input } from '@angular/core';
 
 import { DelayExample } from '../../core/models/models';
@@ -22,7 +23,7 @@ export function scheduledTime(left: string, delaySeconds: number): string {
  */
 @Component({
   selector: 'app-trip-profile',
-  imports: [LocalDatePipe],
+  imports: [LocalDatePipe, MatTableModule],
   template: `
     <h3>
       {{
@@ -85,39 +86,49 @@ export function scheduledTime(left: string, delaySeconds: number): string {
         </circle>
       }
     </svg>
-    <div class="data-table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>{{ tr('delayGen.profile.stopLeft') }}</th>
-            <th class="num">{{ tr('delayGen.profile.at') }}</th>
-            <th class="num">{{ tr('delayGen.profile.scheduled') }}</th>
-            <th class="num">{{ tr('delayGen.profile.delay') }}</th>
-            <th class="num">{{ tr('delayGen.profile.change') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (p of run().stops; track $index; let i = $index) {
-            <tr [class.chosen-row]="highlighted().includes(i - 1)">
-              <td>{{ p.stop }}</td>
-              <td class="num">{{ time(p.left) }}</td>
-              <td class="num muted">{{ scheduled(p.left, p.delaySeconds) }}</td>
-              <td class="num">{{ lateOrEarlyText(p.delaySeconds) }}</td>
-              <td class="num">
-                @if (i > 0 && run().stops[i - 1].seq + 1 === p.seq) {
-                  <span
-                    class="chip"
-                    [style.background]="color(p.delaySeconds - run().stops[i - 1].delaySeconds)"
-                    [class.light-text]="dark(p.delaySeconds - run().stops[i - 1].delaySeconds)"
-                    >{{ signed(p.delaySeconds - run().stops[i - 1].delaySeconds) }}</span
-                  >
-                } @else if (i > 0) {
-                  <span class="muted" [title]="tr('delayGen.profile.unseen')">—</span>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
+    <div class="scroll">
+      <table mat-table class="compact" [dataSource]="rows()">
+        <ng-container matColumnDef="stop">
+          <th mat-header-cell *matHeaderCellDef>{{ tr('delayGen.profile.stopLeft') }}</th>
+          <td mat-cell *matCellDef="let r">{{ r.p.stop }}</td>
+        </ng-container>
+        <ng-container matColumnDef="at">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ tr('delayGen.profile.at') }}</th>
+          <td mat-cell *matCellDef="let r" class="num">{{ time(r.p.left) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="scheduled">
+          <th mat-header-cell *matHeaderCellDef class="num">
+            {{ tr('delayGen.profile.scheduled') }}
+          </th>
+          <td mat-cell *matCellDef="let r" class="num muted">
+            {{ scheduled(r.p.left, r.p.delaySeconds) }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="delay">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ tr('delayGen.profile.delay') }}</th>
+          <td mat-cell *matCellDef="let r" class="num">{{ lateOrEarlyText(r.p.delaySeconds) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="change">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ tr('delayGen.profile.change') }}</th>
+          <td mat-cell *matCellDef="let r" class="num">
+            @if (r.change !== null) {
+              <span
+                class="chip"
+                [style.background]="color(r.change)"
+                [class.light-text]="dark(r.change)"
+                >{{ signed(r.change) }}</span
+              >
+            } @else if (r.i > 0) {
+              <span class="muted" [title]="tr('delayGen.profile.unseen')">—</span>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let r; columns: columns"
+          [class.chosen-row]="highlighted().includes(r.i - 1)"
+        ></tr>
       </table>
     </div>
   `,
@@ -194,6 +205,17 @@ export function scheduledTime(left: string, delaySeconds: number): string {
   `,
 })
 export class TripProfile {
+  protected readonly columns = ['stop', 'at', 'scheduled', 'delay', 'change'];
+  /** The stops in order, with the change in delay since the stop before (null when that one wasn't seen). */
+  protected readonly rows = computed(() => {
+    const stops = this.run().stops;
+    return stops.map((p, i) => ({
+      p,
+      i,
+      change:
+        i > 0 && stops[i - 1].seq + 1 === p.seq ? p.delaySeconds - stops[i - 1].delaySeconds : null,
+    }));
+  });
   /** Translates (`t` is a loop variable in the template). */
   protected readonly tr = tr;
   readonly run = input.required<DelayExample>();

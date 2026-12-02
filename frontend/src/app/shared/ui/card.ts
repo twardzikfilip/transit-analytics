@@ -32,6 +32,9 @@ import { MatCard } from '@angular/material/card';
       display: block;
       margin-bottom: 1rem;
     }
+    :host([hidden]) {
+      display: none;
+    }
     mat-card {
       padding: 1.25rem;
       box-shadow: var(--shadow);

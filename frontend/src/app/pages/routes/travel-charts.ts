@@ -1,3 +1,5 @@
+import { MatTableModule } from '@angular/material/table';
+import { Collapsible } from '../../shared/ui';
 import { Loading } from '../../shared/ui/loading';
 import { Component, computed, input } from '@angular/core';
 import { HourStat, RoutePerformance } from '../../core/models/models';
@@ -20,7 +22,7 @@ interface HourChartData {
  */
 @Component({
   selector: 'app-travel-charts',
-  imports: [LocalDatePipe, LocalNumberPipe, HourChart, Loading],
+  imports: [LocalDatePipe, LocalNumberPipe, HourChart, Loading, MatTableModule, Collapsible],
   templateUrl: './travel-charts.html',
   styleUrl: './travel-charts.scss',
 })

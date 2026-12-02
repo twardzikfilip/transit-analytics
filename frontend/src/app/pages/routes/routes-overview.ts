@@ -1,3 +1,5 @@
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatCard } from '@angular/material/card';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -19,7 +21,15 @@ import { RouteBadge } from '../../shared/route-kind/route-kinds';
  */
 @Component({
   selector: 'app-routes-overview',
-  imports: [RouteBadge, Loading, RouteChooser, RouterLink],
+  imports: [
+    RouteBadge,
+    Loading,
+    RouteChooser,
+    RouterLink,
+    MatCard,
+    MatButtonToggleGroup,
+    MatButtonToggle,
+  ],
   templateUrl: './routes-overview.html',
   styleUrl: './routes-overview.scss',
 })

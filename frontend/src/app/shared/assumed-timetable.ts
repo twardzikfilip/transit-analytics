@@ -1,3 +1,4 @@
+import { Tag } from './ui';
 import { Component, computed, inject, input } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { catchError, of } from 'rxjs';
@@ -35,11 +36,11 @@ export function assumedDays(
 /** Says which operators' timetables are assumed in the days shown; nothing when all are published ones. */
 @Component({
   selector: 'app-assumed-timetable',
-  imports: [LocalDatePipe],
+  imports: [LocalDatePipe, Tag],
   template: `
     @for (a of assumed(); track a.feed) {
       <p class="muted note">
-        <span class="tag warning">{{ t('timetable.assumed.tag') }}</span>
+        <app-tag tone="warning">{{ t('timetable.assumed.tag') }}</app-tag>
         {{
           t('timetable.assumed.note', {
             operator: t('timetable.feeds.' + a.feed),

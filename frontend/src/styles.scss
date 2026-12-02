@@ -133,191 +133,12 @@ h1 {
   margin: 0 0 1rem;
 }
 
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  box-shadow: var(--shadow);
-  padding: 1.25rem;
-}
-
 .muted {
   color: var(--muted);
 }
 
 .error {
   color: var(--danger);
-}
-
-label:not(.mdc-floating-label, .mdc-label) {
-  display: flex;
-  flex-direction: column;
-  gap: 0.35rem;
-  font-size: 0.9rem;
-
-  &.checkbox {
-    flex-direction: row;
-    align-items: center;
-  }
-}
-
-input:not([type='checkbox'], .mat-mdc-input-element),
-select {
-  font: inherit;
-  padding: 0.5rem 0.65rem;
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  background: var(--surface);
-  color: var(--fg);
-  box-shadow: var(--shadow);
-
-  &:focus {
-    outline: none;
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 30%, transparent);
-  }
-
-  &.ng-invalid.ng-touched {
-    border-color: var(--danger);
-  }
-}
-
-/* Buttons not yet Material's (those carry mat- classes and Material's own styles). */
-button:not([class*='mat-']) {
-  font: inherit;
-  padding: 0.45rem 0.9rem;
-  border-radius: var(--radius);
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--fg);
-  box-shadow: var(--shadow);
-  cursor: pointer;
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-  }
-
-  &:hover {
-    background: var(--hover);
-  }
-
-  &.primary {
-    background: var(--primary);
-    border-color: var(--primary);
-    color: #fff;
-  }
-
-  &.primary:hover {
-    background: var(--primary-dark);
-  }
-
-  &.danger {
-    color: var(--danger);
-  }
-
-  &:disabled {
-    opacity: 0.6;
-    cursor: default;
-  }
-}
-
-/* A toggle among buttons (time ranges, filters): the chosen one, in the primary colour. */
-button.active:not([class*='mat-']),
-button.active:not([class*='mat-']):hover {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #fff;
-}
-
-/* Shared list pages (routes, stops, trips, stop times) */
-.page-header {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.list-filters {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: end;
-  gap: 0.75rem 1rem;
-  margin-bottom: 1rem;
-
-  label {
-    min-width: 180px;
-  }
-}
-
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0.3rem 0.4rem 0.3rem 0.75rem;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  font-size: 0.9rem;
-
-  button {
-    padding: 0 0.45rem;
-    border: none;
-    box-shadow: none;
-    background: transparent;
-    line-height: 1.4;
-  }
-}
-
-.data-table-wrap {
-  overflow-x: auto;
-  padding: 0;
-}
-
-/* A chart's "Show as a table": a table wider than a phone scrolls sideways, not the page. */
-details:has(> table.data-table) {
-  overflow-x: auto;
-}
-
-table.data-table {
-  width: 100%;
-  border-collapse: collapse;
-
-  th,
-  td {
-    text-align: left;
-    padding: 0.55rem 1rem;
-    border-bottom: 1px solid var(--border);
-    vertical-align: top;
-  }
-
-  th {
-    font-weight: 600;
-    color: var(--muted);
-    font-size: 0.85rem;
-    white-space: nowrap;
-  }
-
-  tr:last-child td {
-    border-bottom: none;
-  }
-
-  .index {
-    width: 1%;
-    text-align: right;
-    color: var(--muted);
-    font-variant-numeric: tabular-nums;
-  }
-
-  .num,
-  .time {
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-
-  &.loading tbody {
-    opacity: 0.55;
-  }
 }
 
 /* Material's outlined form fields on the surface colour, as boxes on the grey page. */
@@ -463,71 +284,9 @@ a {
   }
 }
 
-/* Sortable tables (Line statistics, Position history, Important corridors): column headers are buttons, so
-   sorting works with the keyboard too; the active column shows ▲ or ▼. */
-button.sort {
-  all: unset;
-  cursor: pointer;
-  font: inherit;
-  color: inherit;
-  white-space: nowrap;
-
-  &:hover {
-    color: var(--fg);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
-    border-radius: 2px;
-  }
-}
-
-th[aria-sort] button.sort {
-  color: var(--fg);
-}
-
-th[aria-sort='ascending'] button.sort::after {
-  content: ' ▲';
-  font-size: 0.7em;
-}
-
-th[aria-sort='descending'] button.sort::after {
-  content: ' ▼';
-  font-size: 0.7em;
-}
-
-/* Depot runs (Routes in detail): a yellow "Depot run" label and row tint, so they never rely on colour alone. */
-/* A small label in a table cell: .tag.depot (depot runs), .tag.warning, .tag.danger. */
-.tag {
-  display: inline-block;
-  padding: 0.05rem 0.45rem;
-  border-radius: 4px;
-  font-size: 0.75rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.tag.depot,
-.tag.warning {
-  background: var(--depot);
-  color: #1f2933;
-}
-
-.tag.danger {
-  background: var(--danger);
-  color: #fff;
-}
-
+/* Depot runs (Routes in detail): their rows tinted yellow, always with a "Depot run" label too. */
 tr.depot-row td {
   background: var(--depot-soft);
-}
-
-/* Filters a page adds to the time window's row (a line, a part of the day) sit inline with the presets. */
-app-time-window label {
-  flex-direction: row;
-  align-items: center;
-  gap: 0.4rem;
 }
 
 /* Map popups (Live map, Delays): a brigade and the rest of its day. Leaflet renders them outside components. */
@@ -579,50 +338,6 @@ app-time-window label {
   }
 }
 
-/* A table whose rows can be chosen (click or Enter): .data-table.clickable, the chosen row with .selected. */
-.data-table.clickable tbody tr {
-  cursor: pointer;
-
-  &:hover td {
-    background: var(--hover);
-  }
-
-  &.selected td {
-    background: var(--accent-soft);
-  }
-
-  &:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: -2px;
-  }
-}
-
-/* Summary tiles: a row of cards, each a label, a big figure and a note. Pages set --tile-min for the narrowest. */
-.tiles {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tile-min, 12rem)), 1fr));
-  gap: 0.75rem;
-  margin-bottom: 1rem;
-}
-
-.tile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.2rem;
-  margin: 0;
-
-  > strong {
-    font-size: 1.6rem;
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-/* The explanation under a card's title. */
-.card > p.muted {
-  margin: 0 0 0.5rem;
-  font-size: 0.9rem;
-}
-
 .small {
   font-size: 0.8rem;
 }
@@ -655,11 +370,6 @@ svg .axis-label {
 .how {
   font-size: 0.9rem;
 
-  summary {
-    cursor: pointer;
-    font-weight: 600;
-  }
-
   li + li {
     margin-top: 0.35rem;
   }
@@ -674,15 +384,6 @@ svg .axis-label {
 @media (max-width: 600px) {
   .leaflet-map {
     height: var(--map-height-mobile, 380px);
-  }
-
-  /* A phone: tighter cards, and two small figure tiles side by side rather than one per row. */
-  .card {
-    padding: 1rem;
-  }
-
-  .tiles {
-    --tile-min: 9rem;
   }
 }
 
@@ -704,65 +405,12 @@ svg .axis-label {
   filter: grayscale(1) contrast(0.85) brightness(1.05);
 }
 
-/* A legend under a chart or map: items in a row, each a swatch (colour set inline) and its label. */
-.legend {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.4rem 1rem;
-  margin: 0;
-  padding: 0.6rem 0 0;
-  list-style: none;
-  font-size: 0.85rem;
-
-  > li,
-  > .item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-}
-
-/* A legend with the side padding of a card's content, under a map that runs edge to edge. */
-.legend.inset {
-  padding: 0.6rem 1rem;
-}
-
 .swatch {
   display: inline-block;
   flex: none;
   width: 1rem;
   height: 0.8rem;
   border-radius: 2px;
-}
-
-/* A card that rolls up to its title: the title is a button with a chevron. */
-.collapse-toggle {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  padding: 0;
-  border: none;
-  box-shadow: none;
-  background: none;
-  color: inherit;
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-
-  &:hover {
-    background: none;
-    text-decoration: underline;
-  }
-
-  .chevron {
-    display: inline-block;
-    transition: transform 0.15s ease;
-  }
-
-  &[aria-expanded='false'] .chevron {
-    transform: rotate(-90deg);
-  }
 }
 
 /* Toasts (Material's snack bar; core/api/error-toasts.ts): the app's radius and floating shadow. */

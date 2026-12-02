@@ -1,50 +1,56 @@
-<div class="data-table-wrap">
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>{{ t('speed.col.variant') }}</th>
-        <th>{{ t('speed.col.fromTo') }}</th>
-        <th class="num">{{ t('speed.col.length') }}</th>
-        <th class="num">{{ t('speed.col.trips') }}</th>
-        <th class="num">{{ t('speed.col.time') }}</th>
-        <th class="num">{{ t('speed.col.speed') }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (v of variants(); track v.direction + '|' + v.shapeId) {
-        <tr [class.main]="v.kind === 'main'" [class.depot-row]="v.kind === 'depot'">
-          <td>
-            @if (v.kind === 'depot') {
-              <span class="tag depot">{{ t('speed.depotRun') }}</span>
-            } @else {
-              {{ kindLabel(v.kind) }}
-            }
-          </td>
-          <td>{{ v.firstStop }} → {{ v.lastStop }}</td>
-          <td class="num">{{ t('tiles.km', { n: v.km | number: '1.1-1' }) }}</td>
-          <td class="num">{{ v.tripsPerDay }}</td>
-          <td class="num">
-            {{
-              t('tiles.min', {
-                n:
-                  v.shortestMin === v.longestMin
-                    ? v.shortestMin
-                    : v.shortestMin + '–' + v.longestMin,
-              })
-            }}
-          </td>
-          <td class="num">
-            {{
-              t('tiles.kmh', {
-                n:
-                  v.minSpeedKmh === v.maxSpeedKmh
-                    ? v.minSpeedKmh
-                    : v.minSpeedKmh + '–' + v.maxSpeedKmh,
-              })
-            }}
-          </td>
-        </tr>
-      }
-    </tbody>
+<div class="scroll">
+  <table mat-table class="variants" [dataSource]="variants()" [trackBy]="trackVariant">
+    <ng-container matColumnDef="variant">
+      <th mat-header-cell *matHeaderCellDef>{{ t('speed.col.variant') }}</th>
+      <td mat-cell *matCellDef="let v">
+        @if (v.kind === 'depot') {
+          <app-tag tone="depot">{{ t('speed.depotRun') }}</app-tag>
+        } @else {
+          {{ kindLabel(v.kind) }}
+        }
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="fromTo">
+      <th mat-header-cell *matHeaderCellDef>{{ t('speed.col.fromTo') }}</th>
+      <td mat-cell *matCellDef="let v">{{ v.firstStop }} → {{ v.lastStop }}</td>
+    </ng-container>
+    <ng-container matColumnDef="length">
+      <th mat-header-cell *matHeaderCellDef class="num">{{ t('speed.col.length') }}</th>
+      <td mat-cell *matCellDef="let v" class="num">
+        {{ t('tiles.km', { n: v.km | number: '1.1-1' }) }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="trips">
+      <th mat-header-cell *matHeaderCellDef class="num">{{ t('speed.col.trips') }}</th>
+      <td mat-cell *matCellDef="let v" class="num">{{ v.tripsPerDay }}</td>
+    </ng-container>
+    <ng-container matColumnDef="time">
+      <th mat-header-cell *matHeaderCellDef class="num">{{ t('speed.col.time') }}</th>
+      <td mat-cell *matCellDef="let v" class="num">
+        {{
+          t('tiles.min', {
+            n: v.shortestMin === v.longestMin ? v.shortestMin : v.shortestMin + '–' + v.longestMin,
+          })
+        }}
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="speed">
+      <th mat-header-cell *matHeaderCellDef class="num">{{ t('speed.col.speed') }}</th>
+      <td mat-cell *matCellDef="let v" class="num">
+        {{
+          t('tiles.kmh', {
+            n:
+              v.minSpeedKmh === v.maxSpeedKmh ? v.minSpeedKmh : v.minSpeedKmh + '–' + v.maxSpeedKmh,
+          })
+        }}
+      </td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr
+      mat-row
+      *matRowDef="let v; columns: columns"
+      [class.main]="v.kind === 'main'"
+      [class.depot-row]="v.kind === 'depot'"
+    ></tr>
   </table>
 </div>

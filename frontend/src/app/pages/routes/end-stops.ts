@@ -1,3 +1,4 @@
+import { MatChip, MatChipSet } from '@angular/material/chips';
 import { Component, input } from '@angular/core';
 import { EndStop } from '../../core/models/models';
 import { t } from '../../core/i18n/t';
@@ -8,6 +9,7 @@ import { t } from '../../core/i18n/t';
  */
 @Component({
   selector: 'app-end-stops',
+  imports: [MatChipSet, MatChip],
   templateUrl: './end-stops.html',
   styleUrl: './end-stops.scss',
 })

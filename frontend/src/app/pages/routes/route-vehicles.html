@@ -7,53 +7,53 @@
       <h3>
         {{ t('lineVehicles.all') }} <span class="muted">· {{ v.vehicles.length }}</span>
       </h3>
-      <div class="data-table-wrap scroll">
-        <table class="data-table compact">
-          <thead>
-            <tr>
-              <th>{{ t('lineVehicles.vehicle') }}</th>
-              <th>{{ t('lineVehicles.model') }}</th>
-              <th class="num">{{ t('lineVehicles.days') }}</th>
-              <th>{{ t('lineVehicles.brigades') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (x of v.vehicles; track x.number) {
-              <tr>
-                <td>{{ x.number }}</td>
-                <td>{{ x.model ?? '—' }}</td>
-                <td class="num">{{ x.days }}</td>
-                <td>{{ x.brigades.join(', ') || '—' }}</td>
-              </tr>
-            }
-          </tbody>
+      <div class="scroll">
+        <table mat-table class="compact" [dataSource]="v.vehicles">
+          <ng-container matColumnDef="vehicle">
+            <th mat-header-cell *matHeaderCellDef>{{ t('lineVehicles.vehicle') }}</th>
+            <td mat-cell *matCellDef="let x">{{ x.number }}</td>
+          </ng-container>
+          <ng-container matColumnDef="model">
+            <th mat-header-cell *matHeaderCellDef>{{ t('lineVehicles.model') }}</th>
+            <td mat-cell *matCellDef="let x">{{ x.model ?? '—' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="days">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('lineVehicles.days') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">{{ x.days }}</td>
+          </ng-container>
+          <ng-container matColumnDef="brigades">
+            <th mat-header-cell *matHeaderCellDef>{{ t('lineVehicles.brigades') }}</th>
+            <td mat-cell *matCellDef="let x">{{ x.brigades.join(', ') || '—' }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="['vehicle', 'model', 'days', 'brigades']"></tr>
+          <tr mat-row *matRowDef="let x; columns: ['vehicle', 'model', 'days', 'brigades']"></tr>
         </table>
       </div>
     </div>
     <div>
       <h3>{{ t('lineVehicles.mostUsed') }}</h3>
-      <div class="data-table-wrap scroll">
-        <table class="data-table compact">
-          <thead>
-            <tr>
-              <th>{{ t('lineVehicles.brigade') }}</th>
-              <th>{{ t('lineVehicles.vehicle') }}</th>
-              <th class="num">{{ t('lineVehicles.days') }}</th>
-              <th class="num">{{ t('lineVehicles.different') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (b of v.brigades; track b.brigade) {
-              <tr>
-                <td>{{ b.brigade }}</td>
-                <td>{{ b.mostUsed }}</td>
-                <td class="num">
-                  {{ t('lineVehicles.daysOf', { n: b.mostUsedDays, total: b.days }) }}
-                </td>
-                <td class="num">{{ b.vehicles }}</td>
-              </tr>
-            }
-          </tbody>
+      <div class="scroll">
+        <table mat-table class="compact" [dataSource]="v.brigades">
+          <ng-container matColumnDef="brigade">
+            <th mat-header-cell *matHeaderCellDef>{{ t('lineVehicles.brigade') }}</th>
+            <td mat-cell *matCellDef="let x">{{ x.brigade }}</td>
+          </ng-container>
+          <ng-container matColumnDef="vehicle">
+            <th mat-header-cell *matHeaderCellDef>{{ t('lineVehicles.vehicle') }}</th>
+            <td mat-cell *matCellDef="let x">{{ x.mostUsed }}</td>
+          </ng-container>
+          <ng-container matColumnDef="days">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('lineVehicles.days') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">
+              {{ t('lineVehicles.daysOf', { n: x.mostUsedDays, total: x.days }) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="different">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('lineVehicles.different') }}</th>
+            <td mat-cell *matCellDef="let x" class="num">{{ x.vehicles }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="['brigade', 'vehicle', 'days', 'different']"></tr>
+          <tr mat-row *matRowDef="let x; columns: ['brigade', 'vehicle', 'days', 'different']"></tr>
         </table>
       </div>
     </div>

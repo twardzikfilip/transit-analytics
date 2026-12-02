@@ -678,13 +678,9 @@ describe('Routes page', () => {
       table.querySelectorAll('tbody tr')[0].querySelectorAll('td')[2],
     );
     expect(five.getAttribute('title')).toBe('Line 5: arcantial, main capacity');
-    expect([...el.querySelectorAll('.capacity-legend li')].map(text).slice(0, 5)).toEqual([
-      '12 Main',
-      '12 Primary',
-      '12 Secondary',
-      '12 Tertiary',
-      '12 Irregular',
-    ]);
+    expect(
+      [...el.querySelectorAll('.capacity-legend app-legend-item')].map(text).slice(0, 5),
+    ).toEqual(['12 Main', '12 Primary', '12 Secondary', '12 Tertiary', '12 Irregular']);
     expect(el.querySelector('.chip[aria-pressed=true]')).toBeNull();
     const navigate = vi
       .spyOn(fixture.debugElement.injector.get(Router), 'navigate')
@@ -753,11 +749,11 @@ describe('Routes page', () => {
     expect(length.querySelector('a.route-badge')!.getAttribute('href')).toBe('/routes/route/2');
     // The other end.
     const [longest, shortest] = [...length.querySelectorAll('.sides button')] as HTMLElement[];
-    expect(longest.getAttribute('aria-pressed')).toBe('true');
+    expect(longest.getAttribute('aria-checked')).toBe('true');
     shortest.click();
     render();
     expect(rows()[0]).toBe('10 5.0 km');
-    expect(shortest.getAttribute('aria-pressed')).toBe('true');
+    expect(shortest.getAttribute('aria-checked')).toBe('true');
     // Delays are recorded: the note says over which days; late with a plus, early with a minus.
     const delay = el.querySelector('.ranking[data-key=peak-delay]')!;
     expect(text(delay.querySelector('.note'))).toBe(

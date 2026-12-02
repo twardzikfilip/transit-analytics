@@ -1,10 +1,12 @@
-<button type="button" class="back" (click)="back()">{{ t('routes.allRoutes') }}</button>
+<button matButton="outlined" type="button" class="back" (click)="back()">
+  {{ t('routes.allRoutes') }}
+</button>
 
-<div class="page-header">
+<app-page-header>
   @if (detail()?.serviceId; as service) {
-    <span class="muted">{{ t('routes.timetable', { service }) }}</span>
+    {{ t('routes.timetable', { service }) }}
   }
-</div>
+</app-page-header>
 
 @if (detail(); as d) {
   <div class="line-title" [class.loading]="loadingDetail()">
@@ -103,166 +105,188 @@
 }
 
 <!-- Kept in the page (Leaflet needs its element); hidden for a line with neither a timetable nor recordings. -->
-<section class="card map-card" [hidden]="!hasMap()">
+<app-card flush class="map-card" [hidden]="!hasMap()">
   <div #map class="leaflet-map" role="region" [attr.aria-label]="t('routes.mapLabel')"></div>
   @if (recorded(); as r) {
-    <ul class="map-legend">
-      <li>{{ t('routes.legend.variantColours') }}</li>
-      <li><span class="key stop"></span>{{ t('routes.legend.runsStart') }}</li>
-      <li><span class="key stop end"></span>{{ t('routes.legend.runsEnd') }}</li>
-      <li>
+    <app-legend inset class="map-legend">
+      <app-legend-item shape="none">{{ t('routes.legend.variantColours') }}</app-legend-item>
+      <app-legend-item shape="none"
+        ><span class="key stop"></span>{{ t('routes.legend.runsStart') }}</app-legend-item
+      >
+      <app-legend-item shape="none"
+        ><span class="key stop end"></span>{{ t('routes.legend.runsEnd') }}</app-legend-item
+      >
+      <app-legend-item shape="none">
         <span
           class="line-swatch"
           [style.border-top-color]="boundaryStyles.city.color"
           style="border-top-style: dashed"
         ></span>
         {{ t('palette.cityLimits') }}
-      </li>
-      <li>
+      </app-legend-item>
+      <app-legend-item shape="none">
         <span class="line-swatch bus-lane" [style.border-top-color]="busLaneStyle.color"></span>
         {{ t('palette.busLane') }}
-      </li>
-    </ul>
+      </app-legend-item>
+    </app-legend>
   } @else {
-    <ul class="map-legend">
-      <li><span class="key thick"></span>{{ t('routes.legend.base') }}</li>
-      <li><span class="key thin"></span>{{ t('routes.legend.other') }}</li>
-      <li><span class="key depot"></span>{{ t('routes.legend.depotRuns') }}</li>
-      <li><span class="key depot-site"></span>{{ t('routes.legend.depot') }}</li>
-      <li><span class="key depot-link"></span>{{ t('routes.legend.depotLink') }}</li>
-      <li>
+    <app-legend inset class="map-legend">
+      <app-legend-item shape="none"
+        ><span class="key thick"></span>{{ t('routes.legend.base') }}</app-legend-item
+      >
+      <app-legend-item shape="none"
+        ><span class="key thin"></span>{{ t('routes.legend.other') }}</app-legend-item
+      >
+      <app-legend-item shape="none"
+        ><span class="key depot"></span>{{ t('routes.legend.depotRuns') }}</app-legend-item
+      >
+      <app-legend-item shape="none"
+        ><span class="key depot-site"></span>{{ t('routes.legend.depot') }}</app-legend-item
+      >
+      <app-legend-item shape="none"
+        ><span class="key depot-link"></span>{{ t('routes.legend.depotLink') }}</app-legend-item
+      >
+      <app-legend-item shape="none">
         <span
           class="line-swatch"
           [style.border-top-color]="boundaryStyles.city.color"
           style="border-top-style: dashed"
         ></span>
         {{ t('palette.cityLimits') }}
-      </li>
-      <li>
+      </app-legend-item>
+      <app-legend-item shape="none">
         <span class="line-swatch" [style.border-top-color]="boundaryStyles.centre.color"></span>
         {{ t('routes.legend.centre') }}
-      </li>
-      <li>
+      </app-legend-item>
+      <app-legend-item shape="none">
         <span class="line-swatch bus-lane" [style.border-top-color]="busLaneStyle.color"></span>
         {{ t('palette.busLane') }}
-      </li>
-      <li><span class="key stop"></span>{{ t('routes.legend.stop') }}</li>
-      <li><span class="key stop zone2"></span>{{ t('routes.legend.zone2') }}</li>
-    </ul>
+      </app-legend-item>
+      <app-legend-item shape="none"
+        ><span class="key stop"></span>{{ t('routes.legend.stop') }}</app-legend-item
+      >
+      <app-legend-item shape="none"
+        ><span class="key stop zone2"></span>{{ t('routes.legend.zone2') }}</app-legend-item
+      >
+    </app-legend>
   }
-</section>
+</app-card>
 
 @if (detail(); as d) {
   @if (d.id === null) {
     <p class="muted">{{ t('routes.notInTimetable', { route: d.name }) }}</p>
     @if (recorded(); as r) {
-      <section class="card section recorded">
-        <h2>{{ t('routes.whereWent') }}</h2>
-        <p class="muted">
-          {{
-            t('routes.recordedIntro', {
-              runs: r.runs,
-              first: r.first | date: 'd MMM',
-              last: r.last | date: 'd MMM y',
-            })
-          }}
-        </p>
-        <div class="data-table-wrap">
-          <table class="data-table clickable recorded-variants">
-            <thead>
-              <tr>
-                <th>{{ t('routes.col.towards') }}</th>
-                <th>{{ t('routes.col.fromTo') }}</th>
-                <th class="num">{{ t('routes.col.driven') }}</th>
-                <th class="num">{{ t('routes.col.length') }}</th>
-                <th>{{ t('routes.col.lastDriven') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (v of r.variants; track v.id) {
-                <tr
-                  [class.selected]="chosenVariant() === v.id"
-                  [attr.aria-selected]="chosenVariant() === v.id"
-                  tabindex="0"
-                  (click)="chooseVariant(v.id)"
-                  (keydown.enter)="chooseVariant(v.id)"
-                >
-                  <td>
-                    <span
-                      class="line-swatch"
-                      [style.border-top-color]="v.color"
-                      [style.border-top-style]="v.rare ? 'dashed' : 'solid'"
-                    ></span>
-                    {{ v.headsign }}
-                  </td>
-                  <td>{{ v.from ?? '?' }} → {{ v.to ?? '?' }}</td>
-                  <td class="num">
-                    {{ tn('routes.times', v.runs) }}
-                    <span class="muted">({{ (v.runs / r.runs) * 100 | number: '1.0-0' }}%)</span>
-                  </td>
-                  <td class="num">{{ t('routes.km', { n: v.km | number: '1.1-1' }) }}</td>
-                  <td>{{ v.lastSeen | date: 'd MMM, HH:mm' }}</td>
-                </tr>
-              }
-            </tbody>
+      <app-card
+        class="section recorded"
+        [heading]="t('routes.whereWent')"
+        [intro]="
+          t('routes.recordedIntro', {
+            runs: r.runs,
+            first: r.first | date: 'd MMM',
+            last: r.last | date: 'd MMM y',
+          })
+        "
+      >
+        <div class="scroll">
+          <table mat-table class="clickable recorded-variants" [dataSource]="r.variants">
+            <ng-container matColumnDef="towards">
+              <th mat-header-cell *matHeaderCellDef>{{ t('routes.col.towards') }}</th>
+              <td mat-cell *matCellDef="let v">
+                <span
+                  class="line-swatch"
+                  [style.border-top-color]="v.color"
+                  [style.border-top-style]="v.rare ? 'dashed' : 'solid'"
+                ></span>
+                {{ v.headsign }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="fromTo">
+              <th mat-header-cell *matHeaderCellDef>{{ t('routes.col.fromTo') }}</th>
+              <td mat-cell *matCellDef="let v">{{ v.from ?? '?' }} → {{ v.to ?? '?' }}</td>
+            </ng-container>
+            <ng-container matColumnDef="driven">
+              <th mat-header-cell *matHeaderCellDef class="num">{{ t('routes.col.driven') }}</th>
+              <td mat-cell *matCellDef="let v" class="num">
+                {{ tn('routes.times', v.runs) }}
+                <span class="muted">({{ (v.runs / r.runs) * 100 | number: '1.0-0' }}%)</span>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="length">
+              <th mat-header-cell *matHeaderCellDef class="num">{{ t('routes.col.length') }}</th>
+              <td mat-cell *matCellDef="let v" class="num">
+                {{ t('routes.km', { n: v.km | number: '1.1-1' }) }}
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="lastDriven">
+              <th mat-header-cell *matHeaderCellDef>{{ t('routes.col.lastDriven') }}</th>
+              <td mat-cell *matCellDef="let v">{{ v.lastSeen | date: 'd MMM, HH:mm' }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="recordedColumns"></tr>
+            <tr
+              mat-row
+              *matRowDef="let v; columns: recordedColumns"
+              [class.selected]="chosenVariant() === v.id"
+              [attr.aria-selected]="chosenVariant() === v.id"
+              tabindex="0"
+              (click)="chooseVariant(v.id)"
+              (keydown.enter)="chooseVariant(v.id)"
+            ></tr>
           </table>
         </div>
-      </section>
+      </app-card>
     }
-    <section class="card section">
+    <app-card class="section">
       <app-travel-charts [performance]="performance()" [loading]="loadingPerformance()" />
-    </section>
-    <section class="card section">
-      <h2>{{ t('routes.vehicles') }}</h2>
+    </app-card>
+    <app-card class="section" [heading]="t('routes.vehicles')">
       <app-route-vehicles
         [vehicles]="performance()?.vehicles ?? null"
         [loading]="loadingPerformance()"
       />
-    </section>
+    </app-card>
   } @else if (!d.serviceId) {
     <p class="muted">{{ t('routes.noTimetable') }}</p>
   } @else {
     <app-variant-tiles [detail]="d" [regularity]="regularity()" [class.loading]="loadingDetail()" />
 
-    <section class="card section">
-      <h2>{{ t('routes.variants') }}</h2>
+    <app-card class="section" [heading]="t('routes.variants')">
       <app-variant-table [variants]="d.variants" />
-    </section>
+    </app-card>
 
     @if (d.brigadesKnown) {
-      <section class="card section">
+      <app-card class="section">
         <app-depot-runs [depotRuns]="d.depotRuns" />
-      </section>
+      </app-card>
     }
 
-    <section class="card section">
+    <app-card class="section">
       <app-travel-charts [performance]="performance()" [loading]="loadingPerformance()" />
-    </section>
+    </app-card>
 
     @if (d.brigadesKnown) {
-      <section class="card section">
-        <h2>{{ t('routes.brigades') }}</h2>
-        <p class="muted">{{ t('routes.brigadesIntro') }}</p>
+      <app-card
+        class="section"
+        [heading]="t('routes.brigades')"
+        [intro]="t('routes.brigadesIntro')"
+      >
         <app-brigade-timeline [brigades]="d.brigades" [mains]="mains()" />
-      </section>
+      </app-card>
     }
 
-    <section class="card section">
-      <h2>{{ t('routes.vehicles') }}</h2>
+    <app-card class="section" [heading]="t('routes.vehicles')">
       <app-route-vehicles
         [vehicles]="performance()?.vehicles ?? null"
         [loading]="loadingPerformance()"
       />
-    </section>
+    </app-card>
 
-    <details class="card how">
-      <summary>{{ t('routes.how') }}</summary>
+    <app-collapsible framed class="how" [title]="t('routes.how')">
       <ul>
         @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; track i) {
           <li [innerHTML]="t('routes.how' + i)"></li>
         }
       </ul>
-    </details>
+    </app-collapsible>
   }
 } @else if (loadingDetail()) {
   <app-loading kind="tiles" [count]="6" />

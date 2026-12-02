@@ -5,7 +5,7 @@ import { catchError, map, of } from 'rxjs';
 import { TripAnomalyApi } from '../../core/api/api.services';
 import { FaultyTracker, FaultyTrackers as Report } from '../../core/models/models';
 import { RouteBadge } from '../../shared/route-kind/route-kinds';
-import { Loading } from '../../shared/ui/loading';
+import { Collapsible, Loading } from '../../shared/ui';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { shareOf } from '../../shared/format/number';
 import { t, tn } from '../../core/i18n/t';
@@ -25,22 +25,21 @@ export function trackerTrips(f: FaultyTracker): string {
  */
 @Component({
   selector: 'app-faulty-trackers',
-  imports: [RouterLink, RouteBadge, Loading, LocalDatePipe],
+  imports: [RouterLink, RouteBadge, Loading, LocalDatePipe, Collapsible],
   template: `
     @if (report(); as r) {
-      <details
-        class="card tile"
+      <app-collapsible
+        framed
+        class="tile"
         [class.alert]="r.trackers.length"
         [attr.aria-label]="t('home.trackers.title')"
       >
-        <summary>
-          <h2>
-            {{ t('home.trackers.title') }}
-            @if (r.trackers.length) {
-              <span class="count">{{ r.trackers.length }}</span>
-            }
-          </h2>
-        </summary>
+        <h2 collapsible-title>
+          {{ t('home.trackers.title') }}
+          @if (r.trackers.length) {
+            <span class="count">{{ r.trackers.length }}</span>
+          }
+        </h2>
         <p class="muted rule">
           {{
             t('home.trackers.rule', {
@@ -71,52 +70,27 @@ export function trackerTrips(f: FaultyTracker): string {
         } @else {
           <p class="muted">{{ t('home.trackers.none') }}</p>
         }
-      </details>
+      </app-collapsible>
     } @else if (loading()) {
-      <section class="card tile">
-        <app-loading kind="lines" [count]="3" [label]="t('home.trackers.loading')" />
-      </section>
+      <app-loading kind="card" [count]="1" height="0px" [label]="t('home.trackers.loading')" />
     }
   `,
   styles: `
     .tile {
+      display: block;
       margin-bottom: 1.5rem;
-      border: 2px solid transparent;
     }
 
     .tile.alert {
-      border-color: var(--danger);
+      --mat-expansion-container-shape: var(--radius);
     }
 
-    /* Folded by default: only the title and the count show until it is opened. */
-    summary {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      cursor: pointer;
-      list-style: none;
-    }
-
-    summary::-webkit-details-marker {
-      display: none;
-    }
-
-    summary::before {
-      content: '▸';
-      color: var(--muted);
-      transition: transform 0.15s;
-    }
-
-    details[open] > summary::before {
-      transform: rotate(90deg);
-    }
-
-    details[open] > summary {
-      margin-bottom: 0.5rem;
+    .tile.alert ::ng-deep mat-expansion-panel {
+      border: 2px solid var(--danger);
     }
 
     h2 {
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 0.5rem;
       margin: 0;

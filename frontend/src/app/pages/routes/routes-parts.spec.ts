@@ -143,7 +143,7 @@ describe('Routes page parts', () => {
     });
     expect(text(el.querySelector('.stop-chip'))).toBe('Centrum st. 4 also Centrum st. 1');
     const depot = el.querySelector('.stop-chip.depot');
-    expect(text(depot?.querySelector('.tag') ?? null)).toBe('depot');
+    expect(text(depot?.querySelector('.kind') ?? null)).toBe('depot');
     expect(text(depot)).toContain('Wiejska/Politechnika also Wiejska/Pogodna');
     expect(text(render(EndStops, { endStops: [], depotStops: [] }))).toContain('None');
     // Without brigades, depot runs can't be told apart: no depot-run row at all.

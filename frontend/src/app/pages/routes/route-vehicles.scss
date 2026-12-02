@@ -19,18 +19,9 @@ p.muted {
   margin-bottom: 1rem;
 }
 
-.data-table-wrap {
+.scroll {
   max-height: 22rem;
-  overflow-y: auto;
-}
-
-.data-table {
-  font-size: 0.85rem;
-
-  th,
-  td {
-    padding: 0.3rem 0.6rem;
-  }
+  overflow: auto;
 }
 
 .switches {

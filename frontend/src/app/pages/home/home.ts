@@ -1,4 +1,5 @@
 import { Component } from '@angular/core';
+import { Card } from '../../shared/ui';
 import { FaultyTrackers } from './faulty-trackers';
 import { LiveMap } from './live-map/live-map';
 import { PositionHistory } from './position-history/position-history';
@@ -11,13 +12,13 @@ import { t } from '../../core/i18n/t';
  */
 @Component({
   selector: 'app-home',
-  imports: [TimetableWarning, FaultyTrackers, LiveMap, PositionHistory],
+  imports: [TimetableWarning, FaultyTrackers, LiveMap, PositionHistory, Card],
   template: `
     <app-timetable-warning />
     <app-faulty-trackers />
-    <section class="card live" [attr.aria-label]="t('live.title')">
+    <app-card class="live" [attr.aria-label]="t('live.title')">
       <app-live-map />
-    </section>
+    </app-card>
     <section class="history" [attr.aria-label]="t('history.title')">
       <app-position-history />
     </section>
