@@ -1,21 +1,23 @@
-<div class="page-header">
+<app-page-header>
   @if (report(); as r) {
-    <span class="muted">
-      {{ r.from | date: 'd MMM, HH:mm' }} – {{ r.to | date: 'd MMM, HH:mm' }}
-    </span>
+    {{ r.from | date: 'd MMM, HH:mm' }} – {{ r.to | date: 'd MMM, HH:mm' }}
   }
-</div>
+</app-page-header>
 
 <app-time-window [defaultPreset]="defaultPreset">
   @if (report(); as r) {
-    <label class="part">
-      <span class="sr-only">{{ t('delayGen.partOfDay') }}</span>
-      <select (change)="setBand($any($event.target).value)">
-        @for (b of r.bands; track b.key; let i = $index) {
-          <option [value]="b.key" [selected]="i === band()">{{ bandLabel(b) }}</option>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="part">
+      <mat-select
+        class="band"
+        [value]="r.bands[band()]?.key"
+        [aria-label]="t('delayGen.partOfDay')"
+        (selectionChange)="setBand($event.value)"
+      >
+        @for (b of r.bands; track b.key) {
+          <mat-option [value]="b.key">{{ bandLabel(b) }}</mat-option>
         }
-      </select>
-    </label>
+      </mat-select>
+    </mat-form-field>
   }
 </app-time-window>
 
@@ -25,169 +27,224 @@
     [innerHTML]="t('delayGen.summary', { runs: r.runs, days: tn('common.days', r.days) })"
   ></p>
 
-  <section class="card map-card" [class.loading]="loading()">
+  <app-card flush class="map-card" [class.loading]="loading()">
     <app-stretch-map [stretches]="r.stretches" [band]="band()" [days]="r.days" />
-  </section>
+  </app-card>
 
   <div class="pairs" [class.loading]="loading()">
-    <section class="card">
-      <h2>{{ t('delayGen.created') }}</h2>
-      <p class="muted">{{ t('delayGen.createdIntro') }}</p>
-      <div class="data-table-wrap">
-        <table class="data-table stretches created">
-          <thead>
-            <tr>
-              <th class="index">#</th>
-              <th>{{ t('delayGen.col.stretch') }}</th>
-              <th class="num">{{ t('delayGen.col.perBus') }}</th>
-              <th class="num">{{ t('delayGen.col.busesDay') }}</th>
-              <th class="num" [title]="t('delayGen.col.perDayTitle')">
-                {{ t('delayGen.col.perDay') }}
-              </th>
-              <th>{{ t('delayGen.col.lines') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (s of created(); track s.stretch.from + s.stretch.to; let i = $index) {
-              <tr>
-                <td class="index">{{ i + 1 }}</td>
-                <td>{{ s.stretch.from }} <span class="muted">→</span> {{ s.stretch.to }}</td>
-                <td class="num">
-                  <span
-                    class="chip"
-                    [style.background]="color(s.meanSeconds)"
-                    [class.light-text]="dark(s.meanSeconds)"
-                    >{{ signed(s.meanSeconds) }}</span
-                  >
-                </td>
-                <td class="num">{{ int(s.runs / r.days) }}</td>
-                <td class="num">{{ t('delayGen.minutes', { n: int(s.minutesPerDay) }) }}</td>
-                <td class="lines">{{ s.stretch.routes.join(', ') }}</td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="6" class="muted">{{ t('delayGen.noneCreated') }}</td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
-
-    <section class="card">
-      <h2>{{ t('delayGen.recovered') }}</h2>
-      <p class="muted">{{ t('delayGen.recoveredIntro') }}</p>
-      <div class="data-table-wrap">
-        <table class="data-table stretches recovered">
-          <thead>
-            <tr>
-              <th class="index">#</th>
-              <th>{{ t('delayGen.col.stretch') }}</th>
-              <th class="num">{{ t('delayGen.col.perBus') }}</th>
-              <th class="num">{{ t('delayGen.col.busesDay') }}</th>
-              <th class="num">{{ t('delayGen.col.perDay') }}</th>
-              <th>{{ t('delayGen.col.lines') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (s of recovered(); track s.stretch.from + s.stretch.to; let i = $index) {
-              <tr>
-                <td class="index">{{ i + 1 }}</td>
-                <td>{{ s.stretch.from }} <span class="muted">→</span> {{ s.stretch.to }}</td>
-                <td class="num">
-                  <span
-                    class="chip"
-                    [style.background]="color(s.meanSeconds)"
-                    [class.light-text]="dark(s.meanSeconds)"
-                    >{{ signed(s.meanSeconds) }}</span
-                  >
-                </td>
-                <td class="num">{{ int(s.runs / r.days) }}</td>
-                <td class="num">{{ t('delayGen.minutes', { n: int(s.minutesPerDay) }) }}</td>
-                <td class="lines">{{ s.stretch.routes.join(', ') }}</td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="6" class="muted">
-                  {{ t('delayGen.noneRecovered') }}
-                </td>
-              </tr>
-            }
-          </tbody>
-        </table>
-      </div>
-    </section>
-  </div>
-
-  <section class="card" [class.loading]="loading()">
-    <h2>{{ t('delayGen.lines') }}</h2>
-    <p class="muted">{{ t('delayGen.linesIntro') }}</p>
-    <div class="data-table-wrap">
-      <table class="data-table clickable lines-table">
-        <thead>
-          <tr>
-            <th>{{ t('delayGen.col.line') }}</th>
-            <th class="num">{{ t('delayGen.col.runs') }}</th>
-            <th class="num">{{ t('delayGen.col.perRun') }}</th>
-            <th class="num">{{ t('delayGen.col.median') }}</th>
-            <th class="num" [title]="t('delayGen.col.over3Title')">
-              {{ t('delayGen.col.over3') }}
-            </th>
-            <th class="num" [title]="t('delayGen.col.lineDayTitle')">
+    <app-card [heading]="t('delayGen.created')" [intro]="t('delayGen.createdIntro')">
+      <div class="scroll">
+        <table
+          mat-table
+          class="stretches created"
+          [dataSource]="created()"
+          [trackBy]="trackStretch"
+        >
+          <ng-container matColumnDef="index">
+            <th mat-header-cell *matHeaderCellDef class="index">#</th>
+            <td mat-cell *matCellDef="let s; let i = index" class="index">{{ i + 1 }}</td>
+          </ng-container>
+          <ng-container matColumnDef="stretch">
+            <th mat-header-cell *matHeaderCellDef>{{ t('delayGen.col.stretch') }}</th>
+            <td mat-cell *matCellDef="let s">
+              {{ s.stretch.from }} <span class="muted">→</span> {{ s.stretch.to }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="perBus">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('delayGen.col.perBus') }}</th>
+            <td mat-cell *matCellDef="let s" class="num">
+              <span
+                class="chip"
+                [style.background]="color(s.meanSeconds)"
+                [class.light-text]="dark(s.meanSeconds)"
+                >{{ signed(s.meanSeconds) }}</span
+              >
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="busesDay">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('delayGen.col.busesDay') }}</th>
+            <td mat-cell *matCellDef="let s" class="num">{{ int(s.runs / r.days) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="perDay">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="num"
+              [title]="t('delayGen.col.perDayTitle')"
+            >
               {{ t('delayGen.col.perDay') }}
             </th>
-            <th>{{ t('delayGen.col.worst') }}</th>
+            <td mat-cell *matCellDef="let s" class="num">
+              {{ t('delayGen.minutes', { n: int(s.minutesPerDay) }) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="lines">
+            <th mat-header-cell *matHeaderCellDef>{{ t('delayGen.col.lines') }}</th>
+            <td mat-cell *matCellDef="let s" class="lines">{{ s.stretch.routes.join(', ') }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="stretchColumns"></tr>
+          <tr mat-row *matRowDef="let s; columns: stretchColumns"></tr>
+          <tr class="mat-mdc-row mat-mdc-no-data-row" *matNoDataRow>
+            <td class="mat-mdc-cell muted" [attr.colspan]="stretchColumns.length">
+              {{ t('delayGen.noneCreated') }}
+            </td>
           </tr>
-        </thead>
-        <tbody>
-          @for (l of routes(); track l.route) {
-            <tr
-              [class.selected]="route() === l.route"
-              [attr.aria-selected]="route() === l.route"
-              tabindex="0"
-              (click)="chooseRoute(route() === l.route ? null : l.route)"
-              (keydown.enter)="chooseRoute(route() === l.route ? null : l.route)"
+        </table>
+      </div>
+    </app-card>
+
+    <app-card [heading]="t('delayGen.recovered')" [intro]="t('delayGen.recoveredIntro')">
+      <div class="scroll">
+        <table
+          mat-table
+          class="stretches recovered"
+          [dataSource]="recovered()"
+          [trackBy]="trackStretch"
+        >
+          <ng-container matColumnDef="index">
+            <th mat-header-cell *matHeaderCellDef class="index">#</th>
+            <td mat-cell *matCellDef="let s; let i = index" class="index">{{ i + 1 }}</td>
+          </ng-container>
+          <ng-container matColumnDef="stretch">
+            <th mat-header-cell *matHeaderCellDef>{{ t('delayGen.col.stretch') }}</th>
+            <td mat-cell *matCellDef="let s">
+              {{ s.stretch.from }} <span class="muted">→</span> {{ s.stretch.to }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="perBus">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('delayGen.col.perBus') }}</th>
+            <td mat-cell *matCellDef="let s" class="num">
+              <span
+                class="chip"
+                [style.background]="color(s.meanSeconds)"
+                [class.light-text]="dark(s.meanSeconds)"
+                >{{ signed(s.meanSeconds) }}</span
+              >
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="busesDay">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('delayGen.col.busesDay') }}</th>
+            <td mat-cell *matCellDef="let s" class="num">{{ int(s.runs / r.days) }}</td>
+          </ng-container>
+          <ng-container matColumnDef="perDay">
+            <th mat-header-cell *matHeaderCellDef class="num">
+              {{ t('delayGen.col.perDay') }}
+            </th>
+            <td mat-cell *matCellDef="let s" class="num">
+              {{ t('delayGen.minutes', { n: int(s.minutesPerDay) }) }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="lines">
+            <th mat-header-cell *matHeaderCellDef>{{ t('delayGen.col.lines') }}</th>
+            <td mat-cell *matCellDef="let s" class="lines">{{ s.stretch.routes.join(', ') }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="stretchColumns"></tr>
+          <tr mat-row *matRowDef="let s; columns: stretchColumns"></tr>
+          <tr class="mat-mdc-row mat-mdc-no-data-row" *matNoDataRow>
+            <td class="mat-mdc-cell muted" [attr.colspan]="stretchColumns.length">
+              {{ t('delayGen.noneRecovered') }}
+            </td>
+          </tr>
+        </table>
+      </div>
+    </app-card>
+  </div>
+
+  <app-card
+    class="lines-card"
+    [class.loading]="loading()"
+    [heading]="t('delayGen.lines')"
+    [intro]="t('delayGen.linesIntro')"
+  >
+    <div class="scroll">
+      <table mat-table class="clickable lines-table" [dataSource]="routes()">
+        <ng-container matColumnDef="route">
+          <th mat-header-cell *matHeaderCellDef>{{ t('delayGen.col.line') }}</th>
+          <td mat-cell *matCellDef="let l">
+            <span class="route-badge" [appRouteBadge]="l.route">{{ l.route }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="runs">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('delayGen.col.runs') }}</th>
+          <td mat-cell *matCellDef="let l" class="num">{{ l.runs }}</td>
+        </ng-container>
+        <ng-container matColumnDef="perRun">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('delayGen.col.perRun') }}</th>
+          <td mat-cell *matCellDef="let l" class="num">
+            <span
+              class="chip"
+              [style.background]="color(l.meanGainSeconds / 3)"
+              [class.light-text]="dark(l.meanGainSeconds / 3)"
+              >{{ signed(l.meanGainSeconds) }}</span
             >
-              <td>
-                <span class="route-badge" [appRouteBadge]="l.route">{{ l.route }}</span>
-              </td>
-              <td class="num">{{ l.runs }}</td>
-              <td class="num">
-                <span
-                  class="chip"
-                  [style.background]="color(l.meanGainSeconds / 3)"
-                  [class.light-text]="dark(l.meanGainSeconds / 3)"
-                  >{{ signed(l.meanGainSeconds) }}</span
-                >
-              </td>
-              <td class="num">{{ signed(l.medianGainSeconds) }}</td>
-              <td class="num">{{ wholePercent(l.gainingShare) }}</td>
-              <td class="num">
-                {{ t('delayGen.minutes', { n: int(l.generatedMinutesPerDay) }) }}
-              </td>
-              <td>
-                {{ worst(l) }}
-                @if (l.worstMeanSeconds !== null) {
-                  <span class="muted">({{ signed(l.worstMeanSeconds) }})</span>
-                }
-              </td>
-            </tr>
-          }
-        </tbody>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="median">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('delayGen.col.median') }}</th>
+          <td mat-cell *matCellDef="let l" class="num">{{ signed(l.medianGainSeconds) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="over3">
+          <th mat-header-cell *matHeaderCellDef class="num" [title]="t('delayGen.col.over3Title')">
+            {{ t('delayGen.col.over3') }}
+          </th>
+          <td mat-cell *matCellDef="let l" class="num">{{ wholePercent(l.gainingShare) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="perDay">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            class="num"
+            [title]="t('delayGen.col.lineDayTitle')"
+          >
+            {{ t('delayGen.col.perDay') }}
+          </th>
+          <td mat-cell *matCellDef="let l" class="num">
+            {{ t('delayGen.minutes', { n: int(l.generatedMinutesPerDay) }) }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="worst">
+          <th mat-header-cell *matHeaderCellDef>{{ t('delayGen.col.worst') }}</th>
+          <td mat-cell *matCellDef="let l">
+            {{ worst(l) }}
+            @if (l.worstMeanSeconds !== null) {
+              <span class="muted">({{ signed(l.worstMeanSeconds) }})</span>
+            }
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="lineColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let l; columns: lineColumns"
+          [class.selected]="route() === l.route"
+          [attr.aria-selected]="route() === l.route"
+          tabindex="0"
+          (click)="chooseRoute(route() === l.route ? null : l.route)"
+          (keydown.enter)="chooseRoute(route() === l.route ? null : l.route)"
+        ></tr>
       </table>
     </div>
-  </section>
+  </app-card>
 } @else if (loading()) {
   <app-loading kind="map" height="480px" [label]="t('delayGen.loading')" />
   <app-loading kind="chart" />
 }
 
 @if (route(); as chosen) {
-  <section class="card line-detail" [class.loading]="routeLoading()" id="line-detail">
-    <div class="line-head">
-      <h2>{{ t('delayGen.lineX', { route: chosen }) }}</h2>
-      <button type="button" (click)="chooseRoute(null)">{{ t('delayGen.close') }}</button>
-    </div>
+  <app-card
+    class="line-detail"
+    id="line-detail"
+    [class.loading]="routeLoading()"
+    [heading]="t('delayGen.lineX', { route: chosen })"
+  >
+    <button
+      card-actions
+      matButton="outlined"
+      type="button"
+      class="close"
+      (click)="chooseRoute(null)"
+    >
+      {{ t('delayGen.close') }}
+    </button>
     @if (routeLoading() && !routeReport()) {
       <app-loading kind="chart" />
     }
@@ -195,21 +252,22 @@
       @if (lr.directions.length === 0) {
         <p class="muted">{{ t('delayGen.noRuns') }}</p>
       } @else {
-        <div class="directions" role="group" [attr.aria-label]="t('delayGen.direction')">
+        <mat-button-toggle-group
+          class="directions"
+          hideSingleSelectionIndicator
+          [value]="directionIndex()"
+          [attr.aria-label]="t('delayGen.direction')"
+          (change)="chooseDirection($event.value)"
+        >
           @for (d of lr.directions; track d.headsign; let i = $index) {
-            <button
-              type="button"
-              [class.active]="directionIndex() === i"
-              [attr.aria-pressed]="directionIndex() === i"
-              (click)="chooseDirection(i)"
-            >
+            <mat-button-toggle [value]="i">
               {{ t('delayGen.towards', { to: d.headsign || '—' }) }}
               <span class="muted"
                 >{{ tn('delayGen.runs', d.runs) }}, {{ signed(d.meanGainSeconds) }}</span
               >
-            </button>
+            </mat-button-toggle>
           }
-        </div>
+        </mat-button-toggle-group>
       }
 
       @if (direction(); as d) {
@@ -230,40 +288,45 @@
                 {{ t('delayGen.most') }}
               }
             </h3>
-            <div class="data-table-wrap">
-              <table class="data-table clickable examples">
-                <thead>
-                  <tr>
-                    <th>{{ t('delayGen.col.day') }}</th>
-                    <th>{{ t('delayGen.col.left') }}</th>
-                    <th>{{ t('delayGen.col.brigade') }}</th>
-                    <th>{{ t('delayGen.col.bus') }}</th>
-                    <th class="num">{{ t('delayGen.col.gained') }}</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  @for (e of examples(); track e.id) {
-                    <tr
-                      [class.selected]="example()?.id === e.id"
-                      [attr.aria-selected]="example()?.id === e.id"
-                      tabindex="0"
-                      (click)="exampleId.set(e.id)"
-                      (keydown.enter)="exampleId.set(e.id)"
-                    >
-                      <td>{{ e.day | date: 'EEE d MMM' }}</td>
-                      <td class="time">{{ time(e.stops[0].left) }}</td>
-                      <td>{{ e.brigade ?? '—' }}</td>
-                      <td>{{ e.vehicle }}</td>
-                      <td class="num">{{ signed(e.gainSeconds) }}</td>
-                    </tr>
-                  } @empty {
-                    <tr>
-                      <td colspan="5" class="muted">
-                        {{ t(stretch() ? 'delayGen.noneGainedHere' : 'delayGen.noneGained') }}
-                      </td>
-                    </tr>
-                  }
-                </tbody>
+            <div class="scroll">
+              <table mat-table class="clickable examples" [dataSource]="examples()">
+                <ng-container matColumnDef="day">
+                  <th mat-header-cell *matHeaderCellDef>{{ t('delayGen.col.day') }}</th>
+                  <td mat-cell *matCellDef="let e">{{ e.day | date: 'EEE d MMM' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="left">
+                  <th mat-header-cell *matHeaderCellDef>{{ t('delayGen.col.left') }}</th>
+                  <td mat-cell *matCellDef="let e" class="time">{{ time(e.stops[0].left) }}</td>
+                </ng-container>
+                <ng-container matColumnDef="brigade">
+                  <th mat-header-cell *matHeaderCellDef>{{ t('delayGen.col.brigade') }}</th>
+                  <td mat-cell *matCellDef="let e">{{ e.brigade ?? '—' }}</td>
+                </ng-container>
+                <ng-container matColumnDef="bus">
+                  <th mat-header-cell *matHeaderCellDef>{{ t('delayGen.col.bus') }}</th>
+                  <td mat-cell *matCellDef="let e">{{ e.vehicle }}</td>
+                </ng-container>
+                <ng-container matColumnDef="gained">
+                  <th mat-header-cell *matHeaderCellDef class="num">
+                    {{ t('delayGen.col.gained') }}
+                  </th>
+                  <td mat-cell *matCellDef="let e" class="num">{{ signed(e.gainSeconds) }}</td>
+                </ng-container>
+                <tr mat-header-row *matHeaderRowDef="exampleColumns"></tr>
+                <tr
+                  mat-row
+                  *matRowDef="let e; columns: exampleColumns"
+                  [class.selected]="example()?.id === e.id"
+                  [attr.aria-selected]="example()?.id === e.id"
+                  tabindex="0"
+                  (click)="exampleId.set(e.id)"
+                  (keydown.enter)="exampleId.set(e.id)"
+                ></tr>
+                <tr class="mat-mdc-row mat-mdc-no-data-row" *matNoDataRow>
+                  <td class="mat-mdc-cell muted" [attr.colspan]="exampleColumns.length">
+                    {{ t(stretch() ? 'delayGen.noneGainedHere' : 'delayGen.noneGained') }}
+                  </td>
+                </tr>
               </table>
             </div>
           </div>
@@ -276,38 +339,37 @@
         </div>
 
         <h3>{{ t('delayGen.brigades') }}</h3>
-        <div class="data-table-wrap">
-          <table class="data-table brigades">
-            <thead>
-              <tr>
-                <th>{{ t('delayGen.col.brigade') }}</th>
-                <th class="num">{{ t('delayGen.col.runs') }}</th>
-                <th class="num">{{ t('delayGen.col.perRun') }}</th>
-                <th class="num">{{ t('delayGen.col.most') }}</th>
-              </tr>
-            </thead>
-            <tbody>
-              @for (b of lr.brigades; track b.brigade) {
-                <tr>
-                  <td>{{ b.brigade }}</td>
-                  <td class="num">{{ b.runs }}</td>
-                  <td class="num">{{ signed(b.meanGainSeconds) }}</td>
-                  <td class="num">{{ signed(b.maxGainSeconds) }}</td>
-                </tr>
-              }
-            </tbody>
+        <div class="scroll">
+          <table mat-table class="brigades" [dataSource]="lr.brigades">
+            <ng-container matColumnDef="brigade">
+              <th mat-header-cell *matHeaderCellDef>{{ t('delayGen.col.brigade') }}</th>
+              <td mat-cell *matCellDef="let b">{{ b.brigade }}</td>
+            </ng-container>
+            <ng-container matColumnDef="runs">
+              <th mat-header-cell *matHeaderCellDef class="num">{{ t('delayGen.col.runs') }}</th>
+              <td mat-cell *matCellDef="let b" class="num">{{ b.runs }}</td>
+            </ng-container>
+            <ng-container matColumnDef="perRun">
+              <th mat-header-cell *matHeaderCellDef class="num">{{ t('delayGen.col.perRun') }}</th>
+              <td mat-cell *matCellDef="let b" class="num">{{ signed(b.meanGainSeconds) }}</td>
+            </ng-container>
+            <ng-container matColumnDef="most">
+              <th mat-header-cell *matHeaderCellDef class="num">{{ t('delayGen.col.most') }}</th>
+              <td mat-cell *matCellDef="let b" class="num">{{ signed(b.maxGainSeconds) }}</td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="brigadeColumns"></tr>
+            <tr mat-row *matRowDef="let b; columns: brigadeColumns"></tr>
           </table>
         </div>
       }
     }
-  </section>
+  </app-card>
 }
 
-<details class="card how">
-  <summary>{{ t('delayGen.how') }}</summary>
+<app-collapsible framed class="how" [title]="t('delayGen.how')">
   <ul>
     @for (i of [1, 2, 3, 4]; track i) {
       <li [innerHTML]="t('delayGen.how' + i)"></li>
     }
   </ul>
-</details>
+</app-collapsible>

@@ -2,18 +2,8 @@
   margin: 0 0 1rem;
 }
 
-.card {
-  margin-bottom: 1rem;
-}
-
-.map-card {
-  padding: 0;
-  overflow: hidden;
-}
-
-.map-title {
-  margin: 0;
-  padding: 0.8rem 1rem 0.6rem;
+.scroll {
+  overflow-x: auto;
 }
 
 .note {
@@ -29,18 +19,20 @@
   text-align: left;
 }
 
-.charts {
+.chart-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   gap: 1rem;
 
   h2 {
+    margin: 0 0 0.5rem;
     font-size: 1rem;
   }
+}
 
-  details {
-    grid-column: 1 / -1;
-  }
+.table-head h2 {
+  margin: 0;
+  font-size: 1.15rem;
 }
 
 .table-head {
@@ -49,10 +41,7 @@
   align-items: baseline;
   justify-content: space-between;
   gap: 0.5rem 1rem;
-
-  label {
-    font-size: 0.9rem;
-  }
+  margin-bottom: 0.5rem;
 }
 
 .stretches {

@@ -1,10 +1,8 @@
-<div class="page-header">
+<app-page-header>
   @if (report(); as r) {
-    <span class="muted">
-      {{ r.from | date: 'd MMM, HH:mm' }} – {{ r.to | date: 'd MMM, HH:mm' }}
-    </span>
+    {{ r.from | date: 'd MMM, HH:mm' }} – {{ r.to | date: 'd MMM, HH:mm' }}
   }
-</div>
+</app-page-header>
 
 <app-time-window [defaultPreset]="defaultPreset"> </app-time-window>
 
@@ -33,190 +31,246 @@
 }
 
 @if (lanes(); as l) {
-  <section class="card map-card">
-    <h2 class="map-title">{{ t('busLanes.whereTitle') }}</h2>
+  <app-card flush class="map-card" [heading]="t('busLanes.whereTitle')">
     <app-lane-direction-map [lanes]="l.lanes" />
-  </section>
+  </app-card>
 }
 
 @if (report(); as r) {
-  <section class="card" [class.loading]="loading()">
-    <h2>{{ t('busLanes.compareTitle') }}</h2>
-    <p class="muted">{{ t('busLanes.compareIntro', { days: tn('common.days', r.days) }) }}</p>
-    <div class="data-table-wrap">
-      <table class="data-table compare">
-        <thead>
-          <tr>
-            <th>{{ t('busLanes.col.where') }}</th>
-            <th class="num">{{ t('busLanes.col.driven') }}</th>
-            <th class="num">{{ t('busLanes.col.speed') }}</th>
-            <th class="num">{{ t('busLanes.col.peak') }}</th>
-            <th class="num">{{ t('busLanes.col.offPeak') }}</th>
-            <th class="num">{{ t('busLanes.col.peakVsOff') }}</th>
-            <th class="num">{{ t('busLanes.col.delayChange') }}</th>
-            <th class="num">{{ t('busLanes.col.atPeak') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (g of groups(); track g.label) {
-            <tr>
-              <th scope="row">
-                {{ g.label }}
-                <div class="muted note">{{ g.note }}</div>
-              </th>
-              <td class="num">{{ g.f.km | number: '1.0-0' }} km</td>
-              <td class="num strong">{{ speedText(g.f.speed) }}</td>
-              <td class="num">{{ speedText(g.f.peakSpeed) }}</td>
-              <td class="num">{{ speedText(g.f.offPeakSpeed) }}</td>
-              <td class="num">{{ slowdownText(g.f) }}</td>
-              <td class="num strong">{{ delayPerKmText(g.f.delayPerKm) }}</td>
-              <td class="num">{{ delayPerKmText(g.f.peakDelayPerKm) }}</td>
-            </tr>
-          }
-        </tbody>
+  <app-card
+    class="compare-card"
+    [class.loading]="loading()"
+    [heading]="t('busLanes.compareTitle')"
+    [intro]="t('busLanes.compareIntro', { days: tn('common.days', r.days) })"
+  >
+    <div class="scroll">
+      <table mat-table class="compare" [dataSource]="groups()">
+        <ng-container matColumnDef="where">
+          <th mat-header-cell *matHeaderCellDef>{{ t('busLanes.col.where') }}</th>
+          <th mat-cell *matCellDef="let g" scope="row">
+            {{ g.label }}
+            <div class="muted note">{{ g.note }}</div>
+          </th>
+        </ng-container>
+        <ng-container matColumnDef="driven">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('busLanes.col.driven') }}</th>
+          <td mat-cell *matCellDef="let g" class="num">{{ g.f.km | number: '1.0-0' }} km</td>
+        </ng-container>
+        <ng-container matColumnDef="speed">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('busLanes.col.speed') }}</th>
+          <td mat-cell *matCellDef="let g" class="num strong">{{ speedText(g.f.speed) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="peak">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('busLanes.col.peak') }}</th>
+          <td mat-cell *matCellDef="let g" class="num">{{ speedText(g.f.peakSpeed) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="offPeak">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('busLanes.col.offPeak') }}</th>
+          <td mat-cell *matCellDef="let g" class="num">{{ speedText(g.f.offPeakSpeed) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="peakVsOff">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('busLanes.col.peakVsOff') }}</th>
+          <td mat-cell *matCellDef="let g" class="num">{{ slowdownText(g.f) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="delayChange">
+          <th mat-header-cell *matHeaderCellDef class="num">
+            {{ t('busLanes.col.delayChange') }}
+          </th>
+          <td mat-cell *matCellDef="let g" class="num strong">
+            {{ delayPerKmText(g.f.delayPerKm) }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="atPeak">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('busLanes.col.atPeak') }}</th>
+          <td mat-cell *matCellDef="let g" class="num">
+            {{ delayPerKmText(g.f.peakDelayPerKm) }}
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="compareColumns"></tr>
+        <tr mat-row *matRowDef="let g; columns: compareColumns"></tr>
       </table>
     </div>
-  </section>
+  </app-card>
 
-  <section class="card map-card" [class.loading]="loading()">
-    <h2 class="map-title">{{ t('busLanes.speedPerLane') }}</h2>
+  <app-card
+    flush
+    class="map-card"
+    [class.loading]="loading()"
+    [heading]="t('busLanes.speedPerLane')"
+  >
     <app-bus-lane-map
       [stretches]="lanes()?.stretches ?? []"
       [figures]="figuresById()"
       [selected]="selected()"
       (choose)="chooseOnMap($event)"
     />
-  </section>
+  </app-card>
 
-  <section class="card charts" [class.loading]="loading()">
-    <div>
-      <h2>{{ t('busLanes.speedByHour') }}</h2>
-      <app-hour-chart
-        [series]="speedSeries()"
-        [from]="5"
-        [to]="24"
-        unit="km/h"
-        [format]="kmh"
-        [label]="t('busLanes.speedByHourLabel')"
-        [loading]="loading()"
-      />
+  <app-card class="charts" [class.loading]="loading()">
+    <div class="chart-grid">
+      <div>
+        <h2>{{ t('busLanes.speedByHour') }}</h2>
+        <app-hour-chart
+          [series]="speedSeries()"
+          [from]="5"
+          [to]="24"
+          unit="km/h"
+          [format]="kmh"
+          [label]="t('busLanes.speedByHourLabel')"
+          [loading]="loading()"
+        />
+      </div>
+      <div>
+        <h2>{{ t('busLanes.delayByHour') }}</h2>
+        <app-hour-chart
+          [series]="delaySeries()"
+          [from]="5"
+          [to]="24"
+          unit="s/km"
+          [format]="perKm"
+          [label]="t('busLanes.delayByHourLabel')"
+          [loading]="loading()"
+        />
+      </div>
     </div>
-    <div>
-      <h2>{{ t('busLanes.delayByHour') }}</h2>
-      <app-hour-chart
-        [series]="delaySeries()"
-        [from]="5"
-        [to]="24"
-        unit="s/km"
-        [format]="perKm"
-        [label]="t('busLanes.delayByHourLabel')"
-        [loading]="loading()"
-      />
-    </div>
-    <details>
-      <summary>{{ t('busLanes.asTable') }}</summary>
-      <table class="data-table compact">
-        <thead>
-          <tr>
-            <th>{{ t('busLanes.col.hour') }}</th>
-            <th class="num">{{ t('busLanes.col.speedOnLanes') }}</th>
-            <th class="num">{{ t('busLanes.col.elsewhere') }}</th>
-            <th class="num">{{ t('busLanes.col.delayOnLanes') }}</th>
-            <th class="num">{{ t('busLanes.col.elsewhere') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (h of r.hours; track h.hour) {
-            <tr>
-              <td>{{ h.hour }}:00</td>
-              <td class="num">{{ speedText(h.laneSpeed) }}</td>
-              <td class="num">{{ speedText(h.otherSpeed) }}</td>
-              <td class="num">{{ delayPerKmText(h.laneDelayPerKm) }}</td>
-              <td class="num">{{ delayPerKmText(h.otherDelayPerKm) }}</td>
-            </tr>
-          }
-        </tbody>
+    <app-collapsible class="as-table" [title]="t('busLanes.asTable')">
+      <table mat-table class="compact" [dataSource]="r.hours">
+        <ng-container matColumnDef="hour">
+          <th mat-header-cell *matHeaderCellDef>{{ t('busLanes.col.hour') }}</th>
+          <td mat-cell *matCellDef="let h">{{ h.hour }}:00</td>
+        </ng-container>
+        <ng-container matColumnDef="laneSpeed">
+          <th mat-header-cell *matHeaderCellDef class="num">
+            {{ t('busLanes.col.speedOnLanes') }}
+          </th>
+          <td mat-cell *matCellDef="let h" class="num">{{ speedText(h.laneSpeed) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="otherSpeed">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('busLanes.col.elsewhere') }}</th>
+          <td mat-cell *matCellDef="let h" class="num">{{ speedText(h.otherSpeed) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="laneDelay">
+          <th mat-header-cell *matHeaderCellDef class="num">
+            {{ t('busLanes.col.delayOnLanes') }}
+          </th>
+          <td mat-cell *matCellDef="let h" class="num">{{ delayPerKmText(h.laneDelayPerKm) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="otherDelay">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('busLanes.col.elsewhere') }}</th>
+          <td mat-cell *matCellDef="let h" class="num">
+            {{ delayPerKmText(h.otherDelayPerKm) }}
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="hourColumns"></tr>
+        <tr mat-row *matRowDef="let h; columns: hourColumns"></tr>
       </table>
-    </details>
-  </section>
+    </app-collapsible>
+  </app-card>
 
-  <section class="card" [class.loading]="loading()">
-    <div class="table-head">
+  <app-card class="stretches-card" [class.loading]="loading()" [intro]="t('busLanes.eachIntro')">
+    <div card-title class="table-head">
       <h2>{{ t('busLanes.eachLane') }}</h2>
-      <label>
-        {{ t('busLanes.sortBy') }}
-        <select [value]="sort()" (change)="setSort($any($event.target).value)">
-          <option value="driven">{{ t('busLanes.sort.driven') }}</option>
-          <option value="slowest">{{ t('busLanes.sort.slowest') }}</option>
-          <option value="delay">{{ t('busLanes.sort.delay') }}</option>
-          <option value="slowdown">{{ t('busLanes.sort.slowdown') }}</option>
-        </select>
-      </label>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('busLanes.sortBy') }}</mat-label>
+        <mat-select class="sort" [value]="sort()" (selectionChange)="setSort($event.value)">
+          <mat-option value="driven">{{ t('busLanes.sort.driven') }}</mat-option>
+          <mat-option value="slowest">{{ t('busLanes.sort.slowest') }}</mat-option>
+          <mat-option value="delay">{{ t('busLanes.sort.delay') }}</mat-option>
+          <mat-option value="slowdown">{{ t('busLanes.sort.slowdown') }}</mat-option>
+        </mat-select>
+      </mat-form-field>
     </div>
-    <p class="muted">{{ t('busLanes.eachIntro') }}</p>
-    <div class="data-table-wrap">
-      <table class="data-table clickable stretches">
-        <thead>
-          <tr>
-            <th>{{ t('busLanes.col.street') }}</th>
-            <th>{{ t('busLanes.col.direction') }}</th>
-            <th class="num">{{ t('busLanes.col.lane') }}</th>
-            <th class="num">{{ t('busLanes.col.driven') }}</th>
-            <th class="num">{{ t('busLanes.col.speed') }}</th>
-            <th class="num" [title]="t('busLanes.col.peakOffTitle')">
-              {{ t('busLanes.col.peakOff') }}
-            </th>
-            <th class="num">{{ t('busLanes.col.delayChange') }}</th>
-            <th class="num" [title]="t('busLanes.col.otherTitle')">
-              {{ t('busLanes.col.other') }}
-            </th>
-            <th>{{ t('busLanes.col.lines') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (s of rows(); track s.id) {
-            <tr
-              [attr.data-id]="s.id"
-              [class.selected]="selected() === s.id"
-              [attr.aria-selected]="selected() === s.id"
-              tabindex="0"
-              (click)="choose(s.id)"
-              (keydown.enter)="choose(s.id)"
-            >
-              <td>{{ s.name }}</td>
-              <td class="heading">{{ headingText(s.heading) }}</td>
-              <td class="num">{{ s.km | number: '1.2-2' }} km</td>
-              <td class="num">{{ s.figures.km | number: '1.0-0' }} km</td>
-              <td class="num strong">{{ speedText(s.figures.speed) }}</td>
-              <td class="num">
-                {{ speedText(s.figures.peakSpeed) }}
-                <span class="muted">/ {{ speedText(s.figures.offPeakSpeed) }}</span>
-              </td>
-              <td class="num">{{ delayPerKmText(s.figures.delayPerKm) }}</td>
-              <td
-                class="num"
-                [class.faster]="slowerThanOpposite(s)"
-                [attr.title]="slowerThanOpposite(s) ? t('busLanes.fasterThanLane') : null"
-              >
-                @if (s.opposite; as o) {
-                  {{ speedText(o.speed) }}
-                  <div class="muted note">{{ delayPerKmText(o.delayPerKm) }}</div>
-                } @else {
-                  <span class="muted">{{ t('busLanes.bothWays') }}</span>
-                }
-              </td>
-              <td class="lines" [title]="s.routes.join(', ')">{{ routesText(s.routes, 6) }}</td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="9" class="muted">{{ t('busLanes.none') }}</td>
-            </tr>
-          }
-        </tbody>
+    <div class="scroll">
+      <table mat-table class="clickable stretches" [dataSource]="rows()" [trackBy]="trackStretch">
+        <ng-container matColumnDef="street">
+          <th mat-header-cell *matHeaderCellDef>{{ t('busLanes.col.street') }}</th>
+          <td mat-cell *matCellDef="let s">{{ s.name }}</td>
+        </ng-container>
+        <ng-container matColumnDef="direction">
+          <th mat-header-cell *matHeaderCellDef>{{ t('busLanes.col.direction') }}</th>
+          <td mat-cell *matCellDef="let s" class="heading">{{ headingText(s.heading) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="lane">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('busLanes.col.lane') }}</th>
+          <td mat-cell *matCellDef="let s" class="num">{{ s.km | number: '1.2-2' }} km</td>
+        </ng-container>
+        <ng-container matColumnDef="driven">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('busLanes.col.driven') }}</th>
+          <td mat-cell *matCellDef="let s" class="num">{{ s.figures.km | number: '1.0-0' }} km</td>
+        </ng-container>
+        <ng-container matColumnDef="speed">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('busLanes.col.speed') }}</th>
+          <td mat-cell *matCellDef="let s" class="num strong">
+            {{ speedText(s.figures.speed) }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="peakOff">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            class="num"
+            [title]="t('busLanes.col.peakOffTitle')"
+          >
+            {{ t('busLanes.col.peakOff') }}
+          </th>
+          <td mat-cell *matCellDef="let s" class="num">
+            {{ speedText(s.figures.peakSpeed) }}
+            <span class="muted">/ {{ speedText(s.figures.offPeakSpeed) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="delayChange">
+          <th mat-header-cell *matHeaderCellDef class="num">
+            {{ t('busLanes.col.delayChange') }}
+          </th>
+          <td mat-cell *matCellDef="let s" class="num">
+            {{ delayPerKmText(s.figures.delayPerKm) }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="other">
+          <th mat-header-cell *matHeaderCellDef class="num" [title]="t('busLanes.col.otherTitle')">
+            {{ t('busLanes.col.other') }}
+          </th>
+          <td
+            mat-cell
+            *matCellDef="let s"
+            class="num"
+            [class.faster]="slowerThanOpposite(s)"
+            [attr.title]="slowerThanOpposite(s) ? t('busLanes.fasterThanLane') : null"
+          >
+            @if (s.opposite; as o) {
+              {{ speedText(o.speed) }}
+              <div class="muted note">{{ delayPerKmText(o.delayPerKm) }}</div>
+            } @else {
+              <span class="muted">{{ t('busLanes.bothWays') }}</span>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="lines">
+          <th mat-header-cell *matHeaderCellDef>{{ t('busLanes.col.lines') }}</th>
+          <td mat-cell *matCellDef="let s" class="lines" [title]="s.routes.join(', ')">
+            {{ routesText(s.routes, 6) }}
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="stretchColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let s; columns: stretchColumns"
+          [attr.data-id]="s.id"
+          [class.selected]="selected() === s.id"
+          [attr.aria-selected]="selected() === s.id"
+          tabindex="0"
+          (click)="choose(s.id)"
+          (keydown.enter)="choose(s.id)"
+        ></tr>
+        <tr class="mat-mdc-row mat-mdc-no-data-row" *matNoDataRow>
+          <td class="mat-mdc-cell muted" [attr.colspan]="stretchColumns.length">
+            {{ t('busLanes.none') }}
+          </td>
+        </tr>
       </table>
     </div>
     @if (sorted().length > firstRows) {
-      <button type="button" class="more" (click)="showAll.set(!showAll())">
+      <button matButton type="button" class="more" (click)="showAll.set(!showAll())">
         {{
           showAll()
             ? t('busLanes.showFirst', { n: firstRows })
@@ -224,16 +278,15 @@
         }}
       </button>
     }
-  </section>
+  </app-card>
 
-  <details class="card how">
-    <summary>{{ t('busLanes.how') }}</summary>
+  <app-collapsible framed class="how" [title]="t('busLanes.how')">
     <ul>
       @for (i of [1, 2, 3, 4, 5]; track i) {
         <li [innerHTML]="t('busLanes.how' + i)"></li>
       }
     </ul>
-  </details>
+  </app-collapsible>
 } @else if (loading()) {
   <app-loading kind="table" [count]="6" [label]="t('busLanes.loading')" />
   <app-loading kind="chart" />

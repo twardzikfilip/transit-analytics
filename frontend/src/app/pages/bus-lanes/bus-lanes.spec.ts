@@ -1,3 +1,5 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Actions } from '@ngrx/effects';
@@ -141,21 +143,21 @@ describe('Bus lanes page', () => {
     expect(el.querySelectorAll('app-hour-chart')).toHaveLength(2);
   });
 
-  it('sorts the lanes and chooses one in the table or on the map', () => {
+  it('sorts the lanes and chooses one in the table or on the map', async () => {
     useSvgMaps();
-    const { el, render } = renderPage(
+    const { el, fixture, render } = renderPage(
       BusLanesPage,
       stateAfter(busLanesFeature, BusLanesActions.loaded({ report: report() })),
     );
     const names = () =>
       [...el.querySelectorAll('table.stretches tbody tr td:first-child')].map(text);
-    const select = el.querySelector('.table-head select') as HTMLSelectElement;
-    select.value = 'slowest';
-    select.dispatchEvent(new Event('change'));
+    const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatSelectHarness.with({ selector: '.table-head mat-select' }),
+    );
+    await select.clickOptions({ text: 'Slowest' });
     render();
     expect(names()).toEqual(['Sienkiewicza', 'Lipowa']);
-    select.value = 'delay';
-    select.dispatchEvent(new Event('change'));
+    await select.clickOptions({ text: 'Most delay gained' });
     render();
     expect(names()).toEqual(['Sienkiewicza', 'Lipowa']);
 

@@ -20,7 +20,13 @@ import { RouteHeatmap } from './route-heatmap';
 import { MIN_MAP_RUNS, StretchMap } from './stretch-map';
 import { TripProfile } from './trip-profile';
 import { int, percent } from '../../shared/format/number';
-import { Loading } from '../../shared/ui/loading';
+import { MatButton } from '@angular/material/button';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatOption } from '@angular/material/core';
+import { MatFormField } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatTableModule } from '@angular/material/table';
+import { Card, Collapsible, Loading, PageHeader } from '../../shared/ui';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 import { RouteBadge } from '../../shared/route-kind/route-kinds';
@@ -67,11 +73,35 @@ export const DEFAULT_PRESET = '1w';
     StretchMap,
     TripProfile,
     TimeWindowPicker,
+    Card,
+    Collapsible,
+    PageHeader,
+    MatButton,
+    MatButtonToggleGroup,
+    MatButtonToggle,
+    MatFormField,
+    MatSelect,
+    MatOption,
+    MatTableModule,
   ],
   templateUrl: './delay-generation.html',
   styleUrl: './delay-generation.scss',
 })
 export class DelayGeneration {
+  protected readonly stretchColumns = ['index', 'stretch', 'perBus', 'busesDay', 'perDay', 'lines'];
+  protected readonly lineColumns = [
+    'route',
+    'runs',
+    'perRun',
+    'median',
+    'over3',
+    'perDay',
+    'worst',
+  ];
+  protected readonly exampleColumns = ['day', 'left', 'brigade', 'bus', 'gained'];
+  protected readonly brigadeColumns = ['brigade', 'runs', 'perRun', 'most'];
+  protected readonly trackStretch = (_: number, s: { stretch: { from: string; to: string } }) =>
+    s.stretch.from + s.stretch.to;
   protected readonly t = t;
   protected readonly int = int;
   protected readonly tn = tn;

@@ -1,3 +1,5 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -195,7 +197,7 @@ describe('Delay generation page', () => {
     expect(routes[1][6]).toBe('—');
   });
 
-  it('switches the window, part of the day and line through the URL', () => {
+  it('switches the window, part of the day and line through the URL', async () => {
     const { el, store, fixture, setQuery } = renderPage(
       DelayGeneration,
       stateAfter(delayGenerationFeature, DelayGenerationActions.loaded({ report: report() })),
@@ -209,11 +211,12 @@ describe('Delay generation page', () => {
       queryParams: { range: '1mo', from: null, to: null },
       queryParamsHandling: 'merge',
     });
-    const part = el.querySelector(
-      'app-time-window select:not(.window-preset)',
-    ) as HTMLSelectElement;
-    part.value = 'am-peak';
-    part.dispatchEvent(new Event('change'));
+    const part = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatSelectHarness.with({ selector: 'mat-select.band' }),
+    );
+    await part.open();
+    const options = await part.getOptions();
+    await options[1].click();
     expect(navigate).toHaveBeenLastCalledWith([], {
       queryParams: { part: 'am-peak' },
       queryParamsHandling: 'merge',
@@ -295,7 +298,7 @@ describe('Delay generation page', () => {
     const navigate = vi
       .spyOn(fixture.debugElement.injector.get(Router), 'navigate')
       .mockResolvedValue(true);
-    (el.querySelector('.line-head button') as HTMLButtonElement).click();
+    (el.querySelector('.line-detail button.close') as HTMLButtonElement).click();
     expect(navigate).toHaveBeenLastCalledWith([], {
       queryParams: { route: null },
       queryParamsHandling: 'merge',

@@ -1,23 +1,23 @@
-<div class="page-header">
+<app-page-header>
   @if (report(); as r) {
-    <span class="muted">
-      {{ r.from | date: 'd MMM, HH:mm' }} – {{ r.to | date: 'd MMM, HH:mm' }}
-    </span>
+    {{ r.from | date: 'd MMM, HH:mm' }} – {{ r.to | date: 'd MMM, HH:mm' }}
   }
-</div>
+</app-page-header>
 
 <app-time-window [defaultPreset]="defaultPreset">
-  <label class="line">
-    <span class="sr-only">{{ t('hotspots.line') }}</span>
-    <select [value]="route() ?? ''" (change)="setRoute($any($event.target).value)">
-      <option value="">{{ t('hotspots.allLines') }}</option>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="line">
+    <mat-select
+      class="route-filter"
+      [value]="route() ?? ''"
+      [aria-label]="t('hotspots.line')"
+      (selectionChange)="setRoute($event.value)"
+    >
+      <mat-option value="">{{ t('hotspots.allLines') }}</mat-option>
       @for (l of routeOptions(); track l) {
-        <option [value]="l" [selected]="l === route()">
-          {{ t('hotspots.lineX', { route: l }) }}
-        </option>
+        <mat-option [value]="l">{{ t('hotspots.lineX', { route: l }) }}</mat-option>
       }
-    </select>
-  </label>
+    </mat-select>
+  </mat-form-field>
 </app-time-window>
 
 @if (report(); as r) {
@@ -36,84 +36,109 @@
     "
   ></p>
 
-  <section class="card map-card" [class.loading]="loading()">
+  <app-card flush class="map-card" [class.loading]="loading()">
     <app-hotspot-map
       [hotspots]="r.hotspots"
       [selected]="selected()"
       (choose)="chooseOnMap($event)"
     />
-  </section>
+  </app-card>
 
-  <section class="card" [class.loading]="loading()">
-    <h2>{{ t('hotspots.loseMost') }}</h2>
-    <p class="muted">{{ t('hotspots.intro') }}</p>
-    <div class="data-table-wrap">
-      <table class="data-table clickable hotspots">
-        <thead>
-          <tr>
-            <th class="index">#</th>
-            <th>{{ t('hotspots.col.near') }}</th>
-            <th class="num">{{ t('hotspots.col.lost') }}</th>
-            <th class="num">{{ t('hotspots.col.perDay') }}</th>
-            <th class="num">{{ t('hotspots.col.standstills') }}</th>
-            <th class="num">{{ t('hotspots.col.buses') }}</th>
-            <th class="num" [title]="t('hotspots.col.waitTitle')">
-              {{ t('hotspots.col.wait') }}
-            </th>
-            <th>{{ t('hotspots.col.heading') }}</th>
-            <th>{{ t('hotspots.col.busiest') }}</th>
-            <th>{{ t('hotspots.col.lines') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (h of rows(); track h.id) {
-            <tr
-              [attr.data-id]="h.id"
-              [class.selected]="selected() === h.id"
-              [attr.aria-selected]="selected() === h.id"
-              tabindex="0"
-              (click)="choose(h.id)"
-              (keydown.enter)="choose(h.id)"
-            >
-              <td class="index">{{ h.id }}</td>
-              <td class="where">
-                {{ h.nearestStop ?? t('hotspots.noStop') }}
-                @if (h.nearestStop) {
-                  <div class="muted note">{{ t('hotspots.away', { m: h.nearestStopMeters }) }}</div>
-                }
-              </td>
-              <td class="num">{{ lostTime(h.hours) }}</td>
-              <td class="num">{{ t('hotspots.minPerDay', { n: decimal(h.minutesPerDay) }) }}</td>
-              <td class="num">{{ h.standstills }}</td>
-              <td class="num">{{ h.vehicles }}</td>
-              <td class="num">
-                {{ waitText(h.medianSeconds) }}
-                <span class="muted">/ {{ waitText(h.p90Seconds) }}</span>
-              </td>
-              <td class="headings">
-                @for (a of h.approaches; track a.heading; let last = $last) {
-                  <span class="approach" [title]="approachText(a).long"
-                    >{{ approachText(a).short }}{{ last ? '' : ',' }}</span
-                  >{{ ' ' }}
-                }
-              </td>
-              <td class="time">{{ hourText(h.peakHour) }}</td>
-              <td class="lines" [title]="t('hotspots.linesCount', { n: h.routes.length })">
-                {{ routesText(h.routes) }}
-              </td>
-            </tr>
-          } @empty {
-            <tr>
-              <td colspan="10" class="muted">
-                {{ t('hotspots.none') }}
-              </td>
-            </tr>
-          }
-        </tbody>
+  <app-card
+    class="table-card"
+    [class.loading]="loading()"
+    [heading]="t('hotspots.loseMost')"
+    [intro]="t('hotspots.intro')"
+  >
+    <div class="scroll">
+      <table mat-table class="clickable hotspots" [dataSource]="rows()" [trackBy]="trackHotspot">
+        <ng-container matColumnDef="id">
+          <th mat-header-cell *matHeaderCellDef class="index">#</th>
+          <td mat-cell *matCellDef="let h" class="index">{{ h.id }}</td>
+        </ng-container>
+        <ng-container matColumnDef="near">
+          <th mat-header-cell *matHeaderCellDef>{{ t('hotspots.col.near') }}</th>
+          <td mat-cell *matCellDef="let h" class="where">
+            {{ h.nearestStop ?? t('hotspots.noStop') }}
+            @if (h.nearestStop) {
+              <div class="muted note">{{ t('hotspots.away', { m: h.nearestStopMeters }) }}</div>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="lost">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('hotspots.col.lost') }}</th>
+          <td mat-cell *matCellDef="let h" class="num">{{ lostTime(h.hours) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="perDay">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('hotspots.col.perDay') }}</th>
+          <td mat-cell *matCellDef="let h" class="num">
+            {{ t('hotspots.minPerDay', { n: decimal(h.minutesPerDay) }) }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="standstills">
+          <th mat-header-cell *matHeaderCellDef class="num">
+            {{ t('hotspots.col.standstills') }}
+          </th>
+          <td mat-cell *matCellDef="let h" class="num">{{ h.standstills }}</td>
+        </ng-container>
+        <ng-container matColumnDef="buses">
+          <th mat-header-cell *matHeaderCellDef class="num">{{ t('hotspots.col.buses') }}</th>
+          <td mat-cell *matCellDef="let h" class="num">{{ h.vehicles }}</td>
+        </ng-container>
+        <ng-container matColumnDef="wait">
+          <th mat-header-cell *matHeaderCellDef class="num" [title]="t('hotspots.col.waitTitle')">
+            {{ t('hotspots.col.wait') }}
+          </th>
+          <td mat-cell *matCellDef="let h" class="num">
+            {{ waitText(h.medianSeconds) }}
+            <span class="muted">/ {{ waitText(h.p90Seconds) }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="heading">
+          <th mat-header-cell *matHeaderCellDef>{{ t('hotspots.col.heading') }}</th>
+          <td mat-cell *matCellDef="let h" class="headings">
+            @for (a of h.approaches; track a.heading; let last = $last) {
+              <span class="approach" [title]="approachText(a).long"
+                >{{ approachText(a).short }}{{ last ? '' : ',' }}</span
+              >{{ ' ' }}
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="busiest">
+          <th mat-header-cell *matHeaderCellDef>{{ t('hotspots.col.busiest') }}</th>
+          <td mat-cell *matCellDef="let h" class="time">{{ hourText(h.peakHour) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="lines">
+          <th mat-header-cell *matHeaderCellDef>{{ t('hotspots.col.lines') }}</th>
+          <td
+            mat-cell
+            *matCellDef="let h"
+            class="lines"
+            [title]="t('hotspots.linesCount', { n: h.routes.length })"
+          >
+            {{ routesText(h.routes) }}
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let h; columns: columns"
+          [attr.data-id]="h.id"
+          [class.selected]="selected() === h.id"
+          [attr.aria-selected]="selected() === h.id"
+          tabindex="0"
+          (click)="choose(h.id)"
+          (keydown.enter)="choose(h.id)"
+        ></tr>
+        <tr class="mat-mdc-row mat-mdc-no-data-row" *matNoDataRow>
+          <td class="mat-mdc-cell muted" [attr.colspan]="columns.length">
+            {{ t('hotspots.none') }}
+          </td>
+        </tr>
       </table>
     </div>
     @if (r.hotspots.length > firstRows) {
-      <button type="button" class="more" (click)="showAll.set(!showAll())">
+      <button matButton type="button" class="more" (click)="showAll.set(!showAll())">
         {{
           showAll()
             ? t('hotspots.showFirst', { n: firstRows })
@@ -121,16 +146,15 @@
         }}
       </button>
     }
-  </section>
+  </app-card>
 
-  <details class="card how">
-    <summary>{{ t('hotspots.how') }}</summary>
+  <app-collapsible framed class="how" [title]="t('hotspots.how')">
     <ul>
       @for (i of [1, 2, 3, 4]; track i) {
         <li [innerHTML]="t('hotspots.how' + i)"></li>
       }
     </ul>
-  </details>
+  </app-collapsible>
 } @else if (loading()) {
   <app-loading kind="map" height="420px" [label]="t('hotspots.loading')" />
   <app-loading kind="table" [count]="8" />

@@ -8,6 +8,7 @@ import { injectCityBoundaries } from '../../shared/map/city-boundaries';
 /** One direction only, and both (one section with a lane each way, or both carriageways with one). */
 import { BOTH_WAYS_COLOR, ONE_WAY_COLOR } from '../../shared/palette';
 import { t } from '../../core/i18n/t';
+import { Legend, LegendItem } from '../../shared/ui';
 
 export { BOTH_WAYS_COLOR, ONE_WAY_COLOR };
 /** Arrows from this zoom in; further out they would cover the lanes. */
@@ -64,23 +65,26 @@ export function arrowPoints(
  */
 @Component({
   selector: 'app-lane-direction-map',
+  imports: [Legend, LegendItem],
   template: `
     <div #map class="leaflet-map" role="region" [attr.aria-label]="t('busLanes.dirMap')"></div>
-    <div class="legend inset">
-      <span class="item"
-        ><span class="swatch" [style.background]="oneWay"></span>{{ t('busLanes.oneWay') }}</span
+    <app-legend inset class="legend">
+      <app-legend-item shape="none"
+        ><span legend-glyph class="swatch" [style.background]="oneWay"></span
+        >{{ t('busLanes.oneWay') }}</app-legend-item
       >
-      <span class="item"
-        ><span class="swatch" [style.background]="bothWays"></span
-        >{{ t('busLanes.bothWaysLegend') }}</span
+      <app-legend-item shape="none"
+        ><span legend-glyph class="swatch" [style.background]="bothWays"></span
+        >{{ t('busLanes.bothWaysLegend') }}</app-legend-item
       >
-      <span class="item"
-        ><span class="arrow" aria-hidden="true">➤</span>{{ t('busLanes.arrow') }}</span
+      <app-legend-item shape="none"
+        ><span legend-glyph class="arrow" aria-hidden="true">➤</span
+        >{{ t('busLanes.arrow') }}</app-legend-item
       >
       @if (!arrowsShown()) {
         <span class="muted">{{ t('busLanes.zoomIn') }}</span>
       }
-    </div>
+    </app-legend>
   `,
   styles: `
     :host {
