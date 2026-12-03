@@ -11,7 +11,8 @@
     "test:coverage": "ng test --watch=false --coverage",
     "storybook": "ng run frontend:storybook",
     "build-storybook": "ng run frontend:build-storybook",
-    "test:stories": "vitest run --config vitest.storybook.config.ts"
+    "test:stories": "vitest run --config vitest.storybook.config.ts",
+    "test:visual": "tools/visual-tests.sh"
   },
   "private": true,
   "packageManager": "npm@11.19.1",

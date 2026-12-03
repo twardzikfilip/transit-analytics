@@ -36,6 +36,13 @@ const preview: Preview = {
       return story();
     },
   ],
+  // Visual tests (`npm run test:visual`): the story's picture, compared while it is on the page. A story whose
+  // picture changes by itself (the time now) is tagged 'no-visual'.
+  afterEach: async ({ canvasElement, tags }) => {
+    const visualCheck = (globalThis as { visualCheck?: (canvas: HTMLElement) => Promise<void> })
+      .visualCheck;
+    if (!tags.includes('no-visual')) await visualCheck?.(canvasElement);
+  },
   globalTypes: {
     theme: {
       description: 'Colour theme',

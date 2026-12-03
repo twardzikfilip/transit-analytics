@@ -111,3 +111,32 @@ jobs:
           name: frontend-coverage
           path: frontend/coverage/
           retention-days: 14
+
+  stories:
+    name: Frontend (Storybook, story and visual tests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # The pinned Playwright image (keep its version equal to the playwright package's): the same browser and fonts
+    # as `npm run test:visual` locally, so the reference images match.
+    container:
+      image: mcr.microsoft.com/playwright:v1.65.2-noble
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - run: npm ci
+      - run: npm run build-storybook
+      # Every story renders without errors or accessibility violations; with reference images in the repository,
+      # its picture in both themes is compared too.
+      - name: Story tests
+        run: npx vitest run --config vitest.storybook.config.ts
+        env:
+          VISUAL: ${{ hashFiles('frontend/__screenshots__/**') != '' && '1' || '0' }}
+      - name: Upload the differing pictures
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: visual-diffs
+          path: frontend/.vitest-attachments/
+          retention-days: 14
