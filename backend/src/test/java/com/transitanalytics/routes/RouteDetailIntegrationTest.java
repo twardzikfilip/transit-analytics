@@ -237,8 +237,10 @@ class RouteDetailIntegrationTest {
         assertThat(service.routes()).filteredOn(l -> l.route().equals("700")).singleElement().satisfies(l -> {
             assertThat(l.id()).as("not in the timetable").isNull();
             assertThat(l.subtype()).isEqualTo(RouteSubtype.REGIONAL);
+            assertThat(l.agency()).as("no feed says whose it is").isNull();
         });
-        assertThat(service.routes()).extracting(RouteDetailDto.RouteRef::route).contains("IT-177");
+        assertThat(service.routes()).filteredOn(l -> l.route().equals("IT-177")).singleElement()
+                .satisfies(l -> assertThat(l.agency()).as("the city's timetable: BKM's buses").isEqualTo("BKM"));
 
         RouteDetailDto.Detail detail = service.detail("700");
         assertThat(detail.serviceId()).isNull();

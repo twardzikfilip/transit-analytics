@@ -9,23 +9,24 @@ export const routes: Routes = [
     component: Shell,
     canActivate: [authGuard],
     children: [
-      { path: '', pathMatch: 'full', redirectTo: 'home' },
+      { path: '', pathMatch: 'full', redirectTo: 'dashboard' },
       {
-        path: 'home',
-        title: 'titles.home',
+        path: 'dashboard',
+        title: 'titles.dashboard',
         loadChildren: () => import('./pages/home/home.routes').then((m) => m.HOME_ROUTES),
       },
       {
         path: 'vehicles',
         loadChildren: () => import('./pages/fleet/fleet.routes').then((m) => m.FLEET_ROUTES),
       },
-      // Former pages, now part of Fleet, Routes and Home.
+      // Former pages, now part of Fleet, Routes and the Dashboard.
       { path: 'fleet', redirectTo: 'vehicles' },
       { path: 'vehicle-stats', redirectTo: 'vehicles' },
       { path: 'route-detail', redirectTo: 'routes' },
-      { path: 'live-map', redirectTo: 'home' },
-      { path: 'positions', redirectTo: 'home' },
-      { path: 'delays', redirectTo: 'home' },
+      { path: 'home', redirectTo: 'dashboard' },
+      { path: 'live-map', redirectTo: 'dashboard' },
+      { path: 'positions', redirectTo: 'dashboard' },
+      { path: 'delays', redirectTo: 'dashboard' },
       // Route statistics: each route's regularity is now on Routes.
       { path: 'lines', redirectTo: 'routes' },
       {

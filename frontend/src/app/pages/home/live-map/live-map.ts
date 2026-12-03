@@ -9,14 +9,18 @@ import { LivePosition } from '../../../core/models/models';
 import { LivePositionsActions } from '../../../store/live-positions/live-positions.actions';
 import { livePositionsFeature } from '../../../store/live-positions/live-positions.reducer';
 import {
-  ROUTE_TYPES,
-  agencies,
+  DELAY_OPTIONS,
+  LiveTarget,
+  agencyName,
+  agencyOptions,
   delayedOver,
-  ofAgency,
-  ofRouteType,
-  parseRouteType,
+  lineGroups,
+  ofAgencies,
+  ofRoutes,
+  ofTarget,
   parseMinDelay,
-} from './delay-filter';
+} from './live-filters';
+import { VehicleBrigadeSearch } from './vehicle-brigade-search';
 import { escapeHtml } from '../../../shared/format/html';
 import { formatDelay, localTime } from '../../../shared/format/time';
 import { leafletHost } from '../../../shared/map/leaflet-host';
@@ -40,14 +44,13 @@ import { injectCityBoundaries } from '../../../shared/map/city-boundaries';
 import { LocalDatePipe } from '../../../shared/i18n/locale-pipes';
 import { t, tn } from '../../../core/i18n/t';
 import { FilterBar, Legend, LegendItem } from '../../../shared/ui';
-import { MatButton } from '@angular/material/button';
-import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
-import { MatOption } from '@angular/material/core';
-import { MatFormField, MatLabel, MatSuffix } from '@angular/material/form-field';
-import { MatInput } from '@angular/material/input';
+import { MatOptgroup, MatOption } from '@angular/material/core';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
 import { MatSelect } from '@angular/material/select';
 
 const REFRESH_MS = 5000;
+/** Lines named in the header's summary of the filters; more show as "+N". */
+const SUMMARY_LINES = 3;
 /**
  * Where every vehicle is now and how late it is, refreshed every 5 s from the live feed. It doesn't depend on any
  * time window: only on its own filters.
@@ -59,15 +62,12 @@ const REFRESH_MS = 5000;
     Legend,
     LegendItem,
     FilterBar,
-    MatButton,
-    MatButtonToggleGroup,
-    MatButtonToggle,
     MatFormField,
     MatLabel,
-    MatInput,
-    MatSuffix,
     MatSelect,
+    MatOptgroup,
     MatOption,
+    VehicleBrigadeSearch,
   ],
   templateUrl: './live-map.html',
   styleUrl: './live-map.scss',
@@ -102,32 +102,66 @@ export class LiveMap {
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
   /**
    * The map's own filters, kept in the URL under their own names, so the time window and operator of the recorded
-   * positions below it never change the map: "delay over N minutes" (?mapMinDelay=5; null = all vehicles), the
-   * operator (?mapAgency=BKM; '' = all operators) and the kind of route (?mapLineType=suburban; null = all routes).
+   * positions below it never change the map: operators (?mapAgency=BKM&mapAgency=TUROSN; none = all), lines
+   * (?mapRoute=103; none = all), "over N minutes late" (?mapMinDelay=5; none = all vehicles) and one bus, by its
+   * number (?mapVehicle=230) or its brigade (?mapBrigade=103-05).
    */
+  protected readonly agencies = computed(() => this.params().getAll('mapAgency'));
+  protected readonly routes = computed(() => this.params().getAll('mapRoute'));
   protected readonly minDelay = computed(() => parseMinDelay(this.params().get('mapMinDelay')));
-  protected readonly agency = computed(() => this.params().get('mapAgency') ?? '');
-  protected readonly routeType = computed(() => parseRouteType(this.params().get('mapLineType')));
-  /** Operators on the map now, plus the selected one even when none of its vehicles is reporting. */
-  protected readonly agencies = computed(() => agencies(this.positions(), this.agency()));
-  protected readonly filtering = computed(
-    () => this.minDelay() !== null || this.agency() !== '' || this.routeType() !== null,
+  protected readonly target = computed((): LiveTarget | null => {
+    const vehicle = this.params().get('mapVehicle');
+    if (vehicle) return { kind: 'vehicle', id: vehicle };
+    const brigade = this.params().get('mapBrigade');
+    return brigade ? { kind: 'brigade', id: brigade } : null;
+  });
+
+  private readonly recordedAgencies = this.store.selectSignal(livePositionsFeature.selectAgencies);
+  private readonly allRoutes = this.store.selectSignal(livePositionsFeature.selectRoutes);
+  /** Every operator ever recorded, those on the map now and the chosen ones. */
+  protected readonly agencyOptions = computed(() =>
+    agencyOptions(this.recordedAgencies(), this.positions(), this.agencies()),
   );
-  /** The filters in force, for the header: "BKM, suburban routes, delayed over 5 min". */
-  protected readonly filterSummary = computed(() =>
-    [
-      this.agency(),
-      this.routeType() && t('live.typeLines', { type: t(`live.typesLower.${this.routeType()}`) }),
-      this.minDelay() !== null && t('live.delayedOver', { n: this.minDelay() }),
+  /** The chosen operators' lines, by kind. */
+  protected readonly lineGroups = computed(() =>
+    lineGroups(this.allRoutes(), this.positions(), this.agencies()),
+  );
+  protected readonly delayOptions = DELAY_OPTIONS;
+  protected readonly agencyName = agencyName;
+
+  protected readonly filtering = computed(
+    () =>
+      this.agencies().length > 0 ||
+      this.routes().length > 0 ||
+      this.minDelay() !== null ||
+      this.target() !== null,
+  );
+  /** The filters in force, for the header: "BKM, lines 103, 104, over 5 min late". */
+  protected readonly filterSummary = computed(() => {
+    const routes = this.routes();
+    const target = this.target();
+    return [
+      this.agencies().map(agencyName).join(', '),
+      routes.length &&
+        t('live.linesSummary', {
+          lines:
+            routes.slice(0, SUMMARY_LINES).join(', ') +
+            (routes.length > SUMMARY_LINES ? ` +${routes.length - SUMMARY_LINES}` : ''),
+        }),
+      this.minDelay() !== null && t('live.lateOver', { n: this.minDelay() }),
+      target && t(target.kind === 'vehicle' ? 'live.vehicle' : 'live.brigade', { id: target.id }),
     ]
       .filter(Boolean)
-      .join(', '),
-  );
+      .join(', ');
+  });
   /** The vehicles on the map. */
   protected readonly visible = computed(() =>
-    delayedOver(
-      ofRouteType(ofAgency(this.positions(), this.agency()), this.routeType()),
-      this.minDelay(),
+    ofTarget(
+      delayedOver(
+        ofRoutes(ofAgencies(this.positions(), this.agencies()), this.routes()),
+        this.minDelay(),
+      ),
+      this.target(),
     ),
   );
 
@@ -137,7 +171,6 @@ export class LiveMap {
   protected readonly kindLegend = (['urban', 'suburban', 'regional', 'night_urban'] as const).map(
     (kind) => ({ token: ROUTE_KIND_COLORS[kind].token, label: `live.kinds.${kind}` }),
   );
-  protected readonly routeTypes = ROUTE_TYPES;
   protected readonly boundaries = [
     BOUNDARY_STYLES.city,
     BOUNDARY_STYLES.centre,
@@ -154,6 +187,7 @@ export class LiveMap {
     timer(0, REFRESH_MS)
       .pipe(takeUntilDestroyed())
       .subscribe(() => this.store.dispatch(LivePositionsActions.load()));
+    this.store.dispatch(LivePositionsActions.loadChoices());
 
     effect(() => {
       const positions = this.visible();
@@ -161,17 +195,28 @@ export class LiveMap {
     });
   }
 
-  protected setAgency(agency: string): void {
-    this.setQuery({ mapAgency: agency || null });
+  /** Chooses operators, dropping chosen lines they don't run. */
+  protected setAgencies(agencies: string[]): void {
+    const offered = new Set(
+      lineGroups(this.allRoutes(), this.positions(), agencies).flatMap((g) => g.routes),
+    );
+    this.setQuery({ mapAgency: agencies, mapRoute: this.routes().filter((r) => offered.has(r)) });
   }
 
-  protected setRouteType(type: string): void {
-    this.setQuery({ mapRouteType: parseRouteType(type) });
+  protected setRoutes(routes: string[]): void {
+    this.setQuery({ mapRoute: routes });
   }
 
-  /** Clears every filter: all vehicles on the map again. */
-  protected resetFilters(): void {
-    this.setQuery({ mapMinDelay: null, mapAgency: null, mapRouteType: null });
+  protected setMinDelay(minutes: number | null): void {
+    this.setQuery({ mapMinDelay: minutes });
+  }
+
+  /** Shows one bus only: by its number or its brigade. */
+  protected setTarget(target: LiveTarget | null): void {
+    this.setQuery({
+      mapVehicle: target?.kind === 'vehicle' ? target.id : null,
+      mapBrigade: target?.kind === 'brigade' ? target.id : null,
+    });
   }
 
   /** Fetches a brigade's schedule for its popup, unless a recent one is at hand; the popup updates when it arrives. */
@@ -184,12 +229,6 @@ export class LiveMap {
       if (p.brigade === brigade)
         this.markers.get(p.vehicleNumber)?.marker.setPopupContent(this.popup(p));
     }
-  }
-
-  protected setMinDelay(value: string): void {
-    const minutes = parseMinDelay(value);
-    // replaceUrl: typing a number shouldn't add a history entry per keystroke.
-    this.setQuery({ mapMinDelay: minutes }, { replaceUrl: true });
   }
 
   private popup(p: LivePosition): string {

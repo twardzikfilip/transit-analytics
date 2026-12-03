@@ -69,7 +69,7 @@ Seeded dev users (from `V2__seed_users.sql` — **change before deploying anywhe
   edited through the API: the next import would replace it anyway.
 - Position history (recorded time series), each with a window `from`/`to` (ISO-8601, `to` exclusive, at most a year;
   see *Time windows* below), an optional `route` (line) and an optional `agency` (operator, e.g. `BKM`; all operators
-  when left out — the Home page asks for BKM unless another operator is chosen):
+  when left out — the Dashboard asks for BKM unless another operator is chosen):
   - `GET /api/positions/fleet` — per bucket of polls: vehicles running (average per poll), the most at once,
     reports and mean delay. Buckets are 1 minute (one poll) for windows up to 24 h and coarser beyond, keeping
     ≤ 1,500 points. The totals separate *running now* (latest poll) and *most at once* (peak poll) from *different
@@ -118,6 +118,8 @@ Seeded dev users (from `V2__seed_users.sql` — **change before deploying anywhe
     *Vehicle and line classes*): the timetable's, and the routes only seen on the live feed (other operators' regional
     routes, 400–499 and 700), which have no `id` and no classes. Pages colour route labels by the subtype. The routes
     only seen live come from the hourly delay aggregate (`route_delay_hourly`), far quicker to read than the positions.
+    `agency`: the operator the route's buses have on the live feed, from its timetable's feed settings (`BKM`,
+    `WSCHODEXPRESS`, `TUROSN`); null for trains and for routes only seen live. The live map's line filter uses it.
   - `GET /api/routes/{route}/detail` — the route's `id` (for its trips), its `geometry` and `capacityClass`, and `url` (its timetable on the operator's
     website); from the weekday timetable: every variant (direction and shape, with its route
     shape, stops, length, trips and scheduled travel times; the most frequent one per direction is the base route,
@@ -634,7 +636,7 @@ PGPASSWORD=transit psql -h localhost -U transit transit_test -c "CREATE EXTENSIO
   below), the time-series, hour-of-day and bar charts, the timeline styles, `createBaseMap` (Leaflet + OSM),
   `hostWidth` (chart width), `injectSetQuery` (merge changes into the URL's query parameters), time and delay
   formatting, and the colour palette (`cssColor` reads theme tokens).
-- Time window: every page over recorded positions (Fleet, Home's recorded positions, Stop hotspots, Delay
+- Time window: every page over recorded positions (Fleet, the Dashboard's recorded positions, Stop hotspots, Delay
   generation, Abnormal trips) has the same control: from/to pickers in the first row, then buttons for the last
   1 min, 5 min, 30 min, 1 h, 2 h, 12 h, 24 h, 3 days, 1 week, 1 month and all time, a dropdown of checkboxes for the
   operators where the page can filter by them (Fleet), and the page's own filters. It is kept in the URL
@@ -642,14 +644,18 @@ PGPASSWORD=transit psql -h localhost -U transit transit_test -c "CREATE EXTENSIO
 - Startup bundle: telemetry (the OpenTelemetry SDK) loads as its own chunk right after startup, and the NgRx
   devtools are only in development builds (`store-devtools.prod.ts` replaces them in production).
 - `pages` — login (a photo of BKM buses behind the form, in `public/images`), settings (theme; versions; GTFS import for admins), sources (where the data comes from; "Data sources" in the header menu), and:
-- Home: a warning on top while a timetable is ending (`/api/gtfs/coverage`; nothing otherwise; with the day until which it is assumed. Trips, Abnormal trips and a brigade's page opened from its operator's list say when a day shown is assumed); then buses with a possibly faulty tracker first (a tile folded to its title and count, opened with a click, with a
-  red border while any bus is listed: each bus links
-  to its page, with its no-signal trips of all it ran, the days, its lines and the latest), then the live map
-  (Leaflet/OSM; a `livePositions` load every 5 s, markers drawn from the store). Each bus is a pill-shaped badge with
+- Dashboard (`/dashboard`, the start page; `/home` leads there): a warning on top while a timetable is ending (`/api/gtfs/coverage`; nothing otherwise; with the day until which it is assumed. Trips, Abnormal trips and a brigade's page opened from its operator's list say when a day shown is assumed); then the live map
+  (Leaflet/OSM; a `livePositions` load every 5 s, markers drawn from the store), with no title. Each bus is a pill-shaped badge with
   its line number in its kind's colour, an arrow pointing its way when the feed gives a bearing, and a ring in the
-  delay's colour when over a minute late (none on time, up to a minute late, or not known). Its own filters by
-  operator, kind of line and delay, in the URL as `?mapAgency=`, `?mapLineType=` and `?mapMinDelay=`, with a reset;
-  the popup shows the brigade and, folded away under it until clicked, its remaining runs today (kept open or
+  delay's colour when over a minute late (none on time, up to a minute late, or not known). Its own filters, in the
+  URL: operators (`?mapAgency=`, repeated; a multiple select of every operator ever recorded, `/api/positions/agencies`,
+  so one with no bus out now is still there, shown by name: BKM, Wschód Express, Turośń Kościelna); lines
+  (`?mapRoute=`, repeated; a multiple select of the chosen operators' bus lines from `/api/routes`, grouped urban
+  (night lines last), suburban, regional; choosing operators drops chosen lines they don't run); delay
+  (`?mapMinDelay=`: all, or over 1, 2, 5 or 10 min); and one bus, found by its number or its brigade among the buses
+  reporting now (`?mapVehicle=` or `?mapBrigade=`; the field then shows it, with a button to clear it). Each filter is
+  cleared in its own control; there is no reset button.
+  The popup shows the brigade and, folded away under it until clicked, its remaining runs today (kept open or
   folded as the popup redraws every 5 s); the city limits and centre are drawn under the buses. It
   always shows now: no time window changes it.
   Below it, the recorded positions with their own time window, operator (`?agency=`, BKM by default, `all` for every
@@ -659,9 +665,11 @@ PGPASSWORD=transit psql -h localhost -U transit transit_test -c "CREATE EXTENSIO
   least 50 reports with a delay; the least runs early first); the 5 stops with the longest mean dwell (the chosen
   line's, or over all lines); and the delay distribution in four bands (on time, more than 2, 5 and 10 min). Preset
   ranges refresh with each poll (up to 1 h) or every minute; a change of window loads at once. Store slices
-  `livePositions` and `positionHistory`, registered by Home's lazy route. The former pages `/live-map`,
-  `/positions` and `/delays` lead to Home. The former Line statistics page (`/lines`) leads to Routes, where each
-  line's regularity is a tile.
+  `livePositions` and `positionHistory`, registered by the Dashboard's lazy route. At the bottom, buses with a
+  possibly faulty tracker (a tile folded to its title and count, opened with a click, with a red border while any bus
+  is listed: each bus links to its page, with its no-signal trips of all it ran, the days, its lines and the latest).
+  The former pages `/live-map`, `/positions` and `/delays` lead to the Dashboard. The former Line statistics page
+  (`/lines`) leads to Routes, where each line's regularity is a tile.
 - Routes: every line in a table of kinds of line (rows: urban, suburban, night, regional) by geometry (columns:
   radial, diameter, arcantial, tangential, feeder, and not classified for other operators' lines); a line's button
   shows its capacity class by its border's thickness and its fill (strongest for main lines, dashed for irregular
@@ -718,7 +726,7 @@ PGPASSWORD=transit psql -h localhost -U transit transit_test -c "CREATE EXTENSIO
   (speed, weekday peak and off-peak, delay change per km); a map of the lanes coloured by speed; speed and delay
   change by weekday hour; and a sortable table of each lane (street and direction) against the same street the
   other way. Store slice `busLanes`, registered by its lazy route. Bus lanes are also drawn (a translucent violet
-  band) on the live map (Home) and the Routes map, and Routes says how much of the line runs on them each way.
+  band) on the live map (Dashboard) and the Routes map, and Routes says how much of the line runs on them each way.
 - Delay generation: a map of every stretch between stops coloured by the delay buses gain on it (red) or recover
   (blue), both directions side by side, for the whole day or a part of it; the stretches creating and recovering
   the most delay altogether; and each line's gain per run. Click a line for, per direction, a table of its stretches

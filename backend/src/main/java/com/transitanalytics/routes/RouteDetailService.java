@@ -92,7 +92,7 @@ public class RouteDetailService {
     public List<RouteDetailDto.RouteRef> routes() {
         List<RouteDetailDto.RouteRef> refs = new ArrayList<>(routes.all().stream()
                 .map(r -> new RouteDetailDto.RouteRef(r.id(), r.gtfsId(), r.displayName(), r.subtype(),
-                        r.geometry(), r.capacityClass(), r.operatingAgency()))
+                        r.geometry(), r.capacityClass(), r.operatingAgency(), liveAgency(r)))
                 .toList());
         Set<String> known = new HashSet<>();
         refs.forEach(l -> {
@@ -100,7 +100,7 @@ public class RouteDetailService {
             known.add(l.name());
         });
         feedRoutes().stream().filter(name -> !known.contains(name))
-                .forEach(name -> refs.add(new RouteDetailDto.RouteRef(null, name, name, subtypes.of(name), null, null, null)));
+                .forEach(name -> refs.add(new RouteDetailDto.RouteRef(null, name, name, subtypes.of(name), null, null, null, null)));
         refs.sort(Comparator.comparing(RouteDetailDto.RouteRef::name, TimetableMath.ROUTE_ORDER));
         return refs;
     }

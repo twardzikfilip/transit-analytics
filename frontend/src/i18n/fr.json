@@ -1,6 +1,6 @@
 {
   "nav": {
-    "home": "Accueil",
+    "dashboard": "Tableau de bord",
     "operation": "Exploitation",
     "network": "Réseau",
     "brigades": "Services",
@@ -36,7 +36,7 @@
     "subpages": "{{name}} : pages"
   },
   "titles": {
-    "home": "Accueil",
+    "dashboard": "Tableau de bord",
     "brigades": "Services",
     "brigade": "Service {{value}}",
     "fleetOverview": "Vue d'ensemble de la flotte",
@@ -249,7 +249,6 @@
   },
   "live": {
     "title": "Carte en direct",
-    "now": "maintenant",
     "someVehicles": "{{shown}} véhicules sur {{total}} ({{filters}})",
     "vehicles": {
       "one": "{{count}} véhicule",
@@ -257,31 +256,13 @@
       "many": "{{count}} véhicules"
     },
     "updated": "· mis à jour à {{time}}",
-    "operator": "Exploitant",
     "allOperators": "Tous les exploitants",
     "lines": "Lignes",
     "allLines": "Toutes les lignes",
-    "delayOver": "Retard supérieur à",
-    "any": "tout",
-    "delayInput": "Afficher seulement les véhicules en retard de plus de ce nombre de minutes",
     "min": "min",
-    "over": "> {{n}} min",
-    "reset": "Réinitialiser les filtres",
     "mapLegend": "Légende de la carte",
     "linesOnMap": "Lignes sur la carte",
     "liveData": "Données en direct :",
-    "typeLines": "lignes {{type}}",
-    "delayedOver": "en retard de plus de {{n}} min",
-    "types": {
-      "urban": "Urbaines",
-      "suburban": "Suburbaines",
-      "regional": "Régionales (4xx)"
-    },
-    "typesLower": {
-      "urban": "urbaines",
-      "suburban": "suburbaines",
-      "regional": "régionales"
-    },
     "next": "Prochain : {{stop}}",
     "asOf": "à {{time}}",
     "delayUnknown": "Retard inconnu",
@@ -296,7 +277,26 @@
       "night_urban": "Nocturne"
     },
     "delayRing": "Retard (contour)",
-    "noRing": "Sans contour : à l'heure, jusqu'à une minute de retard, ou inconnu"
+    "noRing": "Sans contour : à l'heure, jusqu'à une minute de retard, ou inconnu",
+    "operators": "Exploitants",
+    "delay": "Retard",
+    "allDelays": "Tous les véhicules",
+    "lateOver": "plus de {{n}} min de retard",
+    "linesSummary": "lignes {{lines}}",
+    "search": "Véhicule ou service",
+    "searchPlaceholder": "p. ex. 230 ou 103-05",
+    "vehiclesGroup": "Véhicules",
+    "brigadesGroup": "Services",
+    "vehicle": "véhicule {{id}}",
+    "brigade": "service {{id}}",
+    "line": "ligne {{line}}",
+    "clearSearch": "Afficher à nouveau tous les véhicules",
+    "groups": {
+      "urban": "Urbaines",
+      "suburban": "Suburbaines",
+      "regional": "Régionales"
+    },
+    "over": "> {{n}} min"
   },
   "history": {
     "title": "Positions enregistrées",
