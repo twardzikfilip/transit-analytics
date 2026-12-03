@@ -22,10 +22,12 @@ the short version for working on the code.
   - Place data (borders, woods, Biała valley, residents) in `src/main/resources/places/` (see its README): generated
     files under `osm/`, hand-edited CSVs under `population/`.
 - `frontend/`: Angular 22 (standalone components, signals), NgRx (`createFeature`, functional effects; each page
-  registers its own slice in its `*.routes.ts`), Leaflet maps, Angular Material's dialog only (`MatDialog`, styled by
-  the `--mat-dialog-*` variables in `styles.scss`), Vitest through `ng test`.
+  registers its own slice in its `*.routes.ts`), Angular Material for every control (Material 3 theme in
+  `src/theme.scss`, tuned to the app's look), Leaflet maps, Vitest through `ng test`, Storybook 11 (Vite).
   - `src/app/pages/<page>/`, `src/app/store/<slice>/`, `src/app/core/` (API, auth, theme, title, models),
-    `src/app/shared/` (maps, charts, formatting, palette, icons, time window), `src/app/layout/shell/` (sidebar).
+    `src/app/shared/` (maps, charts, formatting, palette, icons, time window), `src/app/shared/ui/` (the building
+    blocks on Material: card, stat tile and grid, table card, legend, tag, collapsible, loading, empty state, page
+    header, filter bar), `src/app/layout/shell/` (Material sidenav, toolbar and menu).
 - `tools/geo/`: OpenStreetMap fetch (`fetch_osm.sh [file.json]`, Overpass, tries mirrors with backoff) and the
   Python builds of `places/osm/*.json` (`build_bialystok_geo.py`, `biala_valley.py`, `build_belt_geo.py` with `build_belt_land.py` and `worldcover.py`, `build_railways.py`, `build_city_rail_proposal.py`). Raw
   answers go to `tools/geo/raw/` (not committed). No shapely; numpy is available.
@@ -56,17 +58,28 @@ Before calling a change done:
   subprojects, where the filter fails).
 - Frontend: `cd frontend && npx ng test --watch=false`, `npx ng build`, `npx prettier --check src`.
   A run whose tests all pass can still exit 1 for unhandled errors: read the log, not only the counts.
+  `npm run test:stories` runs every story in Chromium (errors, accessibility); `npm run test:visual` compares their
+  pictures in the pinned Playwright image (Docker; `-- --update` after an intended change of look).
+  Storybook: `npm run storybook` (:6006).
 - UI changes: look at the page in a browser (log in as guest), with no console errors. Styles in `angular.json`
   need the dev server restarted.
 
 ## Conventions
 
-- **Errors:** backend 4xx/5xx answers show only as toasts (`core/api/error-toasts.ts`, ngx-toastr); never render an
-  error's text on a page. `errors-as-toasts.spec.ts` opens every page with the API failing; add new pages there.
-  ngx-toastr declares Angular 21, so `package.json` has an `overrides` entry.
+- **Material:** build pages from `shared/ui` and Material components (`mat-table` in an `app-table-card`,
+  `mat-form-field` with `mat-select`/`matInput`, `matButton`, `mat-button-toggle-group`), not native controls; a
+  page's own visual (charts, maps, the trip timelines, route badges) keeps its drawing. Specs drive Material
+  controls through its harnesses (`MatSelectHarness`, …); unit tests run with Material's animations off
+  (`src/test-providers.ts`). A new component gets a story (`*.stories.ts`, data through
+  `testing/story-providers.ts`).
+- **Errors:** backend 4xx/5xx answers show only as toasts (`core/api/error-toasts.ts`, Material's snack bar, one at a
+  time); never render an error's text on a page. `errors-as-toasts.spec.ts` opens every page with the API failing;
+  add new pages there.
 - **Colours:** tokens at the top of `src/styles.scss` (Bootstrap greys, `--primary` #00a9bc, `$green_bkm`,
-  `$lightblue_bkm`, one `--radius` of 8 px and one `--shadow`); colours set from code are in `shared/palette.ts`,
-  kept in step with the tokens. Light theme by default, dark via `data-theme` (`core/theme/theme.ts`).
+  `$lightblue_bkm`, one `--radius` of 8 px and one `--shadow`); Material's system colours follow them
+  (`src/theme.scss`); colours set from code are in `shared/palette.ts`, kept in step with the tokens. Text keeps
+  4.5:1 contrast (the stories' tests check it; white on the teal and on line colours is the known exception).
+  Light theme by default, dark via `data-theme` (`core/theme/theme.ts`).
 - **URL state:** filters, time windows and selections live in query parameters. The live map on Home has its own
   (`mapAgency`, `mapLineType`, `mapMinDelay`) so the history's time window never changes it.
 - **Page titles** come from the route's `title` (shown in the header; `core/title/page-title.ts`); a title can be a
@@ -74,9 +87,9 @@ Before calling a change done:
 - **One thing's page** has its own route under its list (`/brigades/:brigade`, `/vehicles/:id`,
   `/routes/route/:line`); filters stay in query parameters. Its way back is the header's chevron
   (`injectBackLink`, `core/title/page-back.ts`); Routes still has its own back button.
-- **Loading:** show `<app-skeleton>` (`shared/skeleton`, ngx-skeleton-loader) shaped like the content while it loads
-  (never a "Loading…" text),
-  and only while loading (a failure is a toast, not a skeleton). The header's progress bar comes on by itself for
+- **Loading:** show `<app-loading>` (`shared/ui/loading.ts`: Material's progress bar in the space of what is
+  coming) while it loads (never a "Loading…" text), and only while loading (a failure is a toast, not a loading
+  bar). The header's progress bar comes on by itself for
   `/api` requests; mark polling with the `BACKGROUND` context (`core/api/activity.ts`).
 - **Tests:** a page test renders with `renderPage(...)` and `stateAfter(feature, ...actions)` from
   `src/app/testing/page-testing.ts`; maps in tests need `useSvgMaps()`. Backend database tests use

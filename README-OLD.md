@@ -598,9 +598,10 @@ PGPASSWORD=transit psql -h localhost -U transit transit_test -c "CREATE EXTENSIO
   `#00a9bc` (sidebar, focus, chosen buttons; the open page 20% darker), and one radius (8 px) and shadow for cards,
   inputs, buttons, charts and maps.
 - Errors: every 4xx or 5xx answer from the API (and a server that can't be reached) shows as a toast in the bottom
-  right corner, with the backend's message (`core/api/error-toasts.ts`, ngx-toastr); pages never show the error text
-  themselves. `errors-as-toasts.spec.ts` opens every page with the API failing to check that. ngx-toastr 20 declares
-  Angular 21; `overrides` in `package.json` lets it run on Angular 22 until a release supports it.
+  right corner, with the backend's message (`core/api/error-toasts.ts`, Material's snack bar); pages never show the
+  error text themselves. Toasts show one at a time, the next when the shown one closes (8 s, or its × button); the
+  same error again (a polling map) only restarts the shown one's timer. `errors-as-toasts.spec.ts` opens every page
+  with the API failing to check that.
 - Languages: English (default), Polish, German and French, chosen in Settings from a dropdown of flags and native names,
   remembered in the browser and applied at once (Transloco). The texts are in `src/i18n/{en,pl,de,fr}.json`; English is
   built in, the others load from `/i18n/` when chosen. Templates and code translate with `t('key', params)` and
@@ -612,10 +613,19 @@ PGPASSWORD=transit psql -h localhost -U transit transit_test -c "CREATE EXTENSIO
   an Angular Material dialog (raised like the login card): a name, a password typed twice and a role, each rule
   checked as you type (the backend checks the same); the new user shows at once. Delete (not on your own row) asks
   first in the same kind of dialog. Store slice `users`, registered by its lazy route.
-- Loading: while a page waits for its data it shows skeletons shaped like what is coming (tiles, charts, maps,
-  tables; `shared/skeleton`, ngx-skeleton-loader, in the theme's colours), and a thin bar runs under the header while
-  any API request is in flight (`core/api/activity.ts`; after 300 ms, so quick answers don't flicker; the live map's
-  polling doesn't count). No page says "Loading…" in words: the bar and the skeletons are enough.
+- Loading: while a part of a page waits for its data it shows Material's progress bar at the top of a box the size of
+  what is coming (`shared/ui/loading.ts`: a card for tiles, charts and tables, bare for maps and text), and a thin
+  bar runs under the header while any API request is in flight (`core/api/activity.ts`; after 300 ms, so quick
+  answers don't flicker; the live map's polling doesn't count). No page says "Loading…" in words.
+- Look: every control is Angular Material's (Material 3 theme in `src/theme.scss`, tuned to the app: the teal
+  primary, Bootstrap greys, 8 px corners, compact controls; its system colours follow the tokens in `styles.scss`, so
+  the dark theme carries over). Pages are built from the blocks in `shared/ui`: `app-card` (a section, with heading,
+  intro and actions), `app-stat-tile` in `app-tile-grid` (figures), `app-table-card` around a `mat-table` (loading,
+  empty text, sideways scroll), `app-legend`, `app-tag` (status labels), `app-collapsible` ("How this is
+  calculated", "Show as a table"), `app-loading`, `app-empty-state`, `app-page-header` and `app-filter-bar`.
+- Storybook (`npm run storybook`, :6006; `@storybook/angular-vite`, telemetry off): every building block, the
+  charts, the time window, the shell and several pages, with a toolbar for the theme and the language. Stories get
+  their data from a mock store and fake APIs (`testing/story-providers.ts`).
 - `store` — NgRx slices with functional effects: `auth`, `livePositions`, `routes` (all routes), and
   `stops`, `trips`, `stopTimes`, which hold one server-side page each (shared helpers in `store/paged.ts`);
   `gtfsImport` tracks the import. Only `auth` is registered at startup; every other slice is registered by its
@@ -791,6 +801,10 @@ npm test         # Vitest unit tests
 npm run test:coverage   # once, with coverage of all of src/app (report in coverage/frontend/index.html);
                         # fails below the thresholds in angular.json (test options)
 npm run build
+npm run storybook       # Storybook on :6006
+npm run test:stories    # every story in Chromium: renders without errors or accessibility violations
+npm run test:visual     # the same in the pinned Playwright image (Docker), comparing each story's picture in
+                        # both themes with __screenshots__; `-- --update` rewrites them after a change of look
 ```
 
 ## Versions
@@ -875,6 +889,9 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and on pu
 - **Grafana:** builds the image and checks it (`grafana/check.sh`).
 - **Frontend:** `npm ci`, `npx prettier --check src` (fails on unformatted code), `npm run test:coverage` (fails below the thresholds in `angular.json`) and the production
   build (fails over the bundle budget).
+- **Stories:** in the pinned Playwright image, builds Storybook and runs every story (errors, accessibility); once
+  reference images are committed (`npm run test:visual -- --update`), compares their pictures too, uploading the
+  differing ones.
 
 Test and coverage reports are kept as artifacts of each run for 14 days.
 
