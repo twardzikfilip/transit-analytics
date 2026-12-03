@@ -4,28 +4,14 @@
   gap: 0.75rem;
 }
 
-/* The proposal's pages: tabs along the top, the one shown underlined in the primary colour. */
+/* The proposal's pages: Material's tab bar along the top, on the page's grey. */
 .tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.25rem 1.25rem;
-  border-bottom: 1px solid var(--border);
-
-  a {
-    padding: 0.5rem 0.1rem;
-    margin-bottom: -1px;
-    border-bottom: 3px solid transparent;
-    color: var(--muted);
-    font-weight: 600;
-    text-decoration: none;
-
-    &:hover {
-      color: var(--fg);
-    }
-
-    &.active {
-      border-bottom-color: var(--primary);
-      color: var(--fg);
-    }
-  }
+  --mat-tab-container-height: 2.75rem;
+  --mat-tab-label-text-size: 1rem;
+  --mat-tab-label-text-weight: 600;
+  --mat-tab-inactive-label-text-color: var(--muted);
+  --mat-tab-active-label-text-color: var(--fg);
+  --mat-tab-active-indicator-color: var(--primary);
+  --mat-tab-divider-color: var(--border);
+  background: transparent;
 }

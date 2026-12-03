@@ -1,4 +1,5 @@
 import { Component, inject } from '@angular/core';
+import { MatTabLink, MatTabNav, MatTabNavPanel } from '@angular/material/tabs';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { t } from '../../../core/i18n/t';
@@ -10,7 +11,7 @@ import { CityRailActions } from '../../../store/city-rail/city-rail.actions';
  */
 @Component({
   selector: 'app-city-rail-proposal',
-  imports: [RouterLink, RouterLinkActive, RouterOutlet],
+  imports: [RouterLink, RouterLinkActive, RouterOutlet, MatTabNav, MatTabLink, MatTabNavPanel],
   templateUrl: './proposal.html',
   styleUrl: './proposal.scss',
 })

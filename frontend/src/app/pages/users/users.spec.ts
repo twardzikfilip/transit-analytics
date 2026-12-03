@@ -1,4 +1,6 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { TestBed } from '@angular/core/testing';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { MAT_DIALOG_DATA, MatDialog, MatDialogRef } from '@angular/material/dialog';
 import { of } from 'rxjs';
 import { AppUser } from '../../core/models/models';
@@ -37,9 +39,9 @@ describe('Users page', () => {
     expect(rows[1].querySelector('button')?.getAttribute('aria-label')).toBe('Delete user Bob');
   });
 
-  it('shows a skeleton, not a text, while loading', () => {
+  it('shows a loading bar, not a text, while loading', () => {
     const { el } = renderPage(Users, state(UsersActions.load()));
-    expect(el.querySelector('app-skeleton')).not.toBeNull();
+    expect(el.querySelector('app-loading')).not.toBeNull();
     expect(el.querySelector('table')).toBeNull();
   });
 
@@ -108,16 +110,21 @@ describe('New User dialog', () => {
       input.dispatchEvent(new Event('blur'));
       fixture.detectChanges();
     };
-    const errors = () => [...el.querySelectorAll('.error')].map(text);
+    const errors = () => [...el.querySelectorAll('mat-error')].map(text);
     return { el, ref, type, errors, fixture };
   }
 
-  it('has a title, the fields and the two buttons', () => {
-    const { el } = open();
+  it('has a title, the fields and the two buttons', async () => {
+    const { el, fixture } = open();
     expect(text(el.querySelector('h2'))).toBe('New User');
-    expect([...el.querySelectorAll('option')].map(text)).toEqual(['Guest', 'Admin']);
+    const role = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatSelectHarness);
+    await role.open();
+    expect(await Promise.all((await role.getOptions()).map((o) => o.getText()))).toEqual([
+      'Guest',
+      'Admin',
+    ]);
     expect([...el.querySelectorAll('button')].map(text)).toEqual(['Cancel', 'Create']);
-    expect((el.querySelector('button.primary') as HTMLButtonElement).disabled).toBe(true);
+    expect((el.querySelector('button.create') as HTMLButtonElement).disabled).toBe(true);
   });
 
   it('tells each broken rule of the name', () => {
@@ -147,24 +154,23 @@ describe('New User dialog', () => {
     expect(errors()).toEqual(["The passwords don't match"]);
   });
 
-  it('closes with the user to add, or with nothing on Cancel', () => {
+  it('closes with the user to add, or with nothing on Cancel', async () => {
     const { el, ref, type, fixture } = open();
     type('username', 'cat');
     type('password', 'Secret-pass1');
     type('confirm', 'Secret-pass1');
-    const select = el.querySelector('select') as HTMLSelectElement;
-    select.value = 'ADMIN';
-    select.dispatchEvent(new Event('change'));
+    const role = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatSelectHarness);
+    await role.clickOptions({ text: 'Admin' });
     fixture.detectChanges();
 
-    (el.querySelector('button.primary') as HTMLButtonElement).click();
+    (el.querySelector('button.create') as HTMLButtonElement).click();
     expect(ref.close).toHaveBeenCalledWith({
       username: 'cat',
       password: 'Secret-pass1',
       role: 'ADMIN',
     });
 
-    (el.querySelector('button:not(.primary)') as HTMLButtonElement).click();
+    (el.querySelector('button.cancel') as HTMLButtonElement).click();
     expect(ref.close).toHaveBeenLastCalledWith();
   });
 

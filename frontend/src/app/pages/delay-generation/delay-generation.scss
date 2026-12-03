@@ -4,15 +4,13 @@
   gap: 0.75rem;
 }
 
-.directions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.35rem 1rem;
+/* The blocks' own margins give way to the column's gap. */
+:host > * {
+  margin: 0;
 }
 
-.directions {
-  gap: 0.35rem;
+.scroll {
+  overflow-x: auto;
 }
 
 app-time-window {
@@ -33,12 +31,11 @@ app-time-window {
   font-weight: 600;
 }
 
-.map-card {
-  padding: 0;
-  overflow: hidden;
-}
-
 .pairs {
+  app-card {
+    margin: 0;
+  }
+
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
   gap: 0.75rem;
@@ -82,17 +79,11 @@ td.lines {
   min-width: 6rem;
 }
 
-.line-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1rem;
-}
-
 .directions {
+  flex-wrap: wrap;
   margin: 0.5rem 0;
 
-  button .muted {
+  .muted {
     margin-left: 0.35rem;
     font-size: 0.85rem;
   }

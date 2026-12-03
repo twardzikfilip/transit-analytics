@@ -13,7 +13,18 @@ import { listSpan } from '../trips/trip-layout';
 import { REFRESH_MS, TripList } from '../trips/trip-list';
 import { BrigadeDayChart } from './brigade-day-chart';
 import { departureDelayText, share } from './brigade-format';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import {
+  Card,
+  Collapsible,
+  FilterBar,
+  Legend,
+  LegendItem,
+  Loading,
+  StatTile,
+  TileGrid,
+} from '../../shared/ui';
 import { t } from '../../core/i18n/t';
 
 /** A brigade's day keeps changing this long after its last trip (late buses, judging). */
@@ -26,7 +37,22 @@ const SETTLES_MS = 60 * 60_000;
  */
 @Component({
   selector: 'app-brigade',
-  imports: [AssumedTimetable, Skeleton, BrigadeDayChart, TripList],
+  imports: [
+    AssumedTimetable,
+    Loading,
+    BrigadeDayChart,
+    TripList,
+    Card,
+    Collapsible,
+    FilterBar,
+    Legend,
+    LegendItem,
+    StatTile,
+    TileGrid,
+    MatFormField,
+    MatLabel,
+    MatInput,
+  ],
   templateUrl: './brigade.html',
   styleUrl: './brigades.scss',
 })

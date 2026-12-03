@@ -19,7 +19,12 @@ import { BusLaneMap } from './bus-lane-map';
 import { LaneDirectionMap } from './lane-direction-map';
 import { delayPerKmText, headingText, routesText, slowdownText, speedText } from './lane-format';
 import { kmh } from '../../shared/format/number';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { MatButton } from '@angular/material/button';
+import { MatOption } from '@angular/material/core';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatTableModule } from '@angular/material/table';
+import { Card, Collapsible, Loading, PageHeader } from '../../shared/ui';
 import { LocalDatePipe, LocalNumberPipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 
@@ -44,13 +49,22 @@ const SORTS: Record<StretchSort, (a: LaneStretchFigures, b: LaneStretchFigures) 
 @Component({
   selector: 'app-bus-lanes',
   imports: [
-    Skeleton,
+    Loading,
     LocalDatePipe,
     LocalNumberPipe,
     BusLaneMap,
     HourChart,
     LaneDirectionMap,
     TimeWindowPicker,
+    Card,
+    Collapsible,
+    PageHeader,
+    MatButton,
+    MatFormField,
+    MatLabel,
+    MatSelect,
+    MatOption,
+    MatTableModule,
   ],
   templateUrl: './bus-lanes.html',
   styleUrl: './bus-lanes.scss',
@@ -81,6 +95,29 @@ export class BusLanesPage {
   protected readonly sort = signal<StretchSort>('driven');
   protected readonly showAll = signal(false);
   protected readonly firstRows = FIRST_ROWS;
+  protected readonly compareColumns = [
+    'where',
+    'driven',
+    'speed',
+    'peak',
+    'offPeak',
+    'peakVsOff',
+    'delayChange',
+    'atPeak',
+  ];
+  protected readonly hourColumns = ['hour', 'laneSpeed', 'otherSpeed', 'laneDelay', 'otherDelay'];
+  protected readonly stretchColumns = [
+    'street',
+    'direction',
+    'lane',
+    'driven',
+    'speed',
+    'peakOff',
+    'delayChange',
+    'other',
+    'lines',
+  ];
+  protected readonly trackStretch = (_: number, s: { id: number }) => s.id;
 
   protected readonly figuresById = computed(
     () => new Map((this.report()?.stretches ?? []).map((s) => [s.id, s])),

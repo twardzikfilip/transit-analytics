@@ -1,12 +1,14 @@
 import { Component, computed, inject } from '@angular/core';
+import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { t } from '../../../core/i18n/t';
 import { LocalDatePipe, LocalNumberPipe } from '../../../shared/i18n/locale-pipes';
 import { VARIANT_COLORS } from '../../../shared/palette';
-import { Skeleton } from '../../../shared/skeleton/skeleton';
+import { Loading } from '../../../shared/ui/loading';
 import { cityRailFeature } from '../../../store/city-rail/city-rail.reducer';
 import { MapLine, MapStation, NEW_STATION_COLOR, ProposalMap } from './proposal-map';
+import { Card, Legend, LegendItem, Tag } from '../../../shared/ui';
 
 /**
  * Proposal no. 1, its overview: the five railways on the map (the one to Henrykowo, unused today, dashed) with their
@@ -14,7 +16,18 @@ import { MapLine, MapStation, NEW_STATION_COLOR, ProposalMap } from './proposal-
  */
 @Component({
   selector: 'app-proposal-overview',
-  imports: [LocalDatePipe, LocalNumberPipe, ProposalMap, RouterLink, Skeleton],
+  imports: [
+    LocalDatePipe,
+    LocalNumberPipe,
+    ProposalMap,
+    RouterLink,
+    Loading,
+    Legend,
+    LegendItem,
+    Card,
+    Tag,
+    MatTableModule,
+  ],
   templateUrl: './proposal-overview.html',
   styleUrl: './proposal-pages.scss',
 })
@@ -66,4 +79,12 @@ export class ProposalOverview {
 
   /** The rules, for the text. */
   protected readonly rules = computed(() => this.proposal()?.rules);
+
+  /** The railways' stations, one row each, a railway's first station marked to head its rows. */
+  protected readonly networkRows = computed(() =>
+    this.corridors().flatMap((corridor) =>
+      corridor.stations.map((station, i) => ({ corridor, station, first: i === 0 })),
+    ),
+  );
+  protected readonly networkColumns = ['railway', 'station', 'km', 'kind'];
 }

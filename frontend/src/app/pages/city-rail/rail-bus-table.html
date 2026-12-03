@@ -7,48 +7,51 @@
     })
   }}
 </p>
-<div class="data-table-wrap">
-  <table class="data-table">
-    <thead>
-      <tr>
-        <th>{{ t('cityRail.vsBus.from') }}</th>
-        <th>{{ t('cityRail.vsBus.to') }}</th>
-        <th>{{ t('cityRail.vsBus.train') }}</th>
-        <th>{{ t('cityRail.vsBus.bus') }}</th>
-        <th class="num">{{ t('cityRail.vsBus.difference') }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (r of rows(); track r.from + r.to) {
-        <tr [class.group]="r.span > 0">
-          @if (r.span > 0) {
-            <th scope="rowgroup" class="from" [attr.rowspan]="r.span">{{ r.from }}</th>
+<div class="scroll">
+  <table mat-table [dataSource]="rows()" [trackBy]="trackPair">
+    <ng-container matColumnDef="from">
+      <th mat-header-cell *matHeaderCellDef>{{ t('cityRail.vsBus.from') }}</th>
+      <!-- A station's name heads its first row; the rows after it say it to screen readers only. -->
+      <th mat-cell *matCellDef="let r" scope="row" class="from">
+        @if (r.span > 0) {
+          <span class="shown">{{ r.from }}</span>
+        } @else {
+          <span class="sr-only">{{ r.from }}</span>
+        }
+      </th>
+    </ng-container>
+    <ng-container matColumnDef="to">
+      <th mat-header-cell *matHeaderCellDef>{{ t('cityRail.vsBus.to') }}</th>
+      <td mat-cell *matCellDef="let r" class="to">{{ r.to }}</td>
+    </ng-container>
+    @for (way of ways; track way) {
+      <ng-container [matColumnDef]="way">
+        <th mat-header-cell *matHeaderCellDef>{{ t('cityRail.vsBus.' + way) }}</th>
+        <td mat-cell *matCellDef="let r" class="journey" [class.faster]="r.faster === way">
+          @let journey = way === 'train' ? r.train : r.bus;
+          @if (journey) {
+            <span class="minutes">{{ t('cityRail.vsBus.min', { n: journey.minutes }) }}</span>
+            <span class="muted legs" [title]="legs(journey)">{{ summary(journey) }}</span>
+          } @else {
+            <span class="muted">{{ t('cityRail.vsBus.none') }}</span>
           }
-          <td class="to">{{ r.to }}</td>
-          @for (way of ['train', 'bus']; track way) {
-            @let journey = way === 'train' ? r.train : r.bus;
-            <td class="journey" [class.faster]="r.faster === way">
-              @if (journey) {
-                <span class="minutes">{{ t('cityRail.vsBus.min', { n: journey.minutes }) }}</span>
-                <span class="muted legs" [title]="legs(journey)">{{ summary(journey) }}</span>
-              } @else {
-                <span class="muted">{{ t('cityRail.vsBus.none') }}</span>
-              }
-            </td>
-          }
-          <td class="num difference">
-            @if (r.difference !== null) {
-              {{ signed(r.difference) }}
-            }
-          </td>
-        </tr>
-      }
-    </tbody>
+        </td>
+      </ng-container>
+    }
+    <ng-container matColumnDef="difference">
+      <th mat-header-cell *matHeaderCellDef class="num">{{ t('cityRail.vsBus.difference') }}</th>
+      <td mat-cell *matCellDef="let r" class="num difference">
+        @if (r.difference !== null) {
+          {{ signed(r.difference) }}
+        }
+      </td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let r; columns: columns" [class.group]="r.span > 0"></tr>
   </table>
 </div>
 <p class="muted note">{{ t('cityRail.vsBus.note') }}</p>
-<details class="stops">
-  <summary>{{ t('cityRail.vsBus.stops') }}</summary>
+<app-collapsible class="stops" [title]="t('cityRail.vsBus.stops')">
   <ul>
     @for (s of comparison().stations; track s.name) {
       <li>
@@ -63,4 +66,4 @@
       </li>
     }
   </ul>
-</details>
+</app-collapsible>

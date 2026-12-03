@@ -2,6 +2,7 @@ import { Component, computed, input } from '@angular/core';
 import { IncidentSpan } from '../../core/models/models';
 import { localTime } from '../format/time';
 import { t } from '../../core/i18n/t';
+import { Legend, LegendItem } from '../ui';
 
 /** What a bus was doing, in the legend's order; `label` is a translation key. */
 export const SPAN_KINDS: { kind: IncidentSpan['kind']; label: string }[] = [
@@ -25,12 +26,15 @@ export interface TimelineLane {
 /** The time line of a change of bus: a lane per bus with what it did when (each bar also says it in its title). */
 @Component({
   selector: 'app-incident-timeline',
+  imports: [Legend, LegendItem],
   template: `
-    <ul class="legend" [attr.aria-label]="tr('incident.legend')">
+    <app-legend class="legend" [attr.aria-label]="tr('incident.legend')">
       @for (k of kinds(); track k.kind) {
-        <li><span class="swatch" [class]="k.kind"></span>{{ tr(k.label) }}</li>
+        <app-legend-item shape="none"
+          ><span class="swatch" [class]="k.kind"></span>{{ tr(k.label) }}</app-legend-item
+        >
       }
-    </ul>
+    </app-legend>
     <div class="plot" role="img" [attr.aria-label]="label()">
       @for (lane of lanes(); track lane.vehicle) {
         <div class="row">

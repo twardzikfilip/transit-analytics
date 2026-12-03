@@ -22,6 +22,7 @@ import {
   speedText,
 } from './lane-format';
 import { t } from '../../core/i18n/t';
+import { Legend, LegendItem } from '../../shared/ui';
 import { decimal } from '../../shared/format/number';
 
 /**
@@ -30,21 +31,22 @@ import { decimal } from '../../shared/format/number';
  */
 @Component({
   selector: 'app-bus-lane-map',
+  imports: [Legend, LegendItem],
   template: `
     <div #map class="leaflet-map" role="region" [attr.aria-label]="t('busLanes.speedMap')"></div>
-    <div class="legend inset">
+    <app-legend inset>
       <span class="muted">{{ t('busLanes.speedLegend') }}</span>
       @for (s of scale; track s.label) {
-        <span class="item"
-          ><span class="swatch" [style.background]="s.color"></span
-          >{{ s.label.startsWith('busLanes.') ? t(s.label) : s.label }}</span
+        <app-legend-item shape="none"
+          ><span legend-glyph class="swatch" [style.background]="s.color"></span
+          >{{ s.label.startsWith('busLanes.') ? t(s.label) : s.label }}</app-legend-item
         >
       }
-      <span class="item"
-        ><span class="swatch" [style.background]="noSpeed"></span
-        >{{ t('busLanes.notRecorded') }}</span
+      <app-legend-item shape="none"
+        ><span legend-glyph class="swatch" [style.background]="noSpeed"></span
+        >{{ t('busLanes.notRecorded') }}</app-legend-item
       >
-    </div>
+    </app-legend>
   `,
   styles: `
     :host {

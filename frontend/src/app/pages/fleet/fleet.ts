@@ -24,7 +24,9 @@ import {
 } from './fleet-format';
 import { CountBars } from './count-bars';
 import { VehicleSearch } from './vehicle-search';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { MatButton } from '@angular/material/button';
+import { MatCard } from '@angular/material/card';
+import { Card, Collapsible, Loading, Tag, TileGrid } from '../../shared/ui';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { t } from '../../core/i18n/t';
 import { decimal } from '../../shared/format/number';
@@ -66,7 +68,20 @@ export function openVehicle(router: Router, id: number): void {
  */
 @Component({
   selector: 'app-fleet',
-  imports: [Skeleton, LocalDatePipe, TimeWindowPicker, BarChart, CountBars, VehicleSearch],
+  imports: [
+    Loading,
+    LocalDatePipe,
+    TimeWindowPicker,
+    BarChart,
+    CountBars,
+    VehicleSearch,
+    Card,
+    Collapsible,
+    Tag,
+    TileGrid,
+    MatButton,
+    MatCard,
+  ],
   templateUrl: './fleet.html',
   styleUrl: './fleet.scss',
 })

@@ -1,15 +1,21 @@
-<ul class="legend">
+<app-legend class="legend">
   @for (m of mains(); track m.direction) {
-    <li>
+    <app-legend-item shape="none">
       <span class="swatch" [style.background]="colors[m.direction % 2]"></span
       >{{ tr('depot.tl.towards', { to: m.headsign }) }}
-    </li>
+    </app-legend-item>
   }
-  <li><span class="swatch depot"></span>{{ tr('depot.tl.depotRun') }}</li>
-  <li><span class="swatch hatched"></span>{{ tr('depot.tl.otherVariant') }}</li>
-  <li><span class="swatch dashed"></span>{{ tr('depot.tl.break') }}</li>
-  <li class="muted">{{ tr('depot.tl.ends') }}</li>
-</ul>
+  <app-legend-item shape="none"
+    ><span class="swatch depot"></span>{{ tr('depot.tl.depotRun') }}</app-legend-item
+  >
+  <app-legend-item shape="none"
+    ><span class="swatch hatched"></span>{{ tr('depot.tl.otherVariant') }}</app-legend-item
+  >
+  <app-legend-item shape="none"
+    ><span class="swatch dashed"></span>{{ tr('depot.tl.break') }}</app-legend-item
+  >
+  <app-legend-item shape="none" class="muted">{{ tr('depot.tl.ends') }}</app-legend-item>
+</app-legend>
 
 <div class="plot">
   <svg

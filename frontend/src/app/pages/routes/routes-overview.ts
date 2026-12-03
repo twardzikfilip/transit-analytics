@@ -1,3 +1,5 @@
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatCard } from '@angular/material/card';
 import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
@@ -8,7 +10,7 @@ import { routeDetailFeature } from '../../store/route-detail/route-detail.reduce
 import { routeTable } from './format';
 import { RouteChooser } from './route-chooser';
 import { periodsText, ranked, rankings } from './rankings';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { Loading } from '../../shared/ui/loading';
 import { t } from '../../core/i18n/t';
 import { RouteBadge } from '../../shared/route-kind/route-kinds';
 
@@ -19,7 +21,15 @@ import { RouteBadge } from '../../shared/route-kind/route-kinds';
  */
 @Component({
   selector: 'app-routes-overview',
-  imports: [RouteBadge, Skeleton, RouteChooser, RouterLink],
+  imports: [
+    RouteBadge,
+    Loading,
+    RouteChooser,
+    RouterLink,
+    MatCard,
+    MatButtonToggleGroup,
+    MatButtonToggle,
+  ],
   templateUrl: './routes-overview.html',
   styleUrl: './routes-overview.scss',
 })

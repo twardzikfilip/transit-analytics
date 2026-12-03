@@ -32,7 +32,8 @@
     "backToFleet": "Retour à la vue d'ensemble de la flotte",
     "cityRail": "Train urbain",
     "cityRailCurrent": "État actuel",
-    "cityRailProposal": "Proposition n° 1"
+    "cityRailProposal": "Proposition n° 1",
+    "subpages": "{{name}} : pages"
   },
   "titles": {
     "home": "Accueil",
@@ -119,7 +120,8 @@
     "notAllowed": "Non autorisé ({{status}})",
     "notFound": "Introuvable ({{status}})",
     "refused": "Requête refusée ({{status}})",
-    "serverError": "Erreur du serveur ({{status}})"
+    "serverError": "Erreur du serveur ({{status}})",
+    "close": "Fermer"
   },
   "common": {
     "days": {
@@ -152,7 +154,8 @@
     "someOperators": "{{count}} exploitants sur {{total}}",
     "operatorsToInclude": "Exploitants inclus",
     "noOperators": "Aucun exploitant à choisir.",
-    "selectAll": "Tout sélectionner"
+    "selectAll": "Tout sélectionner",
+    "operators": "Opérateurs"
   },
   "pager": {
     "first": "Première page",
@@ -926,7 +929,8 @@
     "assumed": {
       "tag": "Horaire supposé",
       "note": "{{operator}}, {{from}} – {{to}} : aucun horaire n'est publié pour ces jours. Les mêmes jours de la dernière semaine connue (le dimanche pour les jours fériés) sont supposés ; les courses et les retards peuvent donc être faux."
-    }
+    },
+    "filters": "Filtres"
   },
   "sources": {
     "col": {

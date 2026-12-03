@@ -1,15 +1,6 @@
 .legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1rem;
-  margin-bottom: 0.75rem;
+  padding: 0 0 0.75rem;
   font-size: 0.8rem;
-
-  .item {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.3rem;
-  }
 
   .bar {
     display: inline-block;
@@ -68,6 +59,8 @@
 }
 
 button.row {
+  position: relative;
+  overflow: hidden;
   padding: 0.3rem 0;
   border: none;
   border-radius: 0;
@@ -115,13 +108,8 @@ button.row {
 .second {
   font-size: 0.8rem;
 
-  .tag {
+  app-tag {
     margin-left: 0.3rem;
-    background: var(--hover);
-  }
-
-  .tag.danger {
-    background: var(--danger);
   }
 }
 

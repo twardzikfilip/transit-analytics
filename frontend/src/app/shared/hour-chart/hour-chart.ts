@@ -4,6 +4,7 @@ import { niceTicks, segments } from '../time-series-chart/chart-geometry';
 import { clock, hourTickStep } from '../format/time';
 import { t } from '../../core/i18n/t';
 import { num } from '../format/number';
+import { Legend, LegendItem } from '../ui';
 
 /** A point at an hour of the service day (fractional; 24+ is after midnight). */
 export interface HourPoint {
@@ -43,6 +44,7 @@ const MARGIN = { top: 12, right: 16, bottom: 28, left: 44 };
  */
 @Component({
   selector: 'app-hour-chart',
+  imports: [Legend, LegendItem],
   templateUrl: './hour-chart.html',
   styleUrl: './hour-chart.scss',
   host: { '[class.loading]': 'loading()' },

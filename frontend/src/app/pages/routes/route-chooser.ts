@@ -1,3 +1,5 @@
+import { MatRipple } from '@angular/material/core';
+import { Legend, LegendItem } from '../../shared/ui';
 import { Component, input, output } from '@angular/core';
 import { RouteRef } from '../../core/models/models';
 import { activeLang } from '../../core/i18n/t';
@@ -16,6 +18,7 @@ import { t } from '../../core/i18n/t';
  */
 @Component({
   selector: 'app-route-chooser',
+  imports: [MatRipple, Legend, LegendItem],
   templateUrl: './route-chooser.html',
   styleUrl: './route-chooser.scss',
   host: { role: 'region', 'aria-label': 'Lines' },

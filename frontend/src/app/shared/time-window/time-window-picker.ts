@@ -3,6 +3,11 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
 import { toLocalInput } from '../format/time';
 import { QueryChanges, injectSetQuery } from '../url-query';
+import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
+import { MatOption } from '@angular/material/core';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatSelect } from '@angular/material/select';
 import { AgencyOption, AgencyPicker } from './agency-picker';
 import {
   WINDOW_PRESETS,
@@ -21,54 +26,69 @@ import { t } from '../../core/i18n/t';
  */
 @Component({
   selector: 'app-time-window',
-  imports: [AgencyPicker],
+  imports: [
+    AgencyPicker,
+    MatFormField,
+    MatLabel,
+    MatInput,
+    MatSelect,
+    MatOption,
+    MatButtonToggleGroup,
+    MatButtonToggle,
+  ],
   template: `
     <div class="row">
-      <label>
-        {{ t('time.from') }}
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('time.from') }}</mat-label>
         <input
+          matInput
           type="datetime-local"
           [value]="fromInput()"
           (change)="setCustom('from', $any($event.target).value)"
         />
-      </label>
-      <label>
-        {{ t('time.to') }}
+      </mat-form-field>
+      <mat-form-field appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('time.to') }}</mat-label>
         <input
+          matInput
           type="datetime-local"
           [value]="toInput()"
           (change)="setCustom('to', $any($event.target).value)"
         />
-      </label>
+      </mat-form-field>
       @if (!window().from) {
         <span class="muted all">{{ t('time.fromFirst') }}</span>
       }
     </div>
     <div class="row">
       <!-- On a phone the eleven buttons don't fit in a row: one dropdown instead. -->
-      <label class="preset-select">
-        {{ t('time.window') }}
-        <select class="window-preset" (change)="setPreset($any($event.target).value)">
+      <mat-form-field class="preset-select" appearance="outline" subscriptSizing="dynamic">
+        <mat-label>{{ t('time.window') }}</mat-label>
+        <mat-select
+          class="window-preset"
+          [value]="window().preset ?? ''"
+          (selectionChange)="setPreset($event.value)"
+        >
           @if (!window().preset) {
-            <option value="" selected disabled>{{ t('time.custom') }}</option>
+            <mat-option value="" disabled>{{ t('time.custom') }}</mat-option>
           }
           @for (p of presets; track p.key) {
-            <option [value]="p.key" [selected]="window().preset === p.key">{{ t(p.label) }}</option>
+            <mat-option [value]="p.key">{{ t(p.label) }}</mat-option>
           }
-        </select>
-      </label>
-      <div class="presets" role="group" [attr.aria-label]="t('time.timeWindow')">
+        </mat-select>
+      </mat-form-field>
+      <mat-button-toggle-group
+        class="presets"
+        hideSingleSelectionIndicator
+        [value]="window().preset"
+        [attr.aria-label]="t('time.timeWindow')"
+      >
         @for (p of presets; track p.key) {
-          <button
-            type="button"
-            [class.active]="window().preset === p.key"
-            [attr.aria-pressed]="window().preset === p.key"
-            (click)="setPreset(p.key)"
-          >
+          <mat-button-toggle [value]="p.key" (change)="setPreset(p.key)">
             {{ t(p.label) }}
-          </button>
+          </mat-button-toggle>
         }
-      </div>
+      </mat-button-toggle-group>
       @if (agencies(); as options) {
         <app-agency-picker
           [options]="options"
@@ -94,46 +114,12 @@ import { t } from '../../core/i18n/t';
       gap: 0.5rem 0.75rem;
     }
 
-    label {
-      flex-direction: row;
-      align-items: center;
-      gap: 0.4rem;
-    }
-
-    /* One segmented bar: rounded only at its ends, a single border between the buttons. */
     .presets {
-      display: inline-flex;
       max-width: 100%;
       overflow-x: auto;
-      border-radius: var(--radius);
       box-shadow: var(--shadow);
-    }
-
-    .presets button {
-      padding: 0.3rem 0.6rem;
-      font-size: 0.85rem;
-      white-space: nowrap;
-      border-radius: 0;
-      box-shadow: none;
-    }
-
-    .presets button + button {
-      margin-left: -1px;
-    }
-
-    .presets button:first-child {
-      border-radius: var(--radius) 0 0 var(--radius);
-    }
-
-    .presets button:last-child {
-      border-radius: 0 var(--radius) var(--radius) 0;
-    }
-
-    /* The chosen one's border on top of its neighbours'. */
-    .presets button.active,
-    .presets button:focus-visible {
-      position: relative;
-      z-index: 1;
+      --mat-button-toggle-label-text-size: 0.85rem;
+      --mat-button-toggle-height: 2.25rem;
     }
 
     .all {
@@ -144,19 +130,10 @@ import { t } from '../../core/i18n/t';
       display: none;
     }
 
-    /* A phone: From and To one under the other, as wide as the screen, their fields lined up; the window as a
-       dropdown. */
+    /* A phone: From and To one under the other, as wide as the screen; the window as a dropdown. */
     @media (max-width: 600px) {
-      /* Label text in one column, so the fields line up. */
-      .row label {
+      .row mat-form-field {
         flex: 1 1 100%;
-        display: grid;
-        grid-template-columns: 4rem 1fr;
-      }
-
-      .row label > input,
-      .row label > select {
-        min-width: 0;
       }
 
       .presets {
@@ -164,7 +141,7 @@ import { t } from '../../core/i18n/t';
       }
 
       .row .preset-select {
-        display: grid;
+        display: block;
       }
     }
   `,
@@ -191,6 +168,7 @@ export class TimeWindowPicker {
   protected readonly toInput = computed(() => toLocalInput(this.window().to));
 
   protected setPreset(key: string): void {
+    if (!key || key === this.window().preset) return;
     this.navigate(presetParams(key));
   }
 

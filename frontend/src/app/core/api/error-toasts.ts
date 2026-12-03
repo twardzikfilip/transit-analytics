@@ -1,37 +1,144 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import { EnvironmentProviders, inject } from '@angular/core';
-import { ToastrService, provideToastr } from 'ngx-toastr';
+import { ChangeDetectionStrategy, Component, DestroyRef, Injectable, inject } from '@angular/core';
+import { MatIconButton } from '@angular/material/button';
+import {
+  MAT_SNACK_BAR_DATA,
+  MatSnackBar,
+  MatSnackBarRef,
+  MatSnackBarLabel,
+  MatSnackBarActions,
+} from '@angular/material/snack-bar';
 import { catchError, throwError } from 'rxjs';
 import { t } from '../i18n/t';
 
-/**
- * How the backend's errors reach the user: as a toast in the corner, never as text on a page. Every API answer of
- * 4xx or 5xx (and a server that can't be reached at all) shows one; the error still goes on to the caller, so a page
- * can stop its loading state. The same message again while its toast is up only restarts that toast's timer, so a map
- * that polls every few seconds doesn't stack them.
- */
-export function provideErrorToasts(): EnvironmentProviders {
-  return provideToastr({
-    positionClass: 'toast-bottom-right',
-    timeOut: 8000,
-    extendedTimeOut: 4000,
-    closeButton: true,
-    preventDuplicates: true,
-    resetTimeoutOnDuplicate: true,
-    includeTitleDuplicates: true,
-    // Plain text: the backend's message is never read as HTML.
-    enableHtml: false,
-  });
+/** What a toast says: the kind of failure, and the backend's explanation. */
+export interface ToastMessage {
+  title: string;
+  message: string;
 }
 
-/** Shows a toast for every API error answer, then passes the error on. */
+/** How long a toast stays up; another error with the same text restarts it. */
+export const TOAST_MS = 8000;
+
+/** A toast (Material's snack bar): the kind of failure in bold, the explanation as plain text, and a close button. */
+@Component({
+  selector: 'app-error-toast',
+  imports: [MatSnackBarLabel, MatSnackBarActions, MatIconButton],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  template: `
+    <div matSnackBarLabel class="toast" role="alert">
+      <strong class="toast-title">{{ data.title }}</strong>
+      <span class="toast-message">{{ data.message }}</span>
+    </div>
+    <div matSnackBarActions>
+      <button
+        matIconButton
+        type="button"
+        class="close"
+        [attr.aria-label]="t('errors.close')"
+        (click)="ref.dismiss()"
+      >
+        ×
+      </button>
+    </div>
+  `,
+  styles: `
+    :host {
+      display: flex;
+      align-items: flex-start;
+    }
+    .toast {
+      display: flex;
+      flex-direction: column;
+      gap: 0.15rem;
+      font-size: 0.9rem;
+    }
+    .toast-title {
+      font-weight: 600;
+    }
+    .close {
+      color: #fff;
+      font-size: 1.3rem;
+    }
+  `,
+})
+export class ErrorToast {
+  protected readonly t = t;
+  protected readonly data = inject<ToastMessage>(MAT_SNACK_BAR_DATA);
+  protected readonly ref = inject(MatSnackBarRef);
+}
+
+/**
+ * How the backend's errors reach the user: as a toast in the corner, never as text on a page. A snack bar shows one
+ * at a time, so further errors wait their turn; one with the same text as the shown or a waiting toast is not added
+ * again (a map that polls every few seconds), and only restarts the shown one's timer.
+ */
+@Injectable({ providedIn: 'root' })
+export class ErrorToasts {
+  private readonly snackBar = inject(MatSnackBar);
+  private shown: {
+    toast: ToastMessage;
+    ref: MatSnackBarRef<ErrorToast>;
+    timer: ReturnType<typeof setTimeout> | undefined;
+  } | null = null;
+  private readonly waiting: ToastMessage[] = [];
+  private destroyed = false;
+
+  constructor() {
+    inject(DestroyRef).onDestroy(() => {
+      this.destroyed = true;
+      clearTimeout(this.shown?.timer);
+    });
+  }
+
+  show(toast: ToastMessage): void {
+    if (this.shown && same(this.shown.toast, toast)) {
+      this.restartTimer();
+      return;
+    }
+    if (this.waiting.some((w) => same(w, toast))) return;
+    this.waiting.push(toast);
+    if (!this.shown) this.next();
+  }
+
+  private next(): void {
+    const toast = this.waiting.shift();
+    if (!toast || this.destroyed) return;
+    const ref = this.snackBar.openFromComponent(ErrorToast, {
+      data: toast,
+      horizontalPosition: 'end',
+      verticalPosition: 'bottom',
+      panelClass: 'error-toast',
+      politeness: 'assertive',
+    });
+    this.shown = { toast, ref, timer: undefined };
+    this.restartTimer();
+    ref.afterDismissed().subscribe(() => {
+      clearTimeout(this.shown?.timer);
+      this.shown = null;
+      this.next();
+    });
+  }
+
+  private restartTimer(): void {
+    const shown = this.shown;
+    if (!shown) return;
+    clearTimeout(shown.timer);
+    shown.timer = setTimeout(() => shown.ref.dismiss(), TOAST_MS);
+  }
+}
+
+function same(a: ToastMessage, b: ToastMessage): boolean {
+  return a.title === b.title && a.message === b.message;
+}
+
+/** Shows a toast for every API error answer (4xx, 5xx, or no server at all), then passes the error on. */
 export const errorToastInterceptor: HttpInterceptorFn = (req, next) => {
-  const toastr = inject(ToastrService);
+  const toasts = inject(ErrorToasts);
   return next(req).pipe(
     catchError((error: unknown) => {
       if (error instanceof HttpErrorResponse && (error.status === 0 || error.status >= 400)) {
-        const { title, message } = errorToast(error, req.url);
-        toastr.error(message, title);
+        toasts.show(errorToast(error, req.url));
       }
       return throwError(() => error);
     }),

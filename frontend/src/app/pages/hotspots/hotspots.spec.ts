@@ -1,3 +1,5 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -63,9 +65,9 @@ const CUSTOM = {
 };
 
 describe('Stop hotspots page', () => {
-  it('loads the window and line in the URL and lists the hotspots, the most time lost first', () => {
+  it('loads the window and line in the URL and lists the hotspots, the most time lost first', async () => {
     useSvgMaps();
-    const { el, store } = renderPage(
+    const { el, store, fixture } = renderPage(
       Hotspots,
       stateAfter(hotspotsFeature, HotspotsActions.loaded({ report: report() })),
       { from: '2026-11-01T06:00', to: '2026-11-17T06:00', route: '21' },
@@ -78,11 +80,17 @@ describe('Stop hotspots page', () => {
       'Buses stood still away from stops 4574 times, for 47.9 h (6.8 h a day over 7 days recorded). ' +
         '2 hotspots hold 92% of that time.',
     );
-    const select = el.querySelector(
-      'app-time-window select:not(.window-preset)',
-    ) as HTMLSelectElement;
-    expect([...select.options].map((o) => o.text)).toEqual(['All lines', 'Line 9', 'Line 21']);
-    expect(select.value).toBe('21');
+    const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatSelectHarness.with({ selector: '.route-filter' }),
+    );
+    expect(await select.getValueText()).toBe('Line 21');
+    await select.open();
+    expect(await Promise.all((await select.getOptions()).map((o) => o.getText()))).toEqual([
+      'All lines',
+      'Line 9',
+      'Line 21',
+    ]);
+    await select.close();
     const cells = [...el.querySelectorAll('table.hotspots tbody tr:first-child td')].map(text);
     expect(cells).toEqual([
       '1',
@@ -127,7 +135,7 @@ describe('Stop hotspots page', () => {
     expect(el.querySelector('tr.selected')).toBeNull();
   });
 
-  it('switches the window and line through the URL', () => {
+  it('switches the window and line through the URL', async () => {
     const { el, store, fixture, setQuery } = renderPage(
       Hotspots,
       stateAfter(hotspotsFeature, HotspotsActions.loaded({ report: report(0) })),
@@ -146,11 +154,10 @@ describe('Stop hotspots page', () => {
       queryParams: { range: '24h', from: null, to: null },
       queryParamsHandling: 'merge',
     });
-    const select = el.querySelector(
-      'app-time-window select:not(.window-preset)',
-    ) as HTMLSelectElement;
-    select.value = '9';
-    select.dispatchEvent(new Event('change'));
+    const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatSelectHarness.with({ selector: '.route-filter' }),
+    );
+    await select.clickOptions({ text: 'Line 9' });
     expect(navigate).toHaveBeenLastCalledWith([], {
       queryParams: { route: '9' },
       queryParamsHandling: 'merge',

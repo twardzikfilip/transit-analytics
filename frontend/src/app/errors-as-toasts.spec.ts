@@ -5,10 +5,10 @@ import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
 import { provideEffects } from '@ngrx/effects';
 import { provideStore } from '@ngrx/store';
-import { ToastrService } from 'ngx-toastr';
+import { MatSnackBar } from '@angular/material/snack-bar';
 import { routes } from './app.routes';
 import { provideTestI18n } from './testing/i18n-testing';
-import { errorToastInterceptor, provideErrorToasts } from './core/api/error-toasts';
+import { errorToastInterceptor } from './core/api/error-toasts';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import * as authEffects from './store/auth/auth.effects';
 import { authFeature } from './store/auth/auth.reducer';
@@ -64,7 +64,6 @@ function setUp(session: typeof ADMIN | null) {
       provideEffects(authEffects),
       provideHttpClient(withInterceptors([authInterceptor, errorToastInterceptor])),
       provideHttpClientTesting(),
-      provideErrorToasts(),
       provideTestI18n(),
     ],
   });
@@ -92,11 +91,11 @@ async function answerAllWith(
 }
 
 function toastText(): string {
-  return document.querySelector('.toast-container')?.textContent ?? '';
+  return [...document.querySelectorAll('app-error-toast')].map((t) => t.textContent).join(' ');
 }
 
 describe('Backend errors show as toasts, never on the page', () => {
-  afterEach(() => TestBed.inject(ToastrService).clear());
+  afterEach(() => TestBed.inject(MatSnackBar).dismiss());
 
   for (const status of [404, 500]) {
     for (const url of PAGES) {
@@ -110,7 +109,7 @@ describe('Backend errors show as toasts, never on the page', () => {
         if (url === '/settings') {
           // The timetable import fails too.
           (harness.fixture.nativeElement as HTMLElement)
-            .querySelector<HTMLButtonElement>('section.gtfs button.primary')
+            .querySelector<HTMLButtonElement>('app-card.gtfs button.import')
             ?.click();
         }
         await answerAllWith(harness, backend, status);

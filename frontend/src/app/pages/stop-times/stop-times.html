@@ -3,32 +3,22 @@
 }
 
 @if (query.get('tripId') || query.get('stopId')) {
-  <div class="list-filters">
-    @if (query.get('tripId')) {
-      <span class="chip">
-        {{ t('timetable.tripX', { trip: first()?.tripGtfsId ?? query.get('tripId') }) }}
-        <button
-          type="button"
-          (click)="query.setFilters({ tripId: null })"
-          [attr.aria-label]="t('timetable.clearTrip')"
-        >
-          ×
-        </button>
-      </span>
-    }
-    @if (query.get('stopId')) {
-      <span class="chip">
-        {{ t('timetable.stopX', { stop: first()?.stopName ?? query.get('stopId') }) }}
-        <button
-          type="button"
-          (click)="query.setFilters({ stopId: null })"
-          [attr.aria-label]="t('timetable.clearStop')"
-        >
-          ×
-        </button>
-      </span>
-    }
-  </div>
+  <app-filter-bar>
+    <mat-chip-set [attr.aria-label]="t('timetable.filters')">
+      @if (query.get('tripId')) {
+        <mat-chip class="filter" (removed)="query.setFilters({ tripId: null })">
+          {{ t('timetable.tripX', { trip: first()?.tripGtfsId ?? query.get('tripId') }) }}
+          <button matChipRemove [attr.aria-label]="t('timetable.clearTrip')">×</button>
+        </mat-chip>
+      }
+      @if (query.get('stopId')) {
+        <mat-chip class="filter" (removed)="query.setFilters({ stopId: null })">
+          {{ t('timetable.stopX', { stop: first()?.stopName ?? query.get('stopId') }) }}
+          <button matChipRemove [attr.aria-label]="t('timetable.clearStop')">×</button>
+        </mat-chip>
+      }
+    </mat-chip-set>
+  </app-filter-bar>
 } @else {
   <p class="muted">
     {{ t('timetable.allStopTimes') }}
@@ -36,62 +26,61 @@
   </p>
 }
 
-<div class="card data-table-wrap">
-  <table class="data-table" [class.loading]="loading()">
-    <thead>
-      <tr>
-        <th class="index">#</th>
-        <th>{{ t('timetable.arrival') }}</th>
-        <th>{{ t('timetable.departure') }}</th>
-        @if (!query.get('stopId')) {
-          <th>{{ t('timetable.stop') }}</th>
-        }
-        <th>{{ t('timetable.route') }}</th>
-        <th>{{ t('timetable.towards') }}</th>
-        <th>{{ t('timetable.service') }}</th>
-        <th>{{ t('timetable.seq') }}</th>
-        <th>{{ t('timetable.notes') }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (st of stopTimes(); track st.id; let i = $index) {
-        <tr>
-          <td class="index">{{ index(i) }}</td>
-          <td class="time">{{ formatTime(st.arrivalTime) }}</td>
-          <td class="time">{{ formatTime(st.departureTime) }}</td>
-          @if (!query.get('stopId')) {
-            <td>
-              <a
-                [routerLink]="[]"
-                [queryParams]="{ stopId: st.stopId, tripId: null, page: null }"
-                >{{ st.stopName }}</a
-              >
-            </td>
-          }
-          <td>
-            <span class="route-badge" [appRouteBadge]="st.routeName">{{ st.routeName }}</span>
-          </td>
-          <td>
-            <a [routerLink]="[]" [queryParams]="{ tripId: st.tripId, stopId: null, page: null }">{{
-              st.stopHeadsign ?? st.tripHeadsign ?? '—'
-            }}</a>
-          </td>
-          <td class="num">{{ st.serviceId }}</td>
-          <td class="num">{{ st.stopSequence }}</td>
-          <td class="muted">{{ boarding(st) ?? '' }}</td>
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="9" class="muted">
-            @if (loading()) {
-              <app-skeleton [count]="10" [label]="t('timetable.loadingStopTimes')" />
-            } @else {
-              {{ t('timetable.noStopTimes') }}
-            }
-          </td>
-        </tr>
-      }
-    </tbody>
+<app-table-card
+  [rows]="stopTimes().length"
+  [loading]="loading()"
+  [loadingLabel]="t('timetable.loadingStopTimes')"
+  [empty]="t('timetable.noStopTimes')"
+>
+  <table mat-table [dataSource]="stopTimes()" [trackBy]="trackById">
+    <ng-container matColumnDef="index">
+      <th mat-header-cell *matHeaderCellDef class="index">#</th>
+      <td mat-cell *matCellDef="let st; let i = index" class="index">{{ index(i) }}</td>
+    </ng-container>
+    <ng-container matColumnDef="arrival">
+      <th mat-header-cell *matHeaderCellDef>{{ t('timetable.arrival') }}</th>
+      <td mat-cell *matCellDef="let st" class="time">{{ formatTime(st.arrivalTime) }}</td>
+    </ng-container>
+    <ng-container matColumnDef="departure">
+      <th mat-header-cell *matHeaderCellDef>{{ t('timetable.departure') }}</th>
+      <td mat-cell *matCellDef="let st" class="time">{{ formatTime(st.departureTime) }}</td>
+    </ng-container>
+    <ng-container matColumnDef="stop">
+      <th mat-header-cell *matHeaderCellDef>{{ t('timetable.stop') }}</th>
+      <td mat-cell *matCellDef="let st">
+        <a [routerLink]="[]" [queryParams]="{ stopId: st.stopId, tripId: null, page: null }">{{
+          st.stopName
+        }}</a>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="route">
+      <th mat-header-cell *matHeaderCellDef>{{ t('timetable.route') }}</th>
+      <td mat-cell *matCellDef="let st">
+        <span class="route-badge" [appRouteBadge]="st.routeName">{{ st.routeName }}</span>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="towards">
+      <th mat-header-cell *matHeaderCellDef>{{ t('timetable.towards') }}</th>
+      <td mat-cell *matCellDef="let st">
+        <a [routerLink]="[]" [queryParams]="{ tripId: st.tripId, stopId: null, page: null }">{{
+          st.stopHeadsign ?? st.tripHeadsign ?? '—'
+        }}</a>
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="service">
+      <th mat-header-cell *matHeaderCellDef>{{ t('timetable.service') }}</th>
+      <td mat-cell *matCellDef="let st" class="num">{{ st.serviceId }}</td>
+    </ng-container>
+    <ng-container matColumnDef="seq">
+      <th mat-header-cell *matHeaderCellDef>{{ t('timetable.seq') }}</th>
+      <td mat-cell *matCellDef="let st" class="num">{{ st.stopSequence }}</td>
+    </ng-container>
+    <ng-container matColumnDef="notes">
+      <th mat-header-cell *matHeaderCellDef>{{ t('timetable.notes') }}</th>
+      <td mat-cell *matCellDef="let st" class="muted">{{ boarding(st) ?? '' }}</td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns()"></tr>
   </table>
-</div>
+</app-table-card>
 <app-pager [page]="page()" noun="pager.stopTimes" (pageChange)="query.setPage($event)" />

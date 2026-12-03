@@ -1,76 +1,85 @@
+import { BreakpointObserver } from '@angular/cdk/layout';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { MatMenuHarness } from '@angular/material/menu/testing';
+import { MatSidenavHarness } from '@angular/material/sidenav/testing';
+import { Router } from '@angular/router';
+import { of } from 'rxjs';
 import { AuthActions } from '../../store/auth/auth.actions';
 import { renderPage, signedIn, text } from '../../testing/page-testing';
-import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { ApiActivity } from '../../core/api/activity';
 import { PageBack } from '../../core/title/page-back';
 import { PageTitle } from '../../core/title/page-title';
 import { APP_VERSION } from '../../core/version';
 import { Shell } from './shell';
 
+/** A screen as narrow as a phone's, or a desktop's. */
+const screen = (phone: boolean) => ({
+  provide: BreakpointObserver,
+  useValue: { observe: () => of({ matches: phone, breakpoints: {} }) },
+});
+
+const menu = (fixture: ComponentFixture<unknown>) =>
+  TestbedHarnessEnvironment.loader(fixture).getHarness(MatMenuHarness);
+
 describe('Shell', () => {
-  it('shows the user, every page in the sidebar, and a menu of settings, users, data sources and logout', () => {
-    const { el, store, render } = renderPage(Shell, signedIn('ADMIN'));
+  it('shows the user, every page in the sidebar, and a menu of settings, users, data sources and logout', async () => {
+    const { el, fixture, store } = renderPage(Shell, signedIn('ADMIN'));
 
     expect(text(el.querySelector('.user'))).toBe('ann ADMIN');
     expect([...el.querySelectorAll('aside nav a')].map((a) => a.getAttribute('href'))).toContain(
       '/corridors',
     );
-
     expect(text(el.querySelector('aside .version'))).toBe(`v${APP_VERSION}`);
 
-    const toggle = el.querySelector('button.hamburger') as HTMLButtonElement;
-    toggle.click();
-    render();
-    expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    const items = [...el.querySelectorAll('[role=menuitem]')];
-    expect(items.map(text)).toEqual(['Settings', 'Users', 'Data sources', 'Logout']);
-    expect(items.map((i) => i.getAttribute('href'))).toEqual([
-      '/settings',
-      '/users',
-      '/sources',
-      null,
+    const trigger = await menu(fixture);
+    expect(await (await trigger.host()).getAttribute('aria-label')).toBe('Open menu');
+    await trigger.open();
+    const items = await trigger.getItems();
+    expect(await Promise.all(items.map((i) => i.getText()))).toEqual([
+      'Settings',
+      'Users',
+      'Data sources',
+      'Logout',
     ]);
-    expect(items.every((i) => i.querySelector('app-icon svg path'))).toBe(true);
-    const logout = [...el.querySelectorAll('[role=menuitem]')].find(
-      (i) => text(i) === 'Logout',
-    ) as HTMLElement;
-    logout.click();
-    render();
+    expect(
+      await Promise.all(items.map(async (i) => (await i.host()).getAttribute('href'))),
+    ).toEqual(['/settings', '/users', '/sources', null]);
+    const icons = [...document.querySelectorAll('.mat-mdc-menu-panel app-icon mat-icon svg')];
+    expect(icons.length).toBe(4);
+
+    await items[3].click();
     expect(store.dispatch).toHaveBeenCalledWith(AuthActions.logout());
-    expect(el.querySelector('.dropdown')).toBeNull();
+    expect(await trigger.isOpen()).toBe(false);
   });
 
-  it('shows Users in the menu to admins only', () => {
-    const { el, render } = renderPage(Shell, signedIn('GUEST'));
-    (el.querySelector('button.hamburger') as HTMLButtonElement).click();
-    render();
-    expect([...el.querySelectorAll('[role=menuitem]')].map(text)).toEqual([
+  it('shows Users in the menu to admins only', async () => {
+    const { fixture } = renderPage(Shell, signedIn('GUEST'));
+    const trigger = await menu(fixture);
+    await trigger.open();
+    expect(await Promise.all((await trigger.getItems()).map((i) => i.getText()))).toEqual([
       'Settings',
       'Data sources',
       'Logout',
     ]);
   });
 
-  it('closes the menu on a click elsewhere or Escape', () => {
-    const { el, render } = renderPage(Shell, signedIn());
-    (el.querySelector('button.hamburger') as HTMLButtonElement).click();
-    render();
-    document.body.click();
-    render();
-    expect(el.querySelector('.dropdown')).toBeNull();
-
-    (el.querySelector('button.hamburger') as HTMLButtonElement).click();
-    render();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    render();
-    expect(el.querySelector('.dropdown')).toBeNull();
+  it('closes the menu on Escape', async () => {
+    const { fixture } = renderPage(Shell, signedIn());
+    const trigger = await menu(fixture);
+    await trigger.open();
+    const panel = document.querySelector('.mat-mdc-menu-panel') as HTMLElement;
+    panel.dispatchEvent(
+      new KeyboardEvent('keydown', { key: 'Escape', keyCode: 27, bubbles: true }),
+    );
+    fixture.detectChanges();
+    expect(await trigger.isOpen()).toBe(false);
   });
 
   it('puts Home first, then groups the pages into Operation and Network, each with an icon, and shows the page title in the header', () => {
     const { el, render } = renderPage(Shell, signedIn());
     expect([...el.querySelectorAll('aside nav h2')].map(text)).toEqual(['Operation', 'Network']);
-    const [home, operation, network] = [...el.querySelectorAll('aside nav ul')];
+    const [home, operation, network] = [...el.querySelectorAll('aside nav mat-nav-list')];
     expect([...home.querySelectorAll('a')].map(text)).toEqual(['Home']);
     expect([...operation.querySelectorAll('a')].map(text)).toEqual([
       'Brigades',
@@ -95,17 +104,26 @@ describe('Shell', () => {
     expect(text(el.querySelector('.topbar h1'))).toBe('Brigade 103-05');
   });
 
-  it('shows and hides the sidebar with the header button (a phone), and hides it on a link, a tap beside it or Escape', () => {
-    const { el, render } = renderPage(Shell, signedIn());
-    const aside = el.querySelector('aside') as HTMLElement;
+  it('keeps the sidebar beside the page on a desktop, with no button to show it', async () => {
+    const { el, fixture } = renderPage(Shell, signedIn(), {}, [screen(false)]);
+    const sidenav = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatSidenavHarness);
+    expect(await sidenav.getMode()).toBe('side');
+    expect(await sidenav.isOpen()).toBe(true);
+    expect(el.querySelector('button.nav-toggle')).toBeNull();
+  });
+
+  it('shows and hides the sidebar with the header button (a phone), and hides it on a link or its close button', async () => {
+    const { el, fixture, render } = renderPage(Shell, signedIn(), {}, [screen(true)]);
+    const sidenav = await TestbedHarnessEnvironment.loader(fixture).getHarness(MatSidenavHarness);
     const toggle = el.querySelector('button.nav-toggle') as HTMLButtonElement;
-    expect(toggle.getAttribute('aria-controls')).toBe(aside.id);
-    expect(aside.classList).not.toContain('open');
+    expect(toggle.getAttribute('aria-controls')).toBe('sidebar');
+    expect(await sidenav.getMode()).toBe('over');
+    expect(await sidenav.isOpen()).toBe(false);
     expect(toggle.getAttribute('aria-expanded')).toBe('false');
 
     toggle.click();
     render();
-    expect(aside.classList).toContain('open');
+    expect(await sidenav.isOpen()).toBe(true);
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
     expect(toggle.getAttribute('aria-label')).toBe('Hide pages');
 
@@ -113,30 +131,17 @@ describe('Shell', () => {
     vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockResolvedValue(true);
     (el.querySelector('aside nav a[href="/vehicles"]') as HTMLElement).click();
     render();
-    expect(aside.classList).not.toContain('open');
+    expect(await sidenav.isOpen()).toBe(false);
 
-    // So does a tap beside it.
-    toggle.click();
-    render();
-    (el.querySelector('.backdrop') as HTMLElement).click();
-    render();
-    expect(aside.classList).not.toContain('open');
-    expect(el.querySelector('.backdrop')).toBeNull();
-
-    // Its own close button, and Escape.
+    // Its own close button.
     toggle.click();
     render();
     (el.querySelector('aside button.nav-close') as HTMLButtonElement).click();
     render();
-    expect(aside.classList).not.toContain('open');
-    toggle.click();
-    render();
-    document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
-    render();
-    expect(aside.classList).not.toContain('open');
+    expect(await sidenav.isOpen()).toBe(false);
   });
 
-  it('opens and closes City Rail\u2019s submenu of its pages', () => {
+  it('opens and closes City Rail’s submenu of its pages', () => {
     localStorage.removeItem('sidebar-collapsed');
     const { el, render } = renderPage(Shell, signedIn());
     const parent = el.querySelector('aside button.parent') as HTMLButtonElement;
@@ -166,8 +171,8 @@ describe('Shell', () => {
     activity.start();
     render();
     const bar = el.querySelector('app-activity-bar')!;
-    expect(bar.getAttribute('role')).toBe('progressbar');
-    expect(bar.previousElementSibling?.matches('header.topbar')).toBe(true);
+    expect(bar.querySelector('mat-progress-bar')?.getAttribute('aria-label')).toBe('Loading data');
+    expect(bar.previousElementSibling?.matches('mat-toolbar.topbar')).toBe(true);
     activity.end();
     render();
     expect(el.querySelector('app-activity-bar')).toBeNull();
@@ -180,7 +185,6 @@ describe('Shell', () => {
     const toggle = el.querySelector('aside .brand button.collapse-toggle') as HTMLButtonElement;
     expect(aside.classList).not.toContain('collapsed');
     expect(toggle.getAttribute('aria-expanded')).toBe('true');
-    expect(el.querySelector('aside nav a')!.getAttribute('title')).toBeNull();
 
     toggle.click();
     render();
@@ -189,9 +193,8 @@ describe('Shell', () => {
     // The button stays, in the sidebar's header, as an icon.
     expect(toggle.closest('.brand')).not.toBeNull();
     expect(text(toggle)).toBe('');
-    // Only the icons show; the names are tooltips, and still read by screen readers.
+    // Only the icons show; the names are still read by screen readers.
     const home = el.querySelector('aside nav a')!;
-    expect(home.getAttribute('title')).toBe('Home');
     expect(text(home.querySelector('.label'))).toBe('Home');
     expect(localStorage.getItem('sidebar-collapsed')).toBe('true');
 

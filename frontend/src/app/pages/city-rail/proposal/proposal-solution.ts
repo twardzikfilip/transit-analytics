@@ -12,11 +12,16 @@ import {
 import { t } from '../../../core/i18n/t';
 import { LocalDatePipe, LocalNumberPipe } from '../../../shared/i18n/locale-pipes';
 import { VARIANT_COLORS } from '../../../shared/palette';
-import { Skeleton } from '../../../shared/skeleton/skeleton';
+import { Loading } from '../../../shared/ui/loading';
 import { injectSetQuery } from '../../../shared/url-query';
 import { CityRailActions } from '../../../store/city-rail/city-rail.actions';
 import { cityRailFeature } from '../../../store/city-rail/city-rail.reducer';
 import { MapLine, MapStation, NEW_STATION_COLOR, ProposalMap } from './proposal-map';
+import { Card, FilterBar, Legend, LegendItem, Tag } from '../../../shared/ui';
+import { MatOption } from '@angular/material/core';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatTableModule } from '@angular/material/table';
 
 /** The frequencies, least frequent first, as the variants come. */
 export const FREQUENCIES: ProposalFrequency[] = ['1tp2h', '1tph', '2tph', '3tph'];
@@ -43,11 +48,44 @@ interface ColoredRoute extends ProposalRoute {
  */
 @Component({
   selector: 'app-proposal-solution',
-  imports: [LocalDatePipe, LocalNumberPipe, ProposalMap, Skeleton],
+  imports: [
+    LocalDatePipe,
+    LocalNumberPipe,
+    ProposalMap,
+    Loading,
+    Legend,
+    LegendItem,
+    Card,
+    FilterBar,
+    Tag,
+    MatFormField,
+    MatLabel,
+    MatSelect,
+    MatOption,
+    MatTableModule,
+  ],
   templateUrl: './proposal-solution.html',
   styleUrls: ['./proposal-pages.scss', './proposal-solution.scss'],
 })
 export class ProposalSolutionPage {
+  protected readonly lineColumns = [
+    'line',
+    'length',
+    'stations',
+    'spacing',
+    'runTime',
+    'speed',
+    'trains',
+    'interval',
+    'vehicles',
+    'closest',
+  ];
+
+  /** A timetable's columns: the station, then one per train. */
+  protected timeColumns(trips: readonly unknown[]): string[] {
+    return ['station', ...trips.map((_, i) => 'trip' + i)];
+  }
+
   protected readonly t = t;
   protected readonly newColor = NEW_STATION_COLOR;
   protected readonly frequencies = FREQUENCIES;

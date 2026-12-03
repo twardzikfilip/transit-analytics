@@ -1,5 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { RailBusComparison, RailBusJourney } from '../../core/models/models';
+import { MatTableModule } from '@angular/material/table';
+import { Collapsible } from '../../shared/ui';
 import { t } from '../../core/i18n/t';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 
@@ -12,13 +14,16 @@ type Faster = 'train' | 'bus' | null;
  */
 @Component({
   selector: 'app-rail-bus-table',
-  imports: [LocalDatePipe],
+  imports: [LocalDatePipe, MatTableModule, Collapsible],
   templateUrl: './rail-bus-table.html',
   styleUrl: './rail-bus-table.scss',
 })
 export class RailBusTable {
   protected readonly t = t;
   readonly comparison = input.required<RailBusComparison>();
+  protected readonly ways = ['train', 'bus'] as const;
+  protected readonly columns = ['from', 'to', 'train', 'bus', 'difference'];
+  protected readonly trackPair = (_: number, r: { from: string; to: string }) => r.from + r.to;
 
   /** The pairs, each "from" station's rows together, its name on the first of them. */
   protected readonly rows = computed(() => {

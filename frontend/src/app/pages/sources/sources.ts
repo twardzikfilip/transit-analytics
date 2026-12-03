@@ -1,5 +1,7 @@
 import { Component } from '@angular/core';
+import { MatTableModule } from '@angular/material/table';
 import { t } from '../../core/i18n/t';
+import { TableCard } from '../../shared/ui';
 
 /**
  * A source: its id (its texts are `sources.<id>.name`, `.gives`, `.usedOn`, `.refreshed`, and `.detail` when
@@ -14,45 +16,51 @@ interface Source {
 /** Where the app's data comes from, one route each. */
 @Component({
   selector: 'app-sources',
+  imports: [TableCard, MatTableModule],
   template: `
-    <section class="card data-table-wrap">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>{{ t('sources.col.source') }}</th>
-            <th>{{ t('sources.col.gives') }}</th>
-            <th>{{ t('sources.col.usedOn') }}</th>
-            <th>{{ t('sources.col.updated') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (s of sources; track s.id) {
-            <tr>
-              <td class="name">
-                @if (s.url) {
-                  <a [href]="s.url" target="_blank" rel="noopener">{{
-                    t('sources.' + s.id + '.name')
-                  }}</a>
-                } @else {
-                  {{ t('sources.' + s.id + '.name') }}
-                }
-              </td>
-              <td>
-                {{ t('sources.' + s.id + '.gives') }}
-                @if (s.detail) {
-                  <p class="muted detail" [innerHTML]="t('sources.' + s.id + '.detail')"></p>
-                }
-              </td>
-              <td>{{ t('sources.' + s.id + '.usedOn') }}</td>
-              <td class="muted">{{ t('sources.' + s.id + '.refreshed') }}</td>
-            </tr>
-          }
-        </tbody>
+    <app-table-card [rows]="sources.length">
+      <table mat-table [dataSource]="sources">
+        <ng-container matColumnDef="source">
+          <th mat-header-cell *matHeaderCellDef>{{ t('sources.col.source') }}</th>
+          <td mat-cell *matCellDef="let s" class="name">
+            @if (s.url) {
+              <a [href]="s.url" target="_blank" rel="noopener">{{
+                t('sources.' + s.id + '.name')
+              }}</a>
+            } @else {
+              {{ t('sources.' + s.id + '.name') }}
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="gives">
+          <th mat-header-cell *matHeaderCellDef>{{ t('sources.col.gives') }}</th>
+          <td mat-cell *matCellDef="let s">
+            {{ t('sources.' + s.id + '.gives') }}
+            @if (s.detail) {
+              <p class="muted detail" [innerHTML]="t('sources.' + s.id + '.detail')"></p>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="usedOn">
+          <th mat-header-cell *matHeaderCellDef>{{ t('sources.col.usedOn') }}</th>
+          <td mat-cell *matCellDef="let s">{{ t('sources.' + s.id + '.usedOn') }}</td>
+        </ng-container>
+        <ng-container matColumnDef="updated">
+          <th mat-header-cell *matHeaderCellDef>{{ t('sources.col.updated') }}</th>
+          <td mat-cell *matCellDef="let s" class="muted">
+            {{ t('sources.' + s.id + '.refreshed') }}
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
       </table>
-    </section>
+    </app-table-card>
     <p class="muted note" [innerHTML]="t('sources.note')"></p>
   `,
   styles: `
+    td {
+      vertical-align: top;
+    }
     .name {
       font-weight: 600;
       white-space: nowrap;
@@ -69,6 +77,7 @@ interface Source {
 })
 export class Sources {
   protected readonly t = t;
+  protected readonly columns = ['source', 'gives', 'usedOn', 'updated'];
   protected readonly sources: Source[] = [
     { id: 'zbiorkom', url: 'https://zbiorkom.live', detail: true },
     { id: 'bkm', url: 'https://komunikacja.bialystok.pl' },

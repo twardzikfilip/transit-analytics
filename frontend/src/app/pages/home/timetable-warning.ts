@@ -4,6 +4,7 @@ import { catchError, of } from 'rxjs';
 import { GtfsApi } from '../../core/api/api.services';
 import { FeedCoverage, TimetableCoverage } from '../../core/models/models';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
+import { Card, Tag } from '../../shared/ui';
 import { t, tn } from '../../core/i18n/t';
 
 /** "in 3 days", "today is the last day", "has ended" or "not loaded". */
@@ -20,17 +21,17 @@ export function coverageLeft(f: FeedCoverage): string {
  */
 @Component({
   selector: 'app-timetable-warning',
-  imports: [LocalDatePipe],
+  imports: [LocalDatePipe, Card, Tag],
   template: `
     @if (ending().length) {
-      <section class="card tile" [attr.aria-label]="t('home.timetables.title')">
+      <app-card class="tile" [attr.aria-label]="t('home.timetables.title')">
         <h2>{{ t('home.timetables.title') }}</h2>
         <p class="muted">{{ t('home.timetables.rule') }}</p>
         <ul>
           @for (f of ending(); track f.feed) {
             <li>
               <strong>{{ t('timetable.feeds.' + f.feed) }}</strong>
-              <span class="tag" [class]="over(f) ? 'danger' : 'warning'">{{ left(f) }}</span>
+              <app-tag [tone]="over(f) ? 'danger' : 'warning'">{{ left(f) }}</app-tag>
               @if (f.lastDay) {
                 <span class="muted">{{
                   t('home.timetables.lastDay', { day: f.lastDay | date: 'EEE d MMM' })
@@ -44,12 +45,15 @@ export function coverageLeft(f: FeedCoverage): string {
             </li>
           }
         </ul>
-      </section>
+      </app-card>
     }
   `,
   styles: `
     .tile {
       margin-bottom: 1.5rem;
+    }
+
+    .tile ::ng-deep mat-card {
       border: 2px solid var(--danger);
     }
 

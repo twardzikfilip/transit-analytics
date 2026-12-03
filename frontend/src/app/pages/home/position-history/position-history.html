@@ -9,69 +9,73 @@
 
 <!-- These filters scope this section only (figures, charts, delay distribution), not the live map above. -->
 <app-time-window defaultPreset="24h">
-  <label>
-    {{ t('history.operator') }}
-    <select class="agency" (change)="setAgency($any($event.target).value)">
-      <option [value]="allAgencies" [selected]="agency() === null">
-        {{ t('history.allOperators') }}
-      </option>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ t('history.operator') }}</mat-label>
+    <mat-select
+      class="agency"
+      [value]="agency() ?? allAgencies"
+      (selectionChange)="setAgency($event.value)"
+    >
+      <mat-option [value]="allAgencies">{{ t('history.allOperators') }}</mat-option>
       @for (a of agencyOptions(); track a) {
-        <option [value]="a" [selected]="agency() === a">{{ a }}</option>
+        <mat-option [value]="a">{{ a }}</mat-option>
       }
-    </select>
-  </label>
-  <label>
-    {{ t('history.line') }}
-    <select (change)="setRoute($any($event.target).value)">
-      <option value="" [selected]="route() === ''">{{ t('history.allLines') }}</option>
+    </mat-select>
+  </mat-form-field>
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ t('history.line') }}</mat-label>
+    <mat-select class="route" [value]="route()" (selectionChange)="setRoute($event.value)">
+      <mat-option value="">{{ t('history.allLines') }}</mat-option>
       @for (r of routes(); track r.route) {
-        <option [value]="r.route" [selected]="route() === r.route">{{ r.route }}</option>
+        <mat-option [value]="r.route">{{ r.route }}</mat-option>
       }
       @if (route() && !routes().some((r) => r.route === route())) {
-        <option [value]="route()" selected>{{ route() }}</option>
+        <mat-option [value]="route()">{{ route() }}</mat-option>
       }
-    </select>
-  </label>
+    </mat-select>
+  </mat-form-field>
 </app-time-window>
 
 @if (series()?.summary; as s) {
-  <div class="figures" [class.loading]="loadingSeries()">
-    <div class="card figure">
-      <span class="muted">{{ t('history.runningNow') }}</span>
-      <strong>{{ s.latestVehicles | number }}</strong>
-      <span class="muted small">
-        @if (s.latestPoll) {
-          {{ t('history.inPoll', { time: s.latestPoll | date: 'HH:mm' }) }}
-        } @else {
-          {{ t('history.noPoll') }}
-        }
-      </span>
-    </div>
-    <div class="card figure">
-      <span class="muted">{{ t('history.mostAtOnce') }}</span>
-      <strong>{{ s.peakVehicles | number }}</strong>
-      <span class="muted small">{{ t('history.largestPoll') }}</span>
-    </div>
-    <div class="card figure">
-      <span class="muted">{{ t('history.differentVehicles') }}</span>
-      <strong>{{ s.vehicles | number }}</strong>
-      <span class="muted small">{{ t('history.wholeWindow') }}</span>
-    </div>
-    <div class="card figure">
-      <span class="muted">{{ t('history.meanDelay') }}</span>
-      <strong>{{ formatDelay(s.meanDelaySeconds) }}</strong>
-      <span class="muted small">{{ t('history.overReports', { count: s.samples | number }) }}</span>
-    </div>
-  </div>
+  <app-tile-grid class="figures" [class.loading]="loadingSeries()">
+    <app-stat-tile
+      class="figure"
+      [label]="t('history.runningNow')"
+      [value]="s.latestVehicles | number"
+      [note]="
+        s.latestPoll
+          ? t('history.inPoll', { time: s.latestPoll | date: 'HH:mm' })
+          : t('history.noPoll')
+      "
+    />
+    <app-stat-tile
+      class="figure"
+      [label]="t('history.mostAtOnce')"
+      [value]="s.peakVehicles | number"
+      [note]="t('history.largestPoll')"
+    />
+    <app-stat-tile
+      class="figure"
+      [label]="t('history.differentVehicles')"
+      [value]="s.vehicles | number"
+      [note]="t('history.wholeWindow')"
+    />
+    <app-stat-tile
+      class="figure"
+      [label]="t('history.meanDelay')"
+      [value]="formatDelay(s.meanDelaySeconds)"
+      [note]="t('history.overReports', { count: s.samples | number })"
+    />
+  </app-tile-grid>
 } @else if (loadingSeries()) {
-  <app-skeleton kind="tiles" [count]="4" [label]="t('history.loadingRecorded')" />
+  <app-loading kind="tiles" [count]="4" [label]="t('history.loadingRecorded')" />
 }
 
 <!-- For all routes: the routes with the most and the least delay in the window, side by side. -->
 @if (!route()) {
   @if (rankings(); as r) {
     <div class="rankings" [class.loading]="loadingRoutes()">
-      <section class="card ranking most">
+      <mat-card appearance="outlined" class="ranking most">
         <h3>{{ t('history.mostDelay') }}</h3>
         <ol>
           @for (x of r.most; track x.route) {
@@ -81,8 +85,8 @@
             </li>
           }
         </ol>
-      </section>
-      <section class="card ranking least">
+      </mat-card>
+      <mat-card appearance="outlined" class="ranking least">
         <h3>{{ t('history.leastDelay') }}</h3>
         <ol>
           @for (x of r.least; track x.route) {
@@ -92,16 +96,16 @@
             </li>
           }
         </ol>
-      </section>
+      </mat-card>
     </div>
   } @else if (loadingRoutes()) {
-    <app-skeleton kind="tiles" [count]="2" [label]="t('history.loadingRankings')" />
+    <app-loading kind="tiles" [count]="2" [label]="t('history.loadingRankings')" />
   }
 }
 
 <!-- The stops where buses dwell longest: the chosen route's, or every route's. -->
 @if (dwell(); as d) {
-  <section class="card dwell" [class.loading]="loadingDwell()">
+  <mat-card appearance="outlined" class="dwell" [class.loading]="loadingDwell()">
     <h3>{{ t(route() ? 'history.dwellRoute' : 'history.dwellAll', { route: route() }) }}</h3>
     <p class="muted small">{{ t('history.dwellIntro') }}</p>
     @if (d.length) {
@@ -117,12 +121,12 @@
     } @else {
       <p class="muted">{{ t('history.dwellNone') }}</p>
     }
-  </section>
+  </mat-card>
 } @else if (loadingDwell()) {
-  <app-skeleton kind="lines" [count]="5" [label]="t('history.loadingDwell')" />
+  <app-loading kind="lines" [count]="5" [label]="t('history.loadingDwell')" />
 }
 
-<section class="card chart-card">
+<mat-card appearance="outlined" class="chart-card">
   <div class="chart-head">
     <div>
       <h2>{{ t('history.chartTitle') }}</h2>
@@ -135,39 +139,52 @@
         }}
       </p>
     </div>
-    <button type="button" (click)="showTable.set(!showTable())" [attr.aria-pressed]="showTable()">
+    <button
+      matButton="outlined"
+      type="button"
+      class="table-toggle"
+      (click)="showTable.set(!showTable())"
+      [attr.aria-pressed]="showTable()"
+    >
       {{ t(showTable() ? 'history.showCharts' : 'history.showTable') }}
     </button>
   </div>
 
   @if (charts(); as c) {
     @if (showTable()) {
-      <div class="data-table-wrap table-view">
-        <table class="data-table" [class.loading]="loadingSeries()">
-          <thead>
-            <tr>
-              <th>{{ t('history.from') }}</th>
-              <th class="num">{{ t('history.vehiclesRunning') }}</th>
-              <th class="num">{{ t('history.mostAtOnce') }}</th>
-              <th class="num">{{ t('history.reports') }}</th>
-              <th class="num">{{ t('history.meanDelay') }}</th>
-            </tr>
-          </thead>
-          <tbody>
-            @for (p of c.rows; track p.time) {
-              <tr>
-                <td class="time">{{ p.time | date: 'EEE d MMM, HH:mm' }}</td>
-                <td class="num">{{ p.vehicles | number: '1.0-1' }}</td>
-                <td class="num">{{ p.peakVehicles | number }}</td>
-                <td class="num">{{ p.samples | number }}</td>
-                <td class="num">{{ formatDelay(p.meanDelaySeconds) }}</td>
-              </tr>
-            } @empty {
-              <tr>
-                <td colspan="5" class="muted">{{ t('history.nothing') }}</td>
-              </tr>
-            }
-          </tbody>
+      <div class="scroll table-view">
+        <table mat-table class="series" [class.loading]="loadingSeries()" [dataSource]="c.rows">
+          <ng-container matColumnDef="from">
+            <th mat-header-cell *matHeaderCellDef>{{ t('history.from') }}</th>
+            <td mat-cell *matCellDef="let p" class="time">
+              {{ p.time | date: 'EEE d MMM, HH:mm' }}
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="vehicles">
+            <th mat-header-cell *matHeaderCellDef class="num">
+              {{ t('history.vehiclesRunning') }}
+            </th>
+            <td mat-cell *matCellDef="let p" class="num">{{ p.vehicles | number: '1.0-1' }}</td>
+          </ng-container>
+          <ng-container matColumnDef="peak">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('history.mostAtOnce') }}</th>
+            <td mat-cell *matCellDef="let p" class="num">{{ p.peakVehicles | number }}</td>
+          </ng-container>
+          <ng-container matColumnDef="reports">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('history.reports') }}</th>
+            <td mat-cell *matCellDef="let p" class="num">{{ p.samples | number }}</td>
+          </ng-container>
+          <ng-container matColumnDef="delay">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('history.meanDelay') }}</th>
+            <td mat-cell *matCellDef="let p" class="num">{{ formatDelay(p.meanDelaySeconds) }}</td>
+          </ng-container>
+          <tr mat-header-row *matHeaderRowDef="seriesColumns"></tr>
+          <tr mat-row *matRowDef="let p; columns: seriesColumns"></tr>
+          <tr class="mat-mdc-row mat-mdc-no-data-row" *matNoDataRow>
+            <td class="mat-mdc-cell muted" [attr.colspan]="seriesColumns.length">
+              {{ t('history.nothing') }}
+            </td>
+          </tr>
         </table>
       </div>
     } @else {
@@ -197,40 +214,38 @@
       />
     }
   } @else {
-    <app-skeleton kind="map" height="300px" [label]="t('history.loadingCharts')" />
+    <app-loading kind="map" height="300px" [label]="t('history.loadingCharts')" />
   }
-</section>
+</mat-card>
 
-<section class="card delays-card">
+<mat-card appearance="outlined" class="delays-card">
   <h2>
     {{ t('history.distribution') }} <span class="coverage">{{ coverage() }}</span>
   </h2>
   <p class="muted" [innerHTML]="t('history.distributionIntro')"></p>
-  <div class="data-table-wrap">
-    <table class="data-table bands" [class.loading]="loadingSeries()">
-      <thead>
-        <tr>
-          <th>{{ t('history.delay') }}</th>
-          <th class="num">{{ t('history.vehicles') }}</th>
-          <th class="num">{{ t('history.reports') }}</th>
-          <th>{{ t('history.shareOfTime') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (b of delayBands(); track b.label) {
-          <tr>
-            <td>{{ b.label }}</td>
-            <td class="num">{{ b.vehicles | number }}</td>
-            <td class="num">{{ b.reports | number }}</td>
-            <td class="share">
-              <span class="bar" aria-hidden="true"
-                ><span [style.width.%]="b.share * 100"></span
-              ></span>
-              <span class="num">{{ formatShare(b.share) }}</span>
-            </td>
-          </tr>
-        }
-      </tbody>
+  <div class="scroll">
+    <table mat-table class="bands" [class.loading]="loadingSeries()" [dataSource]="delayBands()">
+      <ng-container matColumnDef="delay">
+        <th mat-header-cell *matHeaderCellDef>{{ t('history.delay') }}</th>
+        <td mat-cell *matCellDef="let b">{{ b.label }}</td>
+      </ng-container>
+      <ng-container matColumnDef="vehicles">
+        <th mat-header-cell *matHeaderCellDef class="num">{{ t('history.vehicles') }}</th>
+        <td mat-cell *matCellDef="let b" class="num">{{ b.vehicles | number }}</td>
+      </ng-container>
+      <ng-container matColumnDef="reports">
+        <th mat-header-cell *matHeaderCellDef class="num">{{ t('history.reports') }}</th>
+        <td mat-cell *matCellDef="let b" class="num">{{ b.reports | number }}</td>
+      </ng-container>
+      <ng-container matColumnDef="share">
+        <th mat-header-cell *matHeaderCellDef>{{ t('history.shareOfTime') }}</th>
+        <td mat-cell *matCellDef="let b" class="share">
+          <span class="bar" aria-hidden="true"><span [style.width.%]="b.share * 100"></span></span>
+          <span class="num">{{ formatShare(b.share) }}</span>
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="bandColumns"></tr>
+      <tr mat-row *matRowDef="let b; columns: bandColumns"></tr>
     </table>
   </div>
-</section>
+</mat-card>

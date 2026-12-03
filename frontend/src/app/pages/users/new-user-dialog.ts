@@ -1,6 +1,17 @@
 import { Component, inject } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
+import { MatButton } from '@angular/material/button';
+import { ErrorStateMatcher, MatOption } from '@angular/material/core';
+import {
+  MAT_DIALOG_DATA,
+  MatDialogActions,
+  MatDialogContent,
+  MatDialogRef,
+  MatDialogTitle,
+} from '@angular/material/dialog';
+import { MatError, MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatSelect } from '@angular/material/select';
 import { NewUser, UserRole } from '../../core/models/models';
 import { t } from '../../core/i18n/t';
 import {
@@ -21,7 +32,19 @@ export interface NewUserData {
 /** The New User dialog: a name, a password typed twice, and a role. Closes with the user to add, or nothing. */
 @Component({
   selector: 'app-new-user-dialog',
-  imports: [ReactiveFormsModule],
+  imports: [
+    ReactiveFormsModule,
+    MatDialogTitle,
+    MatDialogContent,
+    MatDialogActions,
+    MatFormField,
+    MatLabel,
+    MatError,
+    MatInput,
+    MatSelect,
+    MatOption,
+    MatButton,
+  ],
   templateUrl: './new-user-dialog.html',
   styleUrl: './dialog.scss',
 })
@@ -31,6 +54,10 @@ export class NewUserDialog {
   private readonly data = inject<NewUserData>(MAT_DIALOG_DATA);
   protected readonly limits = { min: NAME_MIN, max: NAME_MAX, password: PASSWORD_MIN };
   protected readonly roles: UserRole[] = ['GUEST', 'ADMIN'];
+  /** The second password shows as wrong when it doesn't match the first (an error of the form, not of the field). */
+  protected readonly confirmMatcher: ErrorStateMatcher = {
+    isErrorState: () => this.error('confirm') !== null,
+  };
 
   protected readonly form = inject(FormBuilder).nonNullable.group(
     {

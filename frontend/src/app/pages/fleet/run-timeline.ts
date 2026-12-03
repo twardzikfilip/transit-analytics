@@ -4,6 +4,7 @@ import { hostWidth } from '../../shared/host-width';
 import { hourRange } from '../routes/format';
 import { TimelineRow } from './fleet-format';
 import { t as tr } from '../../core/i18n/t';
+import { Legend, LegendItem } from '../../shared/ui';
 
 const ROW = 26;
 const BAR = 12;
@@ -25,14 +26,17 @@ interface Hover {
  */
 @Component({
   selector: 'app-run-timeline',
+  imports: [Legend, LegendItem],
   template: `
-    <ul class="legend">
-      <li>
+    <app-legend class="legend">
+      <app-legend-item shape="none">
         <span class="swatch" style="background: var(--lightblue-bkm)"></span
         >{{ tr('fleet.legendRun') }}
-      </li>
-      <li><span class="swatch dashed"></span>{{ tr('fleet.legendBreak') }}</li>
-    </ul>
+      </app-legend-item>
+      <app-legend-item shape="none"
+        ><span class="swatch dashed"></span>{{ tr('fleet.legendBreak') }}</app-legend-item
+      >
+    </app-legend>
     <div class="plot">
       <svg
         [attr.viewBox]="'0 0 ' + width() + ' ' + height()"

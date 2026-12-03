@@ -30,7 +30,16 @@ import {
   shareText,
   signedDelay,
 } from './trip-kinds';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { MatAutocomplete, MatAutocompleteTrigger } from '@angular/material/autocomplete';
+import { MatButton } from '@angular/material/button';
+import { MatCard } from '@angular/material/card';
+import { MatOption, MatRipple } from '@angular/material/core';
+import { MatFormField } from '@angular/material/form-field';
+import { MatInput } from '@angular/material/input';
+import { MatSelect } from '@angular/material/select';
+import { MatTableModule } from '@angular/material/table';
+import { MatTooltip } from '@angular/material/tooltip';
+import { Card, Collapsible, Loading, PageHeader, StatTile, Tag, TileGrid } from '../../shared/ui';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 import { phrasesText } from '../../shared/i18n/phrases';
@@ -59,7 +68,31 @@ export function refreshes(w: TimeWindow): boolean {
  */
 @Component({
   selector: 'app-trip-anomalies',
-  imports: [AssumedTimetable, RouteBadge, Skeleton, LocalDatePipe, TimeWindowPicker, PathMap],
+  imports: [
+    AssumedTimetable,
+    RouteBadge,
+    Loading,
+    LocalDatePipe,
+    TimeWindowPicker,
+    PathMap,
+    Card,
+    Collapsible,
+    PageHeader,
+    StatTile,
+    Tag,
+    TileGrid,
+    MatButton,
+    MatCard,
+    MatRipple,
+    MatTooltip,
+    MatFormField,
+    MatInput,
+    MatSelect,
+    MatOption,
+    MatAutocomplete,
+    MatAutocompleteTrigger,
+    MatTableModule,
+  ],
   templateUrl: './trip-anomalies.html',
   styleUrl: './trip-anomalies.scss',
 })
@@ -133,6 +166,16 @@ export class TripAnomalies {
   protected readonly stoodLabel = stoodLabel;
   protected readonly abnormalCount = abnormalCount;
   protected readonly firstRoutes = FIRST_ROUTES;
+  protected readonly byLineColumns = [
+    'route',
+    'judged',
+    'completed',
+    ...this.kinds.map((k) => k.key),
+  ];
+  protected readonly tripColumns = ['kind', 'route', 'trip', 'bus', 'seen', 'delay', 'what'];
+  protected readonly trackTrip = (_: number, trip: AbnormalTrip) =>
+    trip.tripId + trip.scheduledDeparture;
+  protected readonly hasDetour = (_: number, trip: AbnormalTrip) => trip.detourPath.length > 0;
 
   constructor() {
     // Load the window; short windows again every minute.

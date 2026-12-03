@@ -4,12 +4,12 @@
   role="region"
   [attr.aria-label]="t('corridors.mapLabel', { mode: t('corridors.mode.' + mode()) })"
 ></div>
-<div class="legend inset">
+<app-legend inset>
   <span class="muted">{{ t('corridors.legend') }}</span>
   @if (mode() === 'width') {
     @for (w of widthSamples(); track w.value) {
-      <span class="item">
-        <svg [attr.width]="28" [attr.height]="maxWidth + 2" aria-hidden="true">
+      <app-legend-item shape="none" class="item">
+        <svg legend-glyph [attr.width]="28" [attr.height]="maxWidth + 2" aria-hidden="true">
           <line
             x1="2"
             x2="26"
@@ -19,14 +19,11 @@
           />
         </svg>
         {{ w.value }}
-      </span>
+      </app-legend-item>
     }
   } @else {
     @for (c of classes(); track c.from) {
-      <span class="item">
-        <span class="swatch" [style.background]="c.color"></span>
-        {{ c.from }}–{{ c.to }}
-      </span>
+      <app-legend-item class="item" [color]="c.color">{{ c.from }}–{{ c.to }}</app-legend-item>
     }
   }
-</div>
+</app-legend>

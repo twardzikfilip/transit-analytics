@@ -1,14 +1,18 @@
-<ul class="legend" aria-hidden="true">
+<app-legend class="legend" aria-hidden="true">
   @if (band(); as b) {
-    <li><span class="swatch band" [style.background]="b.color"></span>{{ b.label }}</li>
+    <app-legend-item shape="none"
+      ><span class="swatch band" [style.background]="b.color"></span>{{ b.label }}</app-legend-item
+    >
   }
   @for (s of series(); track s.label) {
-    <li><span class="swatch line" [style.background]="s.color"></span>{{ s.label }}</li>
+    <app-legend-item shape="none"
+      ><span class="swatch line" [style.background]="s.color"></span>{{ s.label }}</app-legend-item
+    >
   }
   @for (r of refs(); track r.label) {
-    <li><span class="swatch ref"></span>{{ r.label }}</li>
+    <app-legend-item shape="none"><span class="swatch ref"></span>{{ r.label }}</app-legend-item>
   }
-</ul>
+</app-legend>
 
 <div class="plot">
   <svg

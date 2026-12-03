@@ -8,6 +8,7 @@ import { leafletHost, paneRenderer } from '../../shared/map/leaflet-host';
 import { rings } from '../../shared/map/shapes';
 import { BOUNDARY_STYLES, COVERAGE_STYLE, INK } from '../../shared/palette';
 import { t } from '../../core/i18n/t';
+import { Legend, LegendItem } from '../../shared/ui';
 
 /**
  * Panes, bottom to top: the covered area (one see-through layer, so overlaps don't darken), woods, the Biała valley,
@@ -22,6 +23,7 @@ const PANES = { covered: 410, woods: 420, valley: 425, border: 430, stops: 440 }
  */
 @Component({
   selector: 'app-coverage-map',
+  imports: [Legend, LegendItem],
   template: `
     <div
       #map
@@ -29,22 +31,27 @@ const PANES = { covered: 410, woods: 420, valley: 425, border: 430, stops: 440 }
       role="region"
       [attr.aria-label]="t('coverage.mapLabel', { m: radius() })"
     ></div>
-    <ul class="legend">
-      <li><span class="swatch covered"></span>{{ t('coverage.legendWithin', { m: radius() }) }}</li>
-      <li>
+    <app-legend class="legend">
+      <app-legend-item shape="none"
+        ><span class="swatch covered"></span
+        >{{ t('coverage.legendWithin', { m: radius() }) }}</app-legend-item
+      >
+      <app-legend-item shape="none">
         <span class="swatch" [style.background]="forestSwatch" [style.border]="forestBorder"></span
         >{{ t('coverage.woods') }}
-      </li>
-      <li>
+      </app-legend-item>
+      <app-legend-item shape="none">
         <span class="swatch" [style.background]="valleySwatch" [style.border]="valleyBorder"></span
         >{{ t('coverage.valley') }}
-      </li>
-      <li>
+      </app-legend-item>
+      <app-legend-item shape="none">
         <span class="line-swatch" [style.border-top-color]="border.color"></span
         >{{ t(border.label) }}
-      </li>
-      <li><span class="dot"></span>{{ t('coverage.stop') }}</li>
-    </ul>
+      </app-legend-item>
+      <app-legend-item shape="none"
+        ><span class="dot"></span>{{ t('coverage.stop') }}</app-legend-item
+      >
+    </app-legend>
   `,
   styles: `
     :host {

@@ -4,6 +4,11 @@
   gap: 0.75rem;
 }
 
+/* The blocks' own margins give way to the column's gap. */
+:host > * {
+  margin: 0;
+}
+
 .intro,
 .summary {
   margin: 0;
@@ -16,16 +21,8 @@
 .maps {
   display: grid;
   gap: 0.75rem;
-}
 
-.map-card {
-  padding: 0;
-  overflow: hidden;
-
-  h2 {
+  app-card {
     margin: 0;
-    padding: 0.6rem 1rem;
-    font-size: 0.95rem;
-    font-weight: 600;
   }
 }

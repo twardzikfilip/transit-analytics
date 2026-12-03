@@ -1,3 +1,4 @@
+import { MatTableModule } from '@angular/material/table';
 import { Component, computed, input, output } from '@angular/core';
 import { DelayRouteStretch } from '../../core/models/models';
 import { changeClass, lateOrEarlyText, signedChange } from './delay-scale';
@@ -26,74 +27,94 @@ export function activeHours(stretches: DelayRouteStretch[]): number[] {
  */
 @Component({
   selector: 'app-route-heatmap',
+  imports: [MatTableModule],
   template: `
-    <div class="data-table-wrap">
-      <table class="data-table heatmap">
-        <thead>
-          <tr>
-            <th>{{ t('delayGen.col.stretch') }}</th>
-            <th class="num" [title]="t('delayGen.heat.averageTitle')">
-              {{ t('delayGen.heat.average') }}
-            </th>
-            <th class="num" [title]="t('delayGen.heat.p90Title')">{{ t('delayGen.heat.p90') }}</th>
-            <th class="num" [title]="t('delayGen.heat.over1Title')">
-              {{ t('delayGen.heat.over1') }}
-            </th>
-            @for (h of hours(); track h) {
-              <th class="hour" [title]="h + ':00–' + (h + 1) + ':00'">{{ h }}</th>
-            }
-          </tr>
-        </thead>
-        <tbody>
-          @for (s of stretches(); track s.from + s.to; let i = $index) {
-            <tr
-              [class.selected]="selected() === i"
-              [attr.aria-selected]="selected() === i"
-              tabindex="0"
-              (click)="choose.emit(i)"
-              (keydown.enter)="choose.emit(i)"
+    <div class="scroll">
+      <table mat-table class="heatmap" [dataSource]="stretches()" [trackBy]="trackStretch">
+        <ng-container matColumnDef="stretch">
+          <th mat-header-cell *matHeaderCellDef>{{ t('delayGen.col.stretch') }}</th>
+          <td mat-cell *matCellDef="let s" class="stretch">
+            {{ s.from }} <span class="muted">→</span> {{ s.to }}
+            <div class="muted note">
+              {{
+                t('delayGen.heat.note', {
+                  buses: s.runs,
+                  leaving: lateOrEarlyText(s.delayBefore),
+                  median: signed(s.medianSeconds),
+                })
+              }}
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="average">
+          <th
+            mat-header-cell
+            *matHeaderCellDef
+            class="num"
+            [title]="t('delayGen.heat.averageTitle')"
+          >
+            {{ t('delayGen.heat.average') }}
+          </th>
+          <td mat-cell *matCellDef="let s" class="num">
+            <span
+              class="chip"
+              [style.background]="color(s.meanSeconds)"
+              [class.light-text]="darkCell(s.meanSeconds)"
+              >{{ signed(s.meanSeconds) }}</span
             >
-              <td class="stretch">
-                {{ s.from }} <span class="muted">→</span> {{ s.to }}
-                <div class="muted note">
-                  {{
-                    t('delayGen.heat.note', {
-                      buses: s.runs,
-                      leaving: lateOrEarlyText(s.delayBefore),
-                      median: signed(s.medianSeconds),
-                    })
-                  }}
-                </div>
-              </td>
-              <td class="num">
-                <span
-                  class="chip"
-                  [style.background]="color(s.meanSeconds)"
-                  [class.light-text]="darkCell(s.meanSeconds)"
-                  >{{ signed(s.meanSeconds) }}</span
-                >
-              </td>
-              <td class="num">{{ signed(s.p90Seconds) }}</td>
-              <td class="num">{{ wholePercent(s.gainingShare) }}</td>
-              @for (h of hours(); track h) {
-                @if (s.byHour[h]; as v) {
-                  <td
-                    class="cell"
-                    [style.background]="color(v)"
-                    [class.light-text]="darkCell(v)"
-                    [title]="h + ':00–' + (h + 1) + ':00: ' + signed(v) + ' per bus'"
-                  >
-                    {{ cellText(v) }}
-                  </td>
-                } @else if (s.byHour[h] === 0) {
-                  <td class="cell" [style.background]="color(0)">0</td>
-                } @else {
-                  <td class="cell empty"></td>
-                }
-              }
-            </tr>
-          }
-        </tbody>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="p90">
+          <th mat-header-cell *matHeaderCellDef class="num" [title]="t('delayGen.heat.p90Title')">
+            {{ t('delayGen.heat.p90') }}
+          </th>
+          <td mat-cell *matCellDef="let s" class="num">{{ signed(s.p90Seconds) }}</td>
+        </ng-container>
+        <ng-container matColumnDef="over1">
+          <th mat-header-cell *matHeaderCellDef class="num" [title]="t('delayGen.heat.over1Title')">
+            {{ t('delayGen.heat.over1') }}
+          </th>
+          <td mat-cell *matCellDef="let s" class="num">{{ wholePercent(s.gainingShare) }}</td>
+        </ng-container>
+        @for (h of hours(); track h) {
+          <ng-container [matColumnDef]="'h' + h">
+            <th
+              mat-header-cell
+              *matHeaderCellDef
+              class="hour"
+              [title]="h + ':00–' + (h + 1) + ':00'"
+            >
+              {{ h }}
+            </th>
+            <td
+              mat-cell
+              *matCellDef="let s"
+              class="cell"
+              [class.empty]="s.byHour[h] === null || s.byHour[h] === undefined"
+              [style.background]="
+                s.byHour[h] === null || s.byHour[h] === undefined ? null : color(s.byHour[h])
+              "
+              [class.light-text]="!!s.byHour[h] && darkCell(s.byHour[h])"
+              [attr.title]="
+                s.byHour[h]
+                  ? h + ':00–' + (h + 1) + ':00: ' + signed(s.byHour[h]) + ' per bus'
+                  : null
+              "
+            >
+              {{ s.byHour[h] ? cellText(s.byHour[h]) : s.byHour[h] === 0 ? '0' : '' }}
+            </td>
+          </ng-container>
+        }
+        <tr mat-header-row *matHeaderRowDef="columns()"></tr>
+        <tr
+          mat-row
+          *matRowDef="let s; columns: columns(); let i = index"
+          [class.selected]="selected() === i"
+          [attr.aria-selected]="selected() === i"
+          tabindex="0"
+          (click)="choose.emit(i)"
+          (keydown.enter)="choose.emit(i)"
+        ></tr>
       </table>
     </div>
   `,
@@ -124,8 +145,12 @@ export function activeHours(stretches: DelayRouteStretch[]): number[] {
       font-size: 0.8rem;
     }
 
-    th.hour,
-    td.cell {
+    .scroll {
+      overflow-x: auto;
+    }
+
+    th.mat-mdc-header-cell.hour,
+    td.mat-mdc-cell.cell {
       width: 2rem;
       padding: 0.35rem 0.1rem;
       text-align: center;
@@ -134,12 +159,12 @@ export function activeHours(stretches: DelayRouteStretch[]): number[] {
       color: #1f2933;
     }
 
-    td.cell {
+    td.mat-mdc-cell.cell {
       border-bottom: 1px solid var(--surface);
       border-right: 1px solid var(--surface);
     }
 
-    td.cell.empty {
+    td.mat-mdc-cell.cell.empty {
       background: transparent;
     }
 
@@ -165,6 +190,14 @@ export class RouteHeatmap {
   readonly choose = output<number>();
 
   protected readonly hours = computed(() => activeHours(this.stretches()));
+  protected readonly columns = computed(() => [
+    'stretch',
+    'average',
+    'p90',
+    'over1',
+    ...this.hours().map((h) => 'h' + h),
+  ]);
+  protected readonly trackStretch = (_: number, s: DelayRouteStretch) => s.from + s.to;
   protected readonly signed = signedChange;
   /** A share in whole percent, "42%". */
   protected readonly wholePercent = (share: number) => percent(share, { digits: 0 });

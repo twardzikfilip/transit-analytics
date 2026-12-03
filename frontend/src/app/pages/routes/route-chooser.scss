@@ -46,14 +46,10 @@ table.lines {
   align-items: center;
   gap: 0.4rem 1rem;
   margin: 0;
-  padding: 0;
-  list-style: none;
+  padding: 0.6rem 0 0;
   font-size: 0.85rem;
 
-  li {
-    display: flex;
-    align-items: center;
-    gap: 0.4rem;
+  app-legend-item {
     cursor: help;
   }
 
@@ -72,6 +68,11 @@ table.lines {
  * selected line gets a ring, so the fill keeps telling its capacity.
  */
 .chip {
+  /* Material's ripple stays inside the label. */
+  position: relative;
+  overflow: hidden;
+  font: inherit;
+  cursor: pointer;
   min-width: 2.6rem;
   padding: 0.3rem 0.5rem;
   border: 1.5px solid var(--chip-color);

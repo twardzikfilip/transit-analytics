@@ -1,3 +1,4 @@
+import { MatCard } from '@angular/material/card';
 import { Component, computed, input } from '@angular/core';
 import { RouteDetail, TimePeriod, VariantKind } from '../../core/models/models';
 import { regularityGrade, regularityMeaning } from '../../shared/regularity';
@@ -21,7 +22,7 @@ export interface RouteRegularity {
  */
 @Component({
   selector: 'app-variant-tiles',
-  imports: [LocalNumberPipe],
+  imports: [LocalNumberPipe, MatCard],
   templateUrl: './variant-tiles.html',
   styleUrl: './variant-tiles.scss',
 })

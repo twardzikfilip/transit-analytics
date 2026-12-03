@@ -1,92 +1,93 @@
-<div class="list-filters">
-  <label>
-    {{ t('timetable.search') }}
+<app-filter-bar>
+  <mat-form-field appearance="outline">
+    <mat-label>{{ t('timetable.search') }}</mat-label>
     <input
+      matInput
       type="search"
       [placeholder]="t('timetable.nameOrCode')"
-      [value]="query.get('q')"
+      [value]="query.get('q') ?? ''"
       (input)="onSearch($any($event.target).value)"
     />
-  </label>
-  <label>
-    {{ t('timetable.zone') }}
-    <select
-      [value]="query.get('zoneId')"
-      (change)="query.setFilters({ zoneId: $any($event.target).value })"
+  </mat-form-field>
+  <mat-form-field appearance="outline">
+    <mat-label>{{ t('timetable.zone') }}</mat-label>
+    <mat-select
+      class="zone"
+      [value]="query.get('zoneId') ?? ''"
+      (selectionChange)="query.setFilters({ zoneId: $event.value })"
     >
-      <option value="">{{ t('timetable.allZones') }}</option>
-      <option value="1">{{ t('timetable.zoneX', { n: 1 }) }}</option>
-      <option value="2">{{ t('timetable.zoneX', { n: 2 }) }}</option>
-    </select>
-  </label>
-</div>
+      <mat-option value="">{{ t('timetable.allZones') }}</mat-option>
+      <mat-option value="1">{{ t('timetable.zoneX', { n: 1 }) }}</mat-option>
+      <mat-option value="2">{{ t('timetable.zoneX', { n: 2 }) }}</mat-option>
+    </mat-select>
+  </mat-form-field>
+</app-filter-bar>
 
-<div class="card data-table-wrap">
-  <table class="data-table" [class.loading]="loading()">
-    <thead>
-      <tr>
-        <th class="index">#</th>
-        <th>{{ t('timetable.code') }}</th>
-        <th>{{ t('timetable.name') }}</th>
-        <th>{{ t('timetable.zone') }}</th>
-        <th>{{ t('timetable.feed') }}</th>
-        <th>{{ t('timetable.location') }}</th>
-        <th></th>
-      </tr>
-    </thead>
-    <tbody>
-      @for (stop of stops(); track stop.id; let i = $index) {
-        <tr>
-          <td class="index">{{ index(i) }}</td>
-          <td class="num">{{ stop.code ?? '—' }}</td>
-          <td>{{ stop.name }}</td>
-          <td>{{ stop.zoneId ?? '—' }}</td>
-          <td>{{ feedName(stop.feed) }}</td>
-          <td class="num">
-            @if (stop.latitude !== null && stop.longitude !== null) {
-              <a
-                [href]="
-                  'https://www.openstreetmap.org/?mlat=' +
-                  stop.latitude +
-                  '&mlon=' +
-                  stop.longitude +
-                  '#map=18/' +
-                  stop.latitude +
-                  '/' +
-                  stop.longitude
-                "
-                target="_blank"
-                rel="noopener"
-                >{{ stop.latitude | number: '1.5-5' }}, {{ stop.longitude | number: '1.5-5' }} ↗</a
-              >
-            } @else {
-              —
-            }
-          </td>
-          <td class="num">
-            <a [routerLink]="['/stop-times']" [queryParams]="{ stopId: stop.id }">{{
-              t('timetable.departures')
-            }}</a>
-          </td>
-        </tr>
-      } @empty {
-        <tr>
-          <td colspan="6" class="muted">
-            @if (loading()) {
-              <app-skeleton [count]="10" [label]="t('timetable.loadingStops')" />
-            } @else {
-              {{
-                t(
-                  query.get('q') || query.get('zoneId')
-                    ? 'timetable.noStopsMatch'
-                    : 'timetable.noStopsYet'
-                )
-              }}
-            }
-          </td>
-        </tr>
-      }
-    </tbody>
+<app-table-card
+  [rows]="stops().length"
+  [loading]="loading()"
+  [loadingLabel]="t('timetable.loadingStops')"
+  [empty]="
+    t(query.get('q') || query.get('zoneId') ? 'timetable.noStopsMatch' : 'timetable.noStopsYet')
+  "
+>
+  <table mat-table [dataSource]="stops()" [trackBy]="trackById">
+    <ng-container matColumnDef="index">
+      <th mat-header-cell *matHeaderCellDef class="index">#</th>
+      <td mat-cell *matCellDef="let stop; let i = index" class="index">{{ index(i) }}</td>
+    </ng-container>
+    <ng-container matColumnDef="code">
+      <th mat-header-cell *matHeaderCellDef>{{ t('timetable.code') }}</th>
+      <td mat-cell *matCellDef="let stop" class="num">{{ stop.code ?? '—' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="name">
+      <th mat-header-cell *matHeaderCellDef>{{ t('timetable.name') }}</th>
+      <td mat-cell *matCellDef="let stop">{{ stop.name }}</td>
+    </ng-container>
+    <ng-container matColumnDef="zone">
+      <th mat-header-cell *matHeaderCellDef>{{ t('timetable.zone') }}</th>
+      <td mat-cell *matCellDef="let stop">{{ stop.zoneId ?? '—' }}</td>
+    </ng-container>
+    <ng-container matColumnDef="feed">
+      <th mat-header-cell *matHeaderCellDef>{{ t('timetable.feed') }}</th>
+      <td mat-cell *matCellDef="let stop">{{ feedName(stop.feed) }}</td>
+    </ng-container>
+    <ng-container matColumnDef="location">
+      <th mat-header-cell *matHeaderCellDef>{{ t('timetable.location') }}</th>
+      <td mat-cell *matCellDef="let stop" class="num">
+        @if (stop.latitude !== null && stop.longitude !== null) {
+          <a
+            [href]="
+              'https://www.openstreetmap.org/?mlat=' +
+              stop.latitude +
+              '&mlon=' +
+              stop.longitude +
+              '#map=18/' +
+              stop.latitude +
+              '/' +
+              stop.longitude
+            "
+            target="_blank"
+            rel="noopener"
+            >{{ stop.latitude | number: '1.5-5' }}, {{ stop.longitude | number: '1.5-5' }} ↗</a
+          >
+        } @else {
+          —
+        }
+      </td>
+    </ng-container>
+    <ng-container matColumnDef="departures">
+      <th mat-header-cell *matHeaderCellDef>
+        <span class="sr-only">{{ t('timetable.departures') }}</span>
+      </th>
+      <td mat-cell *matCellDef="let stop" class="num">
+        <a [routerLink]="['/stop-times']" [queryParams]="{ stopId: stop.id }">{{
+          t('timetable.departures')
+        }}</a>
+      </td>
+    </ng-container>
+    <tr mat-header-row *matHeaderRowDef="columns"></tr>
+    <tr mat-row *matRowDef="let row; columns: columns"></tr>
   </table>
-</div>
+</app-table-card>
 <app-pager [page]="page()" noun="pager.stops" (pageChange)="query.setPage($event)" />

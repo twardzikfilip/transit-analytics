@@ -1,36 +1,36 @@
 <div class="search">
-  <label>
-    {{ t('fleet.findBus') }}
+  <mat-form-field appearance="outline" subscriptSizing="dynamic">
+    <mat-label>{{ t('fleet.findBus') }}</mat-label>
     <input
+      matInput
       type="search"
-      role="combobox"
-      aria-autocomplete="list"
-      aria-controls="vehicle-matches"
-      [attr.aria-expanded]="searchOpen() && matches().length > 0"
       [placeholder]="t('fleet.searchPlaceholder')"
       [value]="search()"
-      (input)="search.set($any($event.target).value); searchOpen.set(true)"
-      (focus)="searchOpen.set(true)"
-      (keydown.enter)="chooseFirst()"
-      (keydown.escape)="searchOpen.set(false)"
+      [matAutocomplete]="buses"
+      (input)="search.set($any($event.target).value)"
+      (keydown.enter)="!panelOpen() && chooseFirst()"
     />
-  </label>
-  @if (searchOpen() && matches().length) {
-    <ul id="vehicle-matches" class="matches card" role="listbox">
+    <mat-autocomplete
+      #buses="matAutocomplete"
+      class="vehicle-matches"
+      [autoActiveFirstOption]="true"
+      (optionSelected)="pick($event.option.value)"
+    >
       @for (u of matches(); track trackUsage(u)) {
-        <li role="option" [attr.aria-selected]="false">
-          <button type="button" (click)="pick(u.vehicle.id)">
+        <mat-option [value]="u.vehicle.id">
+          <span class="match">
             <strong>{{ u.vehicle.number }}</strong>
             <span class="muted"
               >{{ u.vehicle.model ?? t('fleet.modelUnknownLower') }} ·
               {{ u.vehicle.agency ?? '—' }}</span
             >
             <span class="num">{{ t('fleet.hours', { n: decimal(u.hours) }) }}</span>
-          </button>
-        </li>
+          </span>
+        </mat-option>
       }
-    </ul>
-  } @else if (searchOpen() && search().trim()) {
+    </mat-autocomplete>
+  </mat-form-field>
+  @if (search().trim() && !matches().length) {
     <p class="muted">{{ t('fleet.noMatch', { q: search() }) }}</p>
   }
 </div>

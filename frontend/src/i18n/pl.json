@@ -32,7 +32,8 @@
     "backToFleet": "Wróć do przeglądu taboru",
     "cityRail": "Kolej Miejska",
     "cityRailCurrent": "Stan obecny",
-    "cityRailProposal": "Propozycja nr 1"
+    "cityRailProposal": "Propozycja nr 1",
+    "subpages": "{{name}}: strony"
   },
   "titles": {
     "home": "Start",
@@ -119,7 +120,8 @@
     "notAllowed": "Brak dostępu ({{status}})",
     "notFound": "Nie znaleziono ({{status}})",
     "refused": "Żądanie odrzucone ({{status}})",
-    "serverError": "Błąd serwera ({{status}})"
+    "serverError": "Błąd serwera ({{status}})",
+    "close": "Zamknij"
   },
   "common": {
     "days": {
@@ -153,7 +155,8 @@
     "someOperators": "{{count}} z {{total}} przewoźników",
     "operatorsToInclude": "Uwzględnieni przewoźnicy",
     "noOperators": "Brak przewoźników do wyboru.",
-    "selectAll": "Zaznacz wszystkich"
+    "selectAll": "Zaznacz wszystkich",
+    "operators": "Przewoźnicy"
   },
   "pager": {
     "first": "Pierwsza strona",
@@ -939,7 +942,8 @@
     "assumed": {
       "tag": "Rozkład zakładany",
       "note": "{{operator}}, {{from}} – {{to}}: brak opublikowanego rozkładu na te dni. Przyjęto te same dni tygodnia z ostatniego znanego tygodnia (w święta: niedzielę), więc kursy i opóźnienia mogą być błędne."
-    }
+    },
+    "filters": "Filtry"
   },
   "sources": {
     "col": {

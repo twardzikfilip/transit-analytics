@@ -129,18 +129,18 @@ const LOADING: [string, Type<unknown>, Record<string, unknown>, Record<string, s
 
 describe('Pages while they load', () => {
   for (const [name, page, state, path] of LOADING) {
-    it(`${name}: shows skeletons shaped like what is coming, announced as loading`, () => {
+    it(`${name}: shows a loading bar in the space of what is coming, announced as loading`, () => {
       useSvgMaps();
       const { el } = renderPage(page, state, {}, [], path);
-      const skeletons = [...el.querySelectorAll('app-skeleton')];
-      expect(skeletons.length, 'skeletons').toBeGreaterThan(0);
-      expect(skeletons[0].getAttribute('role')).toBe('status');
-      expect(skeletons[0].getAttribute('aria-busy')).toBe('true');
-      expect(skeletons[0].querySelector('ngx-skeleton-loader')).not.toBeNull();
+      const bars = [...el.querySelectorAll('app-loading')];
+      expect(bars.length, 'loading bars').toBeGreaterThan(0);
+      expect(bars[0].getAttribute('role')).toBe('status');
+      expect(bars[0].getAttribute('aria-busy')).toBe('true');
+      expect(bars[0].querySelector('mat-progress-bar')).not.toBeNull();
     });
   }
 
-  it("doesn't show skeletons once loading is over, even without data (a failure is a toast)", () => {
+  it("doesn't show a loading bar once loading is over, even without data (a failure is a toast)", () => {
     const { el } = renderPage(
       Fleet,
       stateAfter(
@@ -149,6 +149,6 @@ describe('Pages while they load', () => {
         FleetActions.failure({ error: 'Down' }),
       ),
     );
-    expect(el.querySelector('app-skeleton')).toBeNull();
+    expect(el.querySelector('app-loading')).toBeNull();
   });
 });

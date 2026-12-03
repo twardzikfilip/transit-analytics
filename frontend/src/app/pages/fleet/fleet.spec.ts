@@ -1,3 +1,6 @@
+import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { TestBed } from '@angular/core/testing';
 import {
   ActivatedRouteSnapshot,
@@ -302,8 +305,8 @@ describe('Fleet page', () => {
   const URL = { from: '2026-11-10T12:00', to: '2026-11-17T12:00' };
   const WINDOW = { from: new Date(URL.from).toISOString(), to: new Date(URL.to).toISOString() };
 
-  it('loads the window and operators in the URL and shows the tiles and every bus', () => {
-    const { el, store } = renderPage(
+  it('loads the window and operators in the URL and shows the tiles and every bus', async () => {
+    const { el, store, fixture } = renderPage(
       Fleet,
       stateAfter(fleetFeature, FleetActions.loaded({ report: report() })),
       { ...URL, agency: 'BKM' },
@@ -344,10 +347,13 @@ describe('Fleet page', () => {
     expect(order).toEqual(['DIV', 'APP-TIME-WINDOW']);
     expect(el.querySelector('.detail')).toBeNull();
     expect(TestBed.inject(PageBack).link()).toBeNull();
-    expect(text(el.querySelector('app-agency-picker'))).toContain('BKM');
+    const operators = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatSelectHarness.with({ selector: 'app-agency-picker mat-select' }),
+    );
+    expect(await operators.getValueText()).toBe('BKM');
   });
 
-  it('searches for a bus and shows it, loading it for the window', () => {
+  it('searches for a bus and shows it, loading it for the window', async () => {
     const { el, fixture, render } = renderPage(
       Fleet,
       stateAfter(fleetFeature, FleetActions.loaded({ report: report() })),
@@ -357,22 +363,26 @@ describe('Fleet page', () => {
       .spyOn(fixture.debugElement.injector.get(Router), 'navigate')
       .mockResolvedValue(true);
     const input = el.querySelector('.search input') as HTMLInputElement;
-    input.value = 'lion';
-    input.dispatchEvent(new Event('input'));
-    render();
-    const options = [...el.querySelectorAll('.matches button')];
-    expect(options.map(text)).toEqual(['1230MAN Lion’s City · BKM4.0 h']);
-    (options[0] as HTMLButtonElement).click();
+    const search =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(MatAutocompleteHarness);
+    await search.enterText('lion');
+    const options = await search.getOptions();
+    expect(await Promise.all(options.map((o) => o.getText()))).toEqual([
+      '1230MAN Lion’s City · BKM4.0 h',
+    ]);
+    await options[0].click();
     // Its own page, in the same window.
     const opened = (id: number) => [['/vehicles', id], { queryParamsHandling: 'preserve' }];
     expect(navigate).toHaveBeenLastCalledWith(...opened(2));
 
-    input.value = 'nothing';
-    input.dispatchEvent(new Event('input'));
+    await search.clear();
+    await search.enterText('nothing');
     render();
     expect(text(el.querySelector('.search'))).toContain('No bus matches “nothing”.');
-    input.value = '230';
-    input.dispatchEvent(new Event('input'));
+    // Enter, the suggestions closed: the best match.
+    await search.clear();
+    await search.enterText('230');
+    await search.blur();
     input.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter' }));
     expect(navigate).toHaveBeenLastCalledWith(...opened(1));
 
@@ -484,16 +494,13 @@ describe('Fleet page', () => {
       `Bus 230: standing still, ${localTime('2026-11-16T07:10:00Z')}–${localTime('2026-11-16T07:44:00Z')}`,
     );
     expect(parseFloat(bars[0].style.left)).toBeLessThan(parseFloat(bars[1].style.left));
-    expect([...story()!.querySelectorAll('app-incident-timeline .legend li')].map(text)).toEqual([
-      'On the trip',
-      'Standing still',
-      'On its way, no brigade',
-      'On the brigade',
-    ]);
+    expect(
+      [...story()!.querySelectorAll('app-incident-timeline .legend app-legend-item')].map(text),
+    ).toEqual(['On the trip', 'Standing still', 'On its way, no brigade', 'On the brigade']);
     expect(story()!.querySelectorAll('.tick').length).toBeGreaterThan(1);
     // Both buses on a map: the replaced one in orange, ringed where last seen; the other in blue.
     const map = story()!.querySelector('app-path-map')!;
-    expect([...map.querySelectorAll('.legend li')].map(text)).toEqual([
+    expect([...map.querySelectorAll('.legend app-legend-item')].map(text)).toEqual([
       'Bus 230 (replaced)',
       'Bus 412 (took over)',
     ]);
@@ -606,7 +613,7 @@ describe('Fleet page', () => {
       ),
       URL,
     );
-    // The progress bar and skeletons tell it loads; no text.
+    // The progress bars tell it loads; no text.
     expect(text(el)).not.toContain('Loading');
     expect(text(el.querySelector('.tile .mini-list'))).toBe('No bus in service in this window.');
     expect(text(el)).toContain('No buses.');

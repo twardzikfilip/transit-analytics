@@ -47,7 +47,9 @@ import {
   ROUTE_KIND_COLORS,
   VARIANT_COLORS,
 } from '../../shared/palette';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { MatButton } from '@angular/material/button';
+import { MatTableModule } from '@angular/material/table';
+import { Card, Collapsible, Legend, LegendItem, Loading, PageHeader } from '../../shared/ui';
 import { LocalDatePipe, LocalNumberPipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 import { decimal, int } from '../../shared/format/number';
@@ -65,7 +67,7 @@ export const RARE_SHARE = 0.05;
 @Component({
   selector: 'app-routes',
   imports: [
-    Skeleton,
+    Loading,
     RouterLink,
     LocalDatePipe,
     LocalNumberPipe,
@@ -76,11 +78,19 @@ export const RARE_SHARE = 0.05;
     BrigadeTimeline,
     EndStops,
     RouteVehiclesSection,
+    Card,
+    Collapsible,
+    Legend,
+    LegendItem,
+    PageHeader,
+    MatButton,
+    MatTableModule,
   ],
   templateUrl: './routes.html',
   styleUrl: './routes.scss',
 })
 export class RoutesPage {
+  protected readonly recordedColumns = ['towards', 'fromTo', 'driven', 'length', 'lastDriven'];
   protected readonly t = t;
   protected readonly operatorLogo = operatorLogo;
   protected readonly int = int;

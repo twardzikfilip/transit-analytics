@@ -15,7 +15,13 @@ import {
 } from '../../shared/time-window/time-window';
 import { approachText, hourText, routesText, lostTime, nearText, waitText } from './hotspot-format';
 import { HotspotMap } from './hotspot-map';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { MatButton } from '@angular/material/button';
+import { MatOption } from '@angular/material/core';
+import { MatFormField } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatTableModule } from '@angular/material/table';
+import { Card, Collapsible, Loading, PageHeader } from '../../shared/ui';
+import { Hotspot } from '../../core/models/models';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 import { decimal } from '../../shared/format/number';
@@ -31,11 +37,37 @@ export const FIRST_ROWS = 25;
  */
 @Component({
   selector: 'app-hotspots',
-  imports: [Skeleton, LocalDatePipe, HotspotMap, TimeWindowPicker],
+  imports: [
+    Loading,
+    LocalDatePipe,
+    HotspotMap,
+    TimeWindowPicker,
+    Card,
+    Collapsible,
+    PageHeader,
+    MatButton,
+    MatFormField,
+    MatSelect,
+    MatOption,
+    MatTableModule,
+  ],
   templateUrl: './hotspots.html',
   styleUrl: './hotspots.scss',
 })
 export class Hotspots {
+  protected readonly columns = [
+    'id',
+    'near',
+    'lost',
+    'perDay',
+    'standstills',
+    'buses',
+    'wait',
+    'heading',
+    'busiest',
+    'lines',
+  ];
+  protected readonly trackHotspot = (_: number, h: Hotspot) => h.id;
   protected readonly t = t;
   protected readonly decimal = decimal;
   protected readonly tn = tn;

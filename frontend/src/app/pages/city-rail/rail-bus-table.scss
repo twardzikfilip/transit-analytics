@@ -2,16 +2,24 @@
   margin: 0.25rem 0 0.75rem;
 }
 
-table.data-table th,
-table.data-table td {
+.scroll {
+  overflow-x: auto;
+}
+
+th.mat-mdc-header-cell,
+.mat-mdc-cell {
   padding-left: 0.6rem;
   padding-right: 0.6rem;
   vertical-align: top;
 }
 
-/* A line above each station's rows. */
+/* A line above each station's rows, none between them. */
 tr.group > * {
   border-top: 2px solid var(--border);
+}
+
+tr.mat-mdc-row:not(.group) > * {
+  border-top: none;
 }
 
 th.from {

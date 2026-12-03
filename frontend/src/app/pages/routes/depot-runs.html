@@ -1,32 +1,34 @@
 <h2>{{ t('depot.title') }}</h2>
 <p class="muted">{{ t('depot.intro') }}</p>
 @if (depotRuns().length) {
-  <div class="data-table-wrap">
-    <table class="data-table compact">
-      <thead>
-        <tr>
-          <th>{{ t('depot.brigade') }}</th>
-          <th>{{ t('depot.run') }}</th>
-          <th class="num">{{ t('depot.time') }}</th>
-          <th>{{ t('depot.fromTo') }}</th>
-          <th class="num">{{ t('depot.length') }}</th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (r of depotRuns(); track r.brigade + r.from) {
-          <tr class="depot-row">
-            <td>{{ r.brigade }}</td>
-            <td>
-              <span class="tag depot">{{
-                t(r.kind === 'pull_out' ? 'depot.fromDepot' : 'depot.toDepot')
-              }}</span>
-            </td>
-            <td class="num">{{ clock(r.from) }}–{{ clock(r.to) }}</td>
-            <td>{{ r.fromStop }} → {{ r.toStop }}</td>
-            <td class="num">{{ t('tiles.km', { n: r.km ?? '—' }) }}</td>
-          </tr>
-        }
-      </tbody>
+  <div class="scroll">
+    <table mat-table class="compact" [dataSource]="depotRuns()">
+      <ng-container matColumnDef="brigade">
+        <th mat-header-cell *matHeaderCellDef>{{ t('depot.brigade') }}</th>
+        <td mat-cell *matCellDef="let r">{{ r.brigade }}</td>
+      </ng-container>
+      <ng-container matColumnDef="run">
+        <th mat-header-cell *matHeaderCellDef>{{ t('depot.run') }}</th>
+        <td mat-cell *matCellDef="let r">
+          <app-tag tone="depot">{{
+            t(r.kind === 'pull_out' ? 'depot.fromDepot' : 'depot.toDepot')
+          }}</app-tag>
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="time">
+        <th mat-header-cell *matHeaderCellDef class="num">{{ t('depot.time') }}</th>
+        <td mat-cell *matCellDef="let r" class="num">{{ clock(r.from) }}–{{ clock(r.to) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="fromTo">
+        <th mat-header-cell *matHeaderCellDef>{{ t('depot.fromTo') }}</th>
+        <td mat-cell *matCellDef="let r">{{ r.fromStop }} → {{ r.toStop }}</td>
+      </ng-container>
+      <ng-container matColumnDef="length">
+        <th mat-header-cell *matHeaderCellDef class="num">{{ t('depot.length') }}</th>
+        <td mat-cell *matCellDef="let r" class="num">{{ t('tiles.km', { n: r.km ?? '—' }) }}</td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let r; columns: columns" class="depot-row"></tr>
     </table>
   </div>
 } @else {

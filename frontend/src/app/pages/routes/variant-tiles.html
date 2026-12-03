@@ -1,5 +1,5 @@
 @let d = detail();
-<div class="card tile">
+<mat-card appearance="outlined" class="tile">
   <span class="muted">{{ t('tiles.length') }}</span>
   <strong>{{ t('tiles.km', { n: d.base?.lengthKm ?? '—' }) }}</strong>
   <span class="muted small">{{ t('tiles.lengthNote') }}</span>
@@ -13,8 +13,8 @@
       </li>
     }
   </ul>
-</div>
-<div class="card tile">
+</mat-card>
+<mat-card appearance="outlined" class="tile">
   <span class="muted">{{ t('tiles.time') }}</span>
   <strong>{{
     t('tiles.min', { n: (d.base?.shortestMin ?? '—') + '–' + (d.base?.longestMin ?? '—') })
@@ -37,8 +37,8 @@
       </li>
     }
   </ul>
-</div>
-<div class="card tile">
+</mat-card>
+<mat-card appearance="outlined" class="tile">
   <span class="muted">{{ t('tiles.speed') }}</span>
   <strong>{{
     t('tiles.kmh', { n: (d.base?.minSpeedKmh ?? '—') + '–' + (d.base?.maxSpeedKmh ?? '—') })
@@ -63,8 +63,8 @@
       </li>
     }
   </ul>
-</div>
-<div class="card tile">
+</mat-card>
+<mat-card appearance="outlined" class="tile">
   <span class="muted">{{ t('tiles.zone2') }}</span>
   @if (d.zone2.length) {
     @if (zone2().base.length) {
@@ -99,8 +99,8 @@
     <strong>{{ t('tiles.none') }}</strong>
     <span class="muted small">{{ t('tiles.staysInCity') }}</span>
   }
-</div>
-<div class="card tile">
+</mat-card>
+<mat-card appearance="outlined" class="tile">
   <span class="muted">{{ t('tiles.brigades') }}</span>
   @if (d.brigadesKnown) {
     <strong>{{ d.brigades.length }}</strong>
@@ -110,8 +110,8 @@
   <span class="muted small"
     >{{ t('tiles.trips', { n: trips() }) }}{{ d.brigadesKnown ? '' : t('tiles.noBuses') }}</span
   >
-</div>
-<div class="card tile regularity">
+</mat-card>
+<mat-card appearance="outlined" class="tile regularity">
   <span class="muted">{{ t('tiles.regularity') }}</span>
   @if (regularity(); as r) {
     <strong>
@@ -141,4 +141,4 @@
     <strong>—</strong>
     <span class="muted small">{{ t('tiles.unknown') }}</span>
   }
-</div>
+</mat-card>

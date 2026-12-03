@@ -1,32 +1,13 @@
-.page-header {
-  align-items: center;
-  margin-bottom: 1rem;
-
-  p {
-    margin: 0;
-  }
+.add app-icon {
+  margin-right: 0.45rem;
 }
 
-.add {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-td.num {
+td.actions {
   text-align: right;
   width: 1%;
 }
 
-.icon-button {
-  display: inline-flex;
-  padding: 0.35rem 0.5rem;
-}
-
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
+.delete {
+  color: var(--danger);
+  font-size: 1.1rem;
 }

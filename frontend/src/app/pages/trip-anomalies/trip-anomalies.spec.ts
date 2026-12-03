@@ -1,3 +1,6 @@
+import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
+import { MatSelectHarness } from '@angular/material/select/testing';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions } from '@ngrx/effects';
 import { Subject, of, throwError } from 'rxjs';
@@ -182,7 +185,7 @@ describe('Abnormal trips page', () => {
     );
     expect(text(el.querySelector('app-time-window'))).not.toContain('Refreshes every minute');
     const cards = [...el.querySelectorAll('.cards .stat')].map((c) =>
-      ['.label', '.value', '.small'].map((part) => text(c.querySelector(part))),
+      ['.label', '.value', '.small, .note'].map((part) => text(c.querySelector(part))),
     );
     expect(cards[0]).toEqual([
       'Scheduled',
@@ -210,12 +213,12 @@ describe('Abnormal trips page', () => {
       ['12', '150', '97%', '·', '·', '·', '4', '·', '·', '·'],
     ]);
 
-    expect(text(el.querySelector('.card .muted:not(.small)'))).not.toBe('');
+    expect(text(el.querySelector('.by-line-card .intro'))).not.toBe('');
     const rows = el.querySelectorAll('table.trips tbody tr:not(.detour-row)');
     expect(rows).toHaveLength(4);
     const cells = rows[0].querySelectorAll('td');
     const lost = [...cells].map(text);
-    expect(text(cells[0].querySelector('.tag'))).toBe('Lost');
+    expect(text(cells[0].querySelector('app-tag'))).toBe('Lost');
     expect(text(cells[1].querySelector('.route-badge'))).toBe('12');
     expect(text(cells[1].querySelector('div'))).toBe('012-00');
     expect(text(cells[2].querySelector('div'))).toBe('25 stops');
@@ -234,7 +237,7 @@ describe('Abnormal trips page', () => {
       'Detour: 430 m off the route for 6 min, Lipowa → Rynek',
     );
     const changed = [...rows[3].querySelectorAll('td')].map(text);
-    expect(text(rows[3].querySelector('.tag'))).toBe('Bus changed');
+    expect(text(rows[3].querySelector('app-tag'))).toBe('Bus changed');
     expect(changed[3]).toBe('319 → 412 New bus from line 29 (029-05)');
     expect(text(rows[3].querySelector('.fate'))).toBe('Old bus not used again');
     expect([...rows[3].querySelectorAll('.changeover .chip')].map(text)).toEqual([
@@ -248,17 +251,17 @@ describe('Abnormal trips page', () => {
     );
     expect(rows[0].querySelector('.changeover')).toBeNull();
     expect(text(el.querySelector('.kind-card .changes'))).toBe('1 not used again · 1 reassigned');
-    expect(text(el.querySelector('section.card:last-of-type p.muted'))).toContain(
+    expect(text(el.querySelector('app-card.trips-card p.muted'))).toContain(
       'the latest 4 of 9 abnormal trips are listed',
     );
   });
 
-  it('filters the trips by kind and line, and shows more', () => {
+  it('filters the trips by kind and line, and shows more', async () => {
     const trips = [
       ...Array.from({ length: PAGE_ROWS + 10 }, (_, i) => trip('no-signal', '104', i)),
       trip('lost', '12', 99),
     ];
-    const { el, render } = renderPage(
+    const { el, fixture, render } = renderPage(
       TripAnomalies,
       stateAfter(tripAnomaliesFeature, TripAnomaliesActions.loaded({ report: report(trips) })),
     );
@@ -269,14 +272,14 @@ describe('Abnormal trips page', () => {
     expect(rows()).toHaveLength(PAGE_ROWS + 11);
 
     // A kind's card: only that kind; again: all.
-    const lostCard = [...el.querySelectorAll('button.kind-card')].find((b) =>
+    const lostCard = [...el.querySelectorAll('.kind-card')].find((b) =>
       text(b).startsWith('Lost'),
-    ) as HTMLButtonElement;
+    ) as HTMLElement;
     lostCard.click();
     render();
     expect(rows()).toHaveLength(1);
     expect(lostCard.getAttribute('aria-pressed')).toBe('true');
-    expect(text(el.querySelector('section.card:last-of-type p.muted'))).toContain('Lost only');
+    expect(text(el.querySelector('app-card.trips-card p.muted'))).toContain('Lost only');
     lostCard.click();
     render();
     expect(rows()).toHaveLength(PAGE_ROWS);
@@ -285,27 +288,33 @@ describe('Abnormal trips page', () => {
     (el.querySelector('table.by-line tbody tr') as HTMLElement).click();
     render();
     expect(rows()).toHaveLength(PAGE_ROWS);
-    expect(text(el.querySelector('section.card:last-of-type p.muted'))).toContain('line 104');
-    const select = el.querySelector('.filters select') as HTMLSelectElement;
-    expect([...select.options].map((o) => o.text)).toEqual(['All lines', 'Line 12', 'Line 104']);
-    select.value = '12';
-    select.dispatchEvent(new Event('change'));
+    expect(text(el.querySelector('app-card.trips-card p.muted'))).toContain('line 104');
+    const select = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatSelectHarness.with({ selector: '.route-filter' }),
+    );
+    await select.open();
+    expect(await Promise.all((await select.getOptions()).map((o) => o.getText()))).toEqual([
+      'All lines',
+      'Line 12',
+      'Line 104',
+    ]);
+    await select.clickOptions({ text: 'Line 12' });
     render();
     expect(rows()).toHaveLength(1);
-    (el.querySelector('.filters button') as HTMLButtonElement).click();
+    (el.querySelector('.filters button.show-all') as HTMLButtonElement).click();
     render();
-    expect(el.querySelector('.filters button')).toBeNull();
+    expect(el.querySelector('.filters button.show-all')).toBeNull();
     expect(rows()).toHaveLength(PAGE_ROWS);
   });
 
-  it('filters the trips by bus and tells what a replaced bus did after it stopped', () => {
+  it('filters the trips by bus and tells what a replaced bus did after it stopped', async () => {
     const changed = {
       ...trip('vehicle-changed', '16', 1),
       vehicles: ['461', '486'],
       stoodMinutes: 34,
       stoodThen: 'vanished' as const,
     };
-    const { el, render } = renderPage(
+    const { el, fixture, render } = renderPage(
       TripAnomalies,
       stateAfter(
         tripAnomaliesFeature,
@@ -314,18 +323,24 @@ describe('Abnormal trips page', () => {
     );
     const rows = () => el.querySelectorAll('table.trips tbody tr:not(.detour-row)');
     const bus = el.querySelector('input.bus-filter') as HTMLInputElement;
-    expect(
-      [...el.querySelectorAll('#trip-anomaly-buses option')].map((o) => o.getAttribute('value')),
-    ).toEqual(['319', '461', '486']);
+    const suggestions =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(MatAutocompleteHarness);
+    await suggestions.focus();
+    expect(await Promise.all((await suggestions.getOptions()).map((o) => o.getText()))).toEqual([
+      '319',
+      '461',
+      '486',
+    ]);
+    await suggestions.blur();
     bus.value = ' 461 ';
     bus.dispatchEvent(new Event('change'));
     render();
     expect(rows()).toHaveLength(1);
-    expect(text(el.querySelector('section.card:last-of-type p.muted'))).toContain('bus 461');
+    expect(text(el.querySelector('app-card.trips-card p.muted'))).toContain('bus 461');
     expect(text(rows()[0].querySelector('.changeover'))).toContain(
       'Old bus stood 34 min, then went silent',
     );
-    (el.querySelector('.filters button') as HTMLButtonElement).click();
+    (el.querySelector('.filters button.show-all') as HTMLButtonElement).click();
     render();
     expect(rows()).toHaveLength(2);
     expect(bus.value).toBe('');
@@ -345,7 +360,7 @@ describe('Abnormal trips page', () => {
     await fixture.whenStable();
     fixture.detectChanges();
     const rows = [...el.querySelectorAll('table.trips tbody tr')];
-    expect(rows.map((r) => r.className)).toEqual(['', 'detour-row', '']);
+    expect(rows.map((r) => r.classList.contains('detour-row'))).toEqual([false, true, false]);
     const map = rows[1].querySelector('app-path-map')!;
     expect(map.querySelector('[role=img]')!.getAttribute('aria-label')).toBe(
       'Line 9: detour Lipowa → Rynek, 430 m off the route',
@@ -355,7 +370,7 @@ describe('Abnormal trips page', () => {
       p.getAttribute('stroke'),
     );
     expect(strokes).toEqual(['#1e88e5', ...Array(5).fill('#eb6834')]);
-    expect([...map.querySelectorAll('.legend li')].map(text)).toEqual([
+    expect([...map.querySelectorAll('.legend app-legend-item')].map(text)).toEqual([
       'Usual route',
       "The bus's path (dots: its reports)",
     ]);

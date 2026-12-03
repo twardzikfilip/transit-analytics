@@ -7,18 +7,31 @@ import { Pager, rowNumber } from '../../shared/pager/pager';
 import { listQuery } from '../../shared/list-query';
 import { StopTimesActions } from '../../store/stop-times/stop-times.actions';
 import { stopTimesFeature } from '../../store/stop-times/stop-times.reducer';
-import { Skeleton } from '../../shared/skeleton/skeleton';
+import { MatChip, MatChipRemove, MatChipSet } from '@angular/material/chips';
+import { MatTableModule } from '@angular/material/table';
+import { FilterBar, TableCard } from '../../shared/ui';
 import { t } from '../../core/i18n/t';
 import { RouteBadge } from '../../shared/route-kind/route-kinds';
 
 @Component({
   selector: 'app-stop-times',
-  imports: [RouteBadge, Skeleton, RouterLink, Pager],
+  imports: [
+    RouteBadge,
+    RouterLink,
+    Pager,
+    FilterBar,
+    TableCard,
+    MatChipSet,
+    MatChip,
+    MatChipRemove,
+    MatTableModule,
+  ],
   templateUrl: './stop-times.html',
 })
 export class StopTimes {
   protected readonly t = t;
   private readonly store = inject(Store);
+  protected readonly trackById = (_: number, st: StopTime) => st.id;
 
   protected readonly stopTimes = this.store.selectSignal(stopTimesFeature.selectAll);
   protected readonly page = this.store.selectSignal(stopTimesFeature.selectPage);
@@ -45,6 +58,21 @@ export class StopTimes {
         : t('timetable.departures');
     return t('timetable.stopTimes');
   });
+
+  /** A departure board (one stop) leaves out the stop's column. */
+  protected readonly columns = computed(() =>
+    [
+      'index',
+      'arrival',
+      'departure',
+      this.query.get('stopId') ? null : 'stop',
+      'route',
+      'towards',
+      'service',
+      'seq',
+      'notes',
+    ].filter((c): c is string => c !== null),
+  );
 
   protected readonly formatTime = formatGtfsTime;
 

@@ -35,25 +35,6 @@ p.muted {
   margin-top: 0;
 }
 
-details:not(.how) {
-  margin-top: 0.5rem;
+.as-table {
   font-size: 0.85rem;
-
-  summary {
-    color: var(--muted);
-    cursor: pointer;
-  }
-
-  table {
-    margin-top: 0.5rem;
-  }
-}
-
-.data-table.compact {
-  font-size: 0.85rem;
-
-  th,
-  td {
-    padding: 0.3rem 0.6rem;
-  }
 }

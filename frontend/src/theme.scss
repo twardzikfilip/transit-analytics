@@ -1,0 +1,177 @@
+/* Angular Material's theme (Material 3), tuned to the app's look: the teal primary colour, Bootstrap greys, one 8 px
+   radius and compact controls. Material's system colours follow the app's tokens in styles.scss, so components and
+   the app's own boxes share one palette in both themes; light or dark follows `color-scheme`, which styles.scss sets
+   from data-theme (core/theme/theme.ts). The palettes are generated from #00a9bc (_theme-colors.scss). */
+@use '@angular/material' as mat;
+@use 'theme-colors' as palettes;
+
+$font:
+  system-ui,
+  -apple-system,
+  'Segoe UI',
+  Roboto,
+  sans-serif;
+
+html {
+  @include mat.theme(
+    (
+      color: (
+        primary: palettes.$primary-palette,
+        tertiary: palettes.$tertiary-palette,
+        theme-type: color-scheme,
+      ),
+      typography: (
+        plain-family: $font,
+        brand-family: $font,
+      ),
+      density: -2,
+    )
+  );
+
+  @include mat.theme-overrides(
+    (
+      primary: var(--primary),
+      on-primary: #fff,
+      primary-container: var(--accent-soft),
+      on-primary-container: var(--fg),
+      secondary-container: var(--accent-soft),
+      on-secondary-container: var(--fg),
+      background: var(--bg),
+      on-background: var(--fg),
+      surface: var(--surface),
+      on-surface: var(--fg),
+      on-surface-variant: var(--muted),
+      surface-variant: var(--hover),
+      surface-container-lowest: var(--surface),
+      surface-container-low: var(--surface),
+      surface-container: var(--surface),
+      surface-container-high: var(--surface),
+      surface-container-highest: var(--hover),
+      outline: color-mix(in srgb, var(--border) 60%, var(--muted)),
+      outline-variant: var(--border),
+      error: var(--danger),
+      inverse-surface: #2b3035,
+      inverse-on-surface: #fff,
+      corner-extra-small: 4px,
+      corner-small: var(--radius),
+      corner-medium: var(--radius),
+      corner-large: var(--radius),
+      level1: var(--shadow),
+      level2: var(--shadow-float),
+      level3: var(--shadow-raised),
+    )
+  );
+
+  /* One radius for every control (Material 3 rounds buttons and toggles fully), and text at the page's size. */
+  @include mat.button-overrides(
+    (
+      filled-container-shape: var(--radius),
+      outlined-container-shape: var(--radius),
+      text-container-shape: var(--radius),
+      protected-container-shape: var(--radius),
+      tonal-container-shape: var(--radius),
+      filled-label-text-size: 1rem,
+      outlined-label-text-size: 1rem,
+      text-label-text-size: 1rem,
+      tonal-label-text-size: 1rem,
+      protected-label-text-size: 1rem,
+      outlined-outline-color: var(--border),
+    )
+  );
+  @include mat.button-toggle-overrides(
+    (
+      shape: var(--radius),
+      label-text-size: 1rem,
+      selected-state-background-color: var(--primary),
+      selected-state-text-color: #fff,
+      divider-color: var(--border),
+    )
+  );
+  @include mat.form-field-overrides(
+    (
+      outlined-container-shape: var(--radius),
+      outlined-outline-color: var(--border),
+      outlined-hover-outline-color: var(--muted),
+      container-text-size: 1rem,
+      outlined-label-text-size: 1rem,
+    )
+  );
+  @include mat.card-overrides(
+    (
+      outlined-container-shape: var(--radius),
+      outlined-outline-color: var(--border),
+      outlined-container-color: var(--surface),
+      elevated-container-shape: var(--radius),
+    )
+  );
+  @include mat.chips-overrides(
+    (
+      container-shape-radius: 999px,
+      outline-color: transparent,
+      elevated-container-color: var(--accent-soft),
+      label-text-size: 0.9rem,
+    )
+  );
+  @include mat.table-overrides(
+    (
+      background-color: transparent,
+      header-headline-color: var(--muted),
+      header-headline-size: 0.85rem,
+      header-headline-weight: 600,
+      row-item-label-text-size: 1rem,
+      row-item-outline-color: var(--border),
+    )
+  );
+  @include mat.paginator-overrides(
+    (
+      container-background-color: transparent,
+    )
+  );
+  @include mat.expansion-overrides(
+    (
+      container-shape: var(--radius),
+      container-background-color: transparent,
+      header-text-size: 1rem,
+      container-text-size: 1rem,
+    )
+  );
+  @include mat.snack-bar-overrides(
+    (
+      container-shape: var(--radius),
+      container-color: #b02a37,
+      supporting-text-color: #fff,
+      button-color: #fff,
+    )
+  );
+  @include mat.sidenav-overrides(
+    (
+      container-shape: 0,
+      container-width: auto,
+      container-background-color: var(--sidebar-bg),
+      container-text-color: var(--sidebar-fg),
+      content-background-color: var(--bg),
+    )
+  );
+  @include mat.toolbar-overrides(
+    (
+      container-background-color: var(--surface),
+      container-text-color: var(--fg),
+    )
+  );
+  @include mat.progress-bar-overrides(
+    (
+      active-indicator-color: var(--primary),
+      track-color: var(--accent-soft),
+    )
+  );
+  @include mat.menu-overrides(
+    (
+      container-shape: var(--radius),
+    )
+  );
+  @include mat.list-overrides(
+    (
+      active-indicator-shape: var(--radius),
+    )
+  );
+}

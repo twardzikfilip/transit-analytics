@@ -31,10 +31,14 @@ describe('CorridorTable', () => {
     const firstRow = () => el.querySelector('tbody tr')?.textContent?.replace(/\s+/g, ' ') ?? '';
 
     expect(firstRow()).toContain('Short ⇄ Z');
-    const length = [...el.querySelectorAll('button.sort')].find(
+    expect(
+      el.querySelector('th[aria-sort="descending"]')?.textContent?.trim(),
+      'sorted by buses',
+    ).toBe('Buses a day');
+    const length = [...el.querySelectorAll<HTMLElement>('th[mat-sort-header]')].find(
       (b) => b.textContent?.trim() === 'Length',
     );
-    (length as HTMLButtonElement).click();
+    length!.click();
     fixture.detectChanges();
     expect(firstRow()).toContain('Long → Z');
     expect(firstRow()).toContain('one way');

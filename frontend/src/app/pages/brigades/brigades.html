@@ -1,37 +1,37 @@
-<div class="controls">
-  <label>
-    {{ t('brigades.brigade') }}
+<app-filter-bar class="controls">
+  <mat-form-field appearance="outline" class="search-field">
+    <mat-label>{{ t('brigades.brigade') }}</mat-label>
     <input
+      matInput
       id="brigade-search"
       class="search"
       type="search"
-      list="brigade-list"
       autocomplete="off"
       [placeholder]="t('brigades.search')"
       [value]="search()"
+      [matAutocomplete]="brigadeList"
       (input)="typed($any($event.target).value)"
-      (change)="typed($any($event.target).value)"
     />
-  </label>
-  <datalist id="brigade-list">
-    @for (b of matches(); track b.brigade) {
-      <option [value]="b.brigade">{{ describe(b) }}</option>
-    }
-  </datalist>
-  <label>
-    {{ t('brigades.agency') }}
-    <select [value]="agency()" (change)="setAgency($any($event.target).value)">
-      @for (a of list()?.agencies ?? []; track a.id) {
-        <option [value]="a.id" [selected]="a.id === agency()">{{ operatorName(a) }}</option>
+    <mat-autocomplete #brigadeList="matAutocomplete" (optionSelected)="choose($event.option.value)">
+      @for (b of matches(); track b.brigade) {
+        <mat-option [value]="b.brigade">{{ describe(b) }}</mat-option>
       }
-    </select>
-  </label>
-</div>
+    </mat-autocomplete>
+  </mat-form-field>
+  <mat-form-field appearance="outline" class="agency-field">
+    <mat-label>{{ t('brigades.agency') }}</mat-label>
+    <mat-select class="agency" [value]="agency()" (selectionChange)="setAgency($event.value)">
+      @for (a of list()?.agencies ?? []; track a.id) {
+        <mat-option [value]="a.id">{{ operatorName(a) }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+</app-filter-bar>
 
 @if (!list() && loadingList()) {
-  <app-skeleton kind="chips" [count]="40" [label]="t('brigades.loadingBrigades')" />
+  <app-loading kind="chips" [count]="40" [label]="t('brigades.loadingBrigades')" />
 } @else {
-  <section class="card pick">
+  <app-card class="pick">
     @if (list() && !list()!.brigades.length) {
       <p class="muted">{{ t('brigades.noBrigades') }}</p>
     }
@@ -46,22 +46,25 @@
           >
         </dt>
         <dd>
-          <ul class="brigade-chips">
+          <div
+            class="brigade-chips"
+            role="group"
+            [attr.aria-label]="t('brigades.lineX', { route: g.route })"
+          >
             @for (b of g.brigades; track b.brigade) {
-              <li>
-                <button
-                  type="button"
-                  class="chip"
-                  (click)="choose(b.brigade)"
-                  [title]="describe(b)"
-                >
-                  {{ b.brigade }}
-                </button>
-              </li>
+              <button
+                matButton="tonal"
+                type="button"
+                class="brigade"
+                [matTooltip]="describe(b)"
+                (click)="choose(b.brigade)"
+              >
+                {{ b.brigade }}
+              </button>
             }
-          </ul>
+          </div>
         </dd>
       }
     </dl>
-  </section>
+  </app-card>
 }

@@ -4,40 +4,40 @@
 </app-time-window>
 
 @if (report(); as r) {
-  <div class="tiles" [class.loading]="loading()">
-    <section class="card tile in-use">
+  <app-tile-grid class="tiles" min="260px" [class.loading]="loading()">
+    <mat-card appearance="outlined" class="tile in-use">
       <h2>{{ t('fleet.inUse') }}</h2>
       <p class="hero">
         {{ r.inUse }} <span class="muted">{{ t('fleet.of', { n: r.fleet }) }}</span>
       </p>
       <p class="muted">{{ t('fleet.servedLine', { share: inUseShare() }) }}</p>
       <div class="meter" aria-hidden="true"><span [style.width.%]="inUseShare()"></span></div>
-    </section>
+    </mat-card>
 
-    <section class="card tile models">
+    <mat-card appearance="outlined" class="tile models">
       <h2>{{ t('fleet.byModel') }}</h2>
       <p class="muted">{{ t('fleet.inUseOfFleet') }}</p>
       <app-count-bars [counts]="r.models" />
-    </section>
+    </mat-card>
 
-    <section class="card tile classes">
+    <mat-card appearance="outlined" class="tile classes">
       <h2>{{ t('fleet.bySize') }}</h2>
       <p class="muted">{{ t('fleet.inUseOfFleetSmallest') }}</p>
       <app-count-bars [counts]="r.classes" [label]="classLabel" />
-    </section>
+    </mat-card>
 
-    <section class="card tile makes">
+    <mat-card appearance="outlined" class="tile makes">
       <h2>{{ t('fleet.byMake') }}</h2>
       <p class="muted">{{ t('fleet.inUseOfFleet') }}</p>
       <app-count-bars [counts]="r.makes" />
-    </section>
+    </mat-card>
 
-    <section class="card tile">
+    <mat-card appearance="outlined" class="tile">
       <h2>{{ t('fleet.mostUsed') }}</h2>
       <ol class="mini-list">
         @for (u of r.mostUsed; track u.vehicle.id) {
           <li>
-            <button type="button" class="link" (click)="choose(u.vehicle.id)">
+            <button matButton type="button" class="link" (click)="choose(u.vehicle.id)">
               {{ u.vehicle.number }}
             </button>
             <span class="muted model">{{ u.vehicle.model ?? '—' }}</span>
@@ -48,14 +48,14 @@
           <li class="muted">{{ t('fleet.noBusInService') }}</li>
         }
       </ol>
-    </section>
+    </mat-card>
 
-    <section class="card tile">
+    <mat-card appearance="outlined" class="tile">
       <h2>{{ t('fleet.leastUsed') }}</h2>
       <ol class="mini-list">
         @for (u of r.leastUsed; track u.vehicle.id) {
           <li>
-            <button type="button" class="link" (click)="choose(u.vehicle.id)">
+            <button matButton type="button" class="link" (click)="choose(u.vehicle.id)">
               {{ u.vehicle.number }}
             </button>
             <span class="muted model">{{ u.vehicle.model ?? '—' }}</span>
@@ -66,32 +66,33 @@
           <li class="muted">{{ t('fleet.noBusInService') }}</li>
         }
       </ol>
-    </section>
+    </mat-card>
 
-    <section class="card tile bus-changes">
+    <mat-card appearance="outlined" class="tile bus-changes">
       <h2>{{ t('fleet.busChanges') }}</h2>
       <p class="hero">{{ r.busChanges.length }}</p>
       <p class="muted">{{ t('fleet.replacedMidway') }}</p>
       <ul class="mini-list">
         @for (b of r.busChanges; track b.vehicle.id + b.at) {
           <li>
-            <button type="button" class="link" (click)="choose(b.vehicle.id)">
+            <button matButton type="button" class="link" (click)="choose(b.vehicle.id)">
               {{ b.vehicle.number }}
             </button>
             <span class="muted model">{{ b.vehicle.model ?? '—' }}</span>
             <span class="nowrap">{{ b.at | date: 'EEE d MMM, HH:mm' }}</span>
-            <span class="tag" [class.danger]="!b.returned" [class.warning]="!!b.returned">{{
-              hoursOutText(b)
-            }}</span>
+            <app-tag [tone]="b.returned ? 'warning' : 'danger'">{{ hoursOutText(b) }}</app-tag>
           </li>
         }
       </ul>
-    </section>
-  </div>
+    </mat-card>
+  </app-tile-grid>
 
-  <section class="card section" [class.loading]="loading()">
-    <h2>{{ t('fleet.hoursPerBus') }}</h2>
-    <p class="muted">{{ t('fleet.hoursPerBusIntro') }}</p>
+  <app-card
+    class="section"
+    [class.loading]="loading()"
+    [heading]="t('fleet.hoursPerBus')"
+    [intro]="t('fleet.hoursPerBusIntro')"
+  >
     @if (r.usage.length) {
       <app-bar-chart
         [bars]="usageBars()"
@@ -103,17 +104,16 @@
     } @else {
       <p class="muted">{{ t('fleet.noBuses') }}</p>
     }
-  </section>
+  </app-card>
 
-  <details class="card how">
-    <summary>{{ t('fleet.how') }}</summary>
+  <app-collapsible framed class="how" [title]="t('fleet.how')">
     <ul>
       @for (i of [1, 2, 3, 4, 5]; track i) {
         <li [innerHTML]="t('fleet.how' + i)"></li>
       }
     </ul>
-  </details>
+  </app-collapsible>
 } @else if (loading()) {
-  <app-skeleton kind="tiles" [count]="7" [label]="t('fleet.loadingFleet')" />
-  <app-skeleton kind="chart" />
+  <app-loading kind="tiles" [count]="7" [label]="t('fleet.loadingFleet')" />
+  <app-loading kind="chart" />
 }

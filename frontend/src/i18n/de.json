@@ -32,7 +32,8 @@
     "backToFleet": "Zurück zur Flottenübersicht",
     "cityRail": "Stadtbahn",
     "cityRailCurrent": "Heutiger Stand",
-    "cityRailProposal": "Vorschlag Nr. 1"
+    "cityRailProposal": "Vorschlag Nr. 1",
+    "subpages": "{{name}}: Seiten"
   },
   "titles": {
     "home": "Start",
@@ -119,7 +120,8 @@
     "notAllowed": "Nicht erlaubt ({{status}})",
     "notFound": "Nicht gefunden ({{status}})",
     "refused": "Anfrage abgelehnt ({{status}})",
-    "serverError": "Serverfehler ({{status}})"
+    "serverError": "Serverfehler ({{status}})",
+    "close": "Schließen"
   },
   "common": {
     "days": {
@@ -151,7 +153,8 @@
     "someOperators": "{{count}} von {{total}} Verkehrsunternehmen",
     "operatorsToInclude": "Einbezogene Verkehrsunternehmen",
     "noOperators": "Keine Verkehrsunternehmen zur Auswahl.",
-    "selectAll": "Alle auswählen"
+    "selectAll": "Alle auswählen",
+    "operators": "Betreiber"
   },
   "pager": {
     "first": "Erste Seite",
@@ -913,7 +916,8 @@
     "assumed": {
       "tag": "Angenommener Fahrplan",
       "note": "{{operator}}, {{from}} – {{to}}: Für diese Tage ist kein Fahrplan veröffentlicht. Angenommen werden dieselben Wochentage der letzten bekannten Woche (an Feiertagen der Sonntag); Fahrten und Verspätungen können daher falsch sein."
-    }
+    },
+    "filters": "Filter"
   },
   "sources": {
     "col": {

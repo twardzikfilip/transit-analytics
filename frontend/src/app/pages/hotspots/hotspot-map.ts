@@ -15,6 +15,7 @@ import { leafletHost } from '../../shared/map/leaflet-host';
 import { cssColor, INK } from '../../shared/palette';
 import { lostTime, nearText, waitText } from './hotspot-format';
 import { t } from '../../core/i18n/t';
+import { Legend, LegendItem } from '../../shared/ui';
 import { decimal } from '../../shared/format/number';
 
 /** Marker radius in px of the hotspot with the most time lost; the others are smaller, by area. */
@@ -33,13 +34,15 @@ export function radiusFor(hours: number, maxHours: number): number {
  */
 @Component({
   selector: 'app-hotspot-map',
+  imports: [Legend, LegendItem],
   template: `
     <div #map class="leaflet-map" role="region" [attr.aria-label]="t('hotspots.mapLabel')"></div>
-    <div class="legend inset">
+    <app-legend inset>
       <span class="muted">{{ t('hotspots.timeLost') }}</span>
       @for (s of samples(); track s.hours) {
-        <span class="item">
+        <app-legend-item shape="none" class="item">
           <svg
+            legend-glyph
             [attr.width]="maxRadius * 2 + 2"
             [attr.height]="maxRadius * 2 + 2"
             aria-hidden="true"
@@ -54,9 +57,9 @@ export function radiusFor(hours: number, maxHours: number): number {
             />
           </svg>
           {{ s.label }}
-        </span>
+        </app-legend-item>
       }
-    </div>
+    </app-legend>
   `,
   styles: `
     :host {

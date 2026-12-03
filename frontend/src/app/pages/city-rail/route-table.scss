@@ -1,11 +1,17 @@
 /* Room for every day beside the route. */
-table.data-table th,
-table.data-table td {
-  padding-left: 0.6rem;
-  padding-right: 0.6rem;
+.scroll {
+  overflow-x: auto;
 }
 
-table.data-table th.num {
+th.mat-mdc-header-cell,
+td.mat-mdc-cell,
+td.mat-mdc-footer-cell {
+  padding-left: 0.6rem;
+  padding-right: 0.6rem;
+  vertical-align: top;
+}
+
+th.mat-mdc-header-cell.num {
   white-space: normal;
 }
 
@@ -20,8 +26,8 @@ tbody td:nth-child(2) {
 tbody tr {
   cursor: pointer;
 
-  &:hover,
-  &.chosen {
+  &:hover td,
+  &.chosen td {
     background: var(--hover);
   }
 }
@@ -42,6 +48,9 @@ th.num {
 }
 
 .name {
+  position: relative;
+  overflow: hidden;
+  border-radius: 4px;
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
@@ -71,4 +80,8 @@ th.num {
 tfoot td {
   border-top: 1px solid var(--border);
   font-weight: 600;
+}
+
+th.day.mat-mdc-header-cell {
+  text-align: left;
 }

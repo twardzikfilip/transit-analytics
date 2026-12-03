@@ -1,79 +1,90 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, Injectable, computed, effect, inject, input, output } from '@angular/core';
+import { MatPaginator, MatPaginatorIntl, PageEvent } from '@angular/material/paginator';
 import { PageMeta } from '../../core/models/models';
-import { LocalNumberPipe } from '../i18n/locale-pipes';
-import { t, tn } from '../../core/i18n/t';
+import { activeLang, t, tn } from '../../core/i18n/t';
+import { formatLocalNumber } from '../i18n/locale-pipes';
 
 /** Number of the `i`-th row of a page, counted across pages (row 1 of page 2 of 50 is 51). */
 export function rowNumber(page: PageMeta | null | undefined, i: number): number {
   return (page ? page.number * page.size : 0) + i + 1;
 }
 
-/** "Page 2 of 31 · 1,083 stops" with previous/next buttons. */
+/** The paginator's texts in the language shown; the range reads "Page 2 of 31 · 1,083 stops". */
+@Injectable()
+export class PagerIntl extends MatPaginatorIntl {
+  noun = 'pager.rows';
+
+  override getRangeLabel = (page: number, size: number, length: number): string => {
+    const pages = Math.max(1, Math.ceil(length / Math.max(1, size)));
+    const count = tn(this.noun, length);
+    return pages > 1
+      ? `${t('pager.pageOf', { page: formatLocalNumber(page + 1), pages: formatLocalNumber(pages) })} ${count}`
+      : count;
+  };
+
+  /** Re-reads the labels (after a change of language or noun) and tells the paginator. */
+  refresh(): void {
+    this.firstPageLabel = t('pager.first');
+    this.lastPageLabel = t('pager.last');
+    this.previousPageLabel = t('pager.previous');
+    this.nextPageLabel = t('pager.next');
+    this.changes.next();
+  }
+}
+
+/** "Page 2 of 31 · 1,083 stops" with first/previous/next/last buttons (Material's paginator), for server pages. */
 @Component({
   selector: 'app-pager',
-  imports: [LocalNumberPipe],
+  imports: [MatPaginator],
+  providers: [{ provide: MatPaginatorIntl, useClass: PagerIntl }],
   template: `
     @if (page(); as p) {
-      <span class="muted">
-        @if (p.totalPages > 1) {
-          {{ t('pager.pageOf', { page: p.number + 1 | number, pages: p.totalPages | number }) }}
-        }
-        {{ tn(noun(), p.totalElements) }}
-      </span>
-      @if (p.totalPages > 1) {
-        <span class="buttons">
-          <button
-            type="button"
-            [disabled]="p.number === 0"
-            (click)="pageChange.emit(0)"
-            [attr.aria-label]="t('pager.first')"
-          >
-            «
-          </button>
-          <button type="button" [disabled]="p.number === 0" (click)="pageChange.emit(p.number - 1)">
-            {{ t('pager.previousShort') }}
-          </button>
-          <button type="button" [disabled]="isLast()" (click)="pageChange.emit(p.number + 1)">
-            {{ t('pager.nextShort') }}
-          </button>
-          <button
-            type="button"
-            [disabled]="isLast()"
-            (click)="pageChange.emit(p.totalPages - 1)"
-            [attr.aria-label]="t('pager.last')"
-          >
-            »
-          </button>
-        </span>
-      }
+      <mat-paginator
+        [class.single]="p.totalPages <= 1"
+        [length]="p.totalElements"
+        [pageIndex]="p.number"
+        [pageSize]="p.size"
+        [hidePageSize]="true"
+        [showFirstLastButtons]="true"
+        (page)="onPage($event)"
+      />
     }
   `,
   styles: `
     :host {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 0.5rem 1rem;
-      padding: 0.75rem 0;
+      display: block;
+      padding: 0.25rem 0;
     }
-    .buttons {
-      display: flex;
-      gap: 0.35rem;
+    mat-paginator {
+      background: transparent;
+    }
+    /* One page: only the count. */
+    mat-paginator.single ::ng-deep .mat-mdc-paginator-navigation-first,
+    mat-paginator.single ::ng-deep .mat-mdc-paginator-navigation-previous,
+    mat-paginator.single ::ng-deep .mat-mdc-paginator-navigation-next,
+    mat-paginator.single ::ng-deep .mat-mdc-paginator-navigation-last {
+      display: none;
     }
   `,
 })
 export class Pager {
-  protected readonly t = t;
-  protected readonly tn = tn;
+  private readonly intl = inject(MatPaginatorIntl) as PagerIntl;
   readonly page = input<PageMeta | null>(null);
   /** What is being counted: a plural translation key, e.g. 'pager.stops'. */
   readonly noun = input('pager.rows');
   /** Zero-based page index. */
   readonly pageChange = output<number>();
 
-  protected readonly isLast = computed(() => {
-    const p = this.page();
-    return !p || p.number >= p.totalPages - 1;
-  });
+  private readonly labels = computed(() => ({ noun: this.noun(), lang: activeLang() }));
+
+  constructor() {
+    effect(() => {
+      this.intl.noun = this.labels().noun;
+      this.intl.refresh();
+    });
+  }
+
+  protected onPage(event: PageEvent): void {
+    this.pageChange.emit(event.pageIndex);
+  }
 }

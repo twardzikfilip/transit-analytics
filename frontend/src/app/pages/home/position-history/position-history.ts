@@ -21,7 +21,13 @@ import {
 import { bandRows, formatShare, windowLabel } from './delay-bands';
 import { RouteActivity } from '../../../core/models/models';
 import { RouteBadge } from '../../../shared/route-kind/route-kinds';
-import { Skeleton } from '../../../shared/skeleton/skeleton';
+import { MatButton } from '@angular/material/button';
+import { MatCard } from '@angular/material/card';
+import { MatOption } from '@angular/material/core';
+import { MatFormField, MatLabel } from '@angular/material/form-field';
+import { MatSelect } from '@angular/material/select';
+import { MatTableModule } from '@angular/material/table';
+import { Loading, StatTile, TileGrid } from '../../../shared/ui';
 import { LocalDatePipe, LocalNumberPipe } from '../../../shared/i18n/locale-pipes';
 import { t, tn } from '../../../core/i18n/t';
 
@@ -64,12 +70,21 @@ export function readAgency(params: ParamMap): string | null {
 @Component({
   selector: 'app-position-history',
   imports: [
-    Skeleton,
+    Loading,
     TimeSeriesChart,
     LocalNumberPipe,
     LocalDatePipe,
     TimeWindowPicker,
     RouteBadge,
+    StatTile,
+    TileGrid,
+    MatButton,
+    MatCard,
+    MatFormField,
+    MatLabel,
+    MatSelect,
+    MatOption,
+    MatTableModule,
   ],
   templateUrl: './position-history.html',
   styleUrl: './position-history.scss',
@@ -77,6 +92,8 @@ export function readAgency(params: ParamMap): string | null {
 export class PositionHistory {
   protected readonly t = t;
   protected readonly tn = tn;
+  protected readonly seriesColumns = ['from', 'vehicles', 'peak', 'reports', 'delay'];
+  protected readonly bandColumns = ['delay', 'vehicles', 'reports', 'share'];
   private readonly store = inject(Store);
   private readonly navigate = injectSetQuery();
   private readonly params = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });

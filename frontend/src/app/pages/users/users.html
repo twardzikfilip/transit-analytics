@@ -1,52 +1,53 @@
-<div class="page-header">
-  <p class="muted">{{ t('users.intro') }}</p>
-  <button type="button" class="primary add" (click)="add()">
+<app-page-header>
+  {{ t('users.intro') }}
+  <button header-actions matButton="filled" type="button" class="add" (click)="add()">
     <app-icon name="addUser" />{{ t('users.newUser') }}
   </button>
-</div>
+</app-page-header>
 
 @if (users(); as list) {
-  <section class="card data-table-wrap">
-    <table class="data-table">
-      <thead>
-        <tr>
-          <th>{{ t('users.username') }}</th>
-          <th>{{ t('users.role') }}</th>
-          <th>{{ t('users.created') }}</th>
-          <th>
-            <span class="visually-hidden">{{ t('users.actions') }}</span>
-          </th>
-        </tr>
-      </thead>
-      <tbody>
-        @for (u of list; track u.username) {
-          <tr>
-            <td>
-              {{ u.username }}
-              @if (u.username === me()) {
-                <span class="muted">{{ t('users.you') }}</span>
-              }
-            </td>
-            <td>{{ t('users.roles.' + u.role) }}</td>
-            <td>{{ u.createdAt | date: 'd MMM y, HH:mm' }}</td>
-            <td class="num">
-              @if (u.username !== me()) {
-                <button
-                  type="button"
-                  class="danger icon-button"
-                  [attr.aria-label]="t('users.deleteUser', { name: u.username })"
-                  [title]="t('users.deleteUser', { name: u.username })"
-                  (click)="remove(u.username)"
-                >
-                  <app-icon name="delete" />
-                </button>
-              }
-            </td>
-          </tr>
-        }
-      </tbody>
+  <app-table-card [rows]="list.length">
+    <table mat-table [dataSource]="list">
+      <ng-container matColumnDef="username">
+        <th mat-header-cell *matHeaderCellDef>{{ t('users.username') }}</th>
+        <td mat-cell *matCellDef="let u">
+          {{ u.username }}
+          @if (u.username === me()) {
+            <span class="muted">{{ t('users.you') }}</span>
+          }
+        </td>
+      </ng-container>
+      <ng-container matColumnDef="role">
+        <th mat-header-cell *matHeaderCellDef>{{ t('users.role') }}</th>
+        <td mat-cell *matCellDef="let u">{{ t('users.roles.' + u.role) }}</td>
+      </ng-container>
+      <ng-container matColumnDef="created">
+        <th mat-header-cell *matHeaderCellDef>{{ t('users.created') }}</th>
+        <td mat-cell *matCellDef="let u">{{ u.createdAt | date: 'd MMM y, HH:mm' }}</td>
+      </ng-container>
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>
+          <span class="sr-only">{{ t('users.actions') }}</span>
+        </th>
+        <td mat-cell *matCellDef="let u" class="actions">
+          @if (u.username !== me()) {
+            <button
+              matIconButton
+              type="button"
+              class="delete"
+              [attr.aria-label]="t('users.deleteUser', { name: u.username })"
+              [matTooltip]="t('users.deleteUser', { name: u.username })"
+              (click)="remove(u.username)"
+            >
+              <app-icon name="delete" />
+            </button>
+          }
+        </td>
+      </ng-container>
+      <tr mat-header-row *matHeaderRowDef="columns"></tr>
+      <tr mat-row *matRowDef="let row; columns: columns"></tr>
     </table>
-  </section>
+  </app-table-card>
 } @else if (loading()) {
-  <app-skeleton kind="table" [count]="4" [label]="t('users.loading')" />
+  <app-loading kind="table" [count]="4" [label]="t('users.loading')" />
 }

@@ -1,30 +1,30 @@
 <div class="row">
   <span class="label">{{ t('depot.endStops') }}</span>
-  <ul>
+  <mat-chip-set [attr.aria-label]="t('depot.endStops')">
     @for (stop of endStops(); track stop.name) {
-      <li class="stop-chip">
+      <mat-chip class="stop-chip" [disableRipple]="true">
         {{ stop.name }}
         @if (stop.alsoNames.length) {
           <span class="also">{{ t('depot.also', { names: stop.alsoNames.join(', ') }) }}</span>
         }
-      </li>
+      </mat-chip>
     }
-  </ul>
+  </mat-chip-set>
 </div>
 @if (brigadesKnown()) {
   <div class="row">
     <span class="label">{{ t('depot.depotStops') }}</span>
-    <ul>
+    <mat-chip-set [attr.aria-label]="t('depot.depotStops')">
       @for (stop of depotStops(); track stop.name) {
-        <li class="stop-chip depot">
-          <span class="tag">{{ t('depot.depotTag') }}</span>{{ stop.name }}
+        <mat-chip class="stop-chip depot" [disableRipple]="true">
+          <span class="kind">{{ t('depot.depotTag') }}</span>{{ stop.name }}
           @if (stop.alsoNames.length) {
             <span class="also">{{ t('depot.also', { names: stop.alsoNames.join(', ') }) }}</span>
           }
-        </li>
+        </mat-chip>
       } @empty {
-        <li class="muted">{{ t('depot.noDepotStops') }}</li>
+        <span class="muted">{{ t('depot.noDepotStops') }}</span>
       }
-    </ul>
+    </mat-chip-set>
   </div>
 }

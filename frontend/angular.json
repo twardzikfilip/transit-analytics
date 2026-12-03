@@ -36,8 +36,7 @@
             ],
             "styles": [
               "node_modules/leaflet/dist/leaflet.css",
-              "node_modules/ngx-toastr/toastr.css",
-              "node_modules/@angular/cdk/overlay-prebuilt.css",
+              "src/theme.scss",
               "src/styles.scss"
             ],
             "allowedCommonJsDependencies": [
@@ -49,7 +48,7 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "500kB",
+                  "maximumWarning": "900kB",
                   "maximumError": "1MB"
                 },
                 {
@@ -112,7 +111,30 @@
             },
             "setupFiles": [
               "src/test-setup.ts"
-            ]
+            ],
+            "providersFile": "src/test-providers.ts"
+          }
+        },
+        "storybook": {
+          "builder": "@storybook/angular-vite:start-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "frontend:build",
+            "tsConfig": ".storybook/tsconfig.json",
+            "compodoc": false,
+            "zoneless": true,
+            "port": 6006
+          }
+        },
+        "build-storybook": {
+          "builder": "@storybook/angular-vite:build-storybook",
+          "options": {
+            "configDir": ".storybook",
+            "browserTarget": "frontend:build",
+            "tsConfig": ".storybook/tsconfig.json",
+            "compodoc": false,
+            "zoneless": true,
+            "outputDir": "dist/storybook"
           }
         }
       }

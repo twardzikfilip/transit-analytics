@@ -1,8 +1,8 @@
-<div class="page-header">
+<app-page-header>
   @if (report()?.serviceId; as service) {
-    <span class="muted">{{ t('corridors.timetable', { service }) }}</span>
+    {{ t('corridors.timetable', { service }) }}
   }
-</div>
+</app-page-header>
 
 <p class="muted intro">
   {{
@@ -15,14 +15,12 @@
 
 @if (report(); as r) {
   <div class="maps">
-    <section class="card map-card">
-      <h2>{{ t('corridors.mapWidth') }}</h2>
+    <app-card flush class="map-card" [heading]="t('corridors.mapWidth')">
       <app-load-map [segments]="r.segments" mode="width" [peakLabel]="periods(r.peak)" />
-    </section>
-    <section class="card map-card">
-      <h2>{{ t('corridors.mapColour') }}</h2>
+    </app-card>
+    <app-card flush class="map-card" [heading]="t('corridors.mapColour')">
       <app-load-map [segments]="r.segments" mode="color" [peakLabel]="periods(r.peak)" />
-    </section>
+    </app-card>
   </div>
 
   <p class="summary">
@@ -32,13 +30,12 @@
     }
   </p>
 } @else if (loading()) {
-  <app-skeleton kind="map" height="420px" [label]="t('corridors.loading')" />
+  <app-loading kind="map" height="420px" [label]="t('corridors.loading')" />
 }
 
 <app-corridor-table [corridors]="report()?.corridors ?? []" [loading]="loading()" />
 
-<details class="card how">
-  <summary>{{ t('corridors.how') }}</summary>
+<app-collapsible framed class="how" [title]="t('corridors.how')">
   <ul>
     <li>
       <span [innerHTML]="t('corridors.howText.corridor')"></span>
@@ -54,4 +51,4 @@
     <li [innerHTML]="t('corridors.howText.interval')"></li>
     <li [innerHTML]="t('corridors.howText.regularity', { grades: gradeBands() })"></li>
   </ul>
-</details>
+</app-collapsible>

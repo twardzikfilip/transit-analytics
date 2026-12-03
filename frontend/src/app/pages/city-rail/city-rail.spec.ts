@@ -218,12 +218,13 @@ describe('City rail page', () => {
     expect(store.dispatch).toHaveBeenCalledWith(CityRailActions.loadComparison());
     const table = el.querySelector('app-rail-bus-table table')!;
     const rows = [...table.querySelectorAll('tbody tr')];
-    expect(rows.map((r) => text(r.querySelector('th.from')))).toEqual([
+    // Each station's name heads its first row only (the others say it to screen readers).
+    expect(rows.map((r) => text(r.querySelector('th.from .shown')))).toEqual([
       'Białystok',
       '',
       'Białystok Starosielce',
     ]);
-    expect(table.querySelector('th.from')!.getAttribute('rowspan')).toBe('2');
+    expect(text(rows[1].querySelector('th.from .sr-only'))).toBe('Białystok');
 
     const [train, bus] = [...rows[0].querySelectorAll('td.journey')];
     expect(text(train.querySelector('.minutes'))).toBe('6 min');
@@ -241,12 +242,12 @@ describe('City rail page', () => {
     // Only by bus: the bus is the faster way.
     expect(rows[2].querySelectorAll('td.journey')[1].classList).toContain('faster');
 
-    const stops = text(el.querySelector('app-rail-bus-table details'));
+    const stops = text(el.querySelector('app-rail-bus-table .stops'));
     expect(stops).toContain('Białystok: Centrum Przydworcowe (54 m), Kolejowa (163 m)');
     expect(stops).toContain('Białystok Bacieczki: none within 1 km');
   });
 
-  it('shows a skeleton while the comparison loads', async () => {
+  it('shows a loading bar while the comparison loads', async () => {
     useSvgMaps();
     const { el, fixture } = renderPage(
       CityRail,
@@ -259,7 +260,7 @@ describe('City rail page', () => {
     await fixture.whenStable();
     expect(el.querySelector('app-rail-bus-table')).toBeNull();
     expect(text(el)).toContain('Train or bus in the city');
-    expect(el.querySelectorAll('app-skeleton').length).toBe(1);
+    expect(el.querySelectorAll('app-loading').length).toBe(1);
   });
 
   it('says so when there are no trains to compare', async () => {

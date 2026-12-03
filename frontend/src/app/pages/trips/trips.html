@@ -1,26 +1,25 @@
-<div class="page-header">
+<app-page-header>
   @if (result(); as r) {
-    <span class="muted">
-      {{
-        t('trips.scheduledWindow', {
-          from: r.shownFrom | date: 'd MMM, HH:mm',
-          to: r.to | date: 'd MMM, HH:mm',
-        })
-      }}
-    </span>
+    {{
+      t('trips.scheduledWindow', {
+        from: r.shownFrom | date: 'd MMM, HH:mm',
+        to: r.to | date: 'd MMM, HH:mm',
+      })
+    }}
   }
-</div>
+</app-page-header>
 
 <app-time-window [defaultPreset]="defaultPreset" [reset]="['page', 'trip', 'map']">
-  <label class="search">
-    {{ t('trips.search') }}
+  <mat-form-field appearance="outline" subscriptSizing="dynamic" class="search">
+    <mat-label>{{ t('trips.search') }}</mat-label>
     <input
+      matInput
       type="search"
       [placeholder]="t('trips.searchExample')"
       [value]="q()"
       (input)="onSearch($any($event.target).value)"
     />
-  </label>
+  </mat-form-field>
   @if (refreshing()) {
     <span class="muted">{{ t('trips.refreshes') }}</span>
   }
@@ -42,5 +41,5 @@
   />
   <app-pager [page]="pageMeta()" noun="pager.trips" (pageChange)="setPage($event)" />
 } @else if (loading()) {
-  <app-skeleton kind="lines" [count]="10" [label]="t('trips.loading')" />
+  <app-loading kind="lines" [count]="10" [label]="t('trips.loading')" />
 }

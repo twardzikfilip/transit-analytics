@@ -32,7 +32,8 @@
     "backToFleet": "Back to the fleet overview",
     "cityRail": "City Rail",
     "cityRailCurrent": "Current state",
-    "cityRailProposal": "Proposal no. 1"
+    "cityRailProposal": "Proposal no. 1",
+    "subpages": "{{name}}: pages"
   },
   "titles": {
     "home": "Home",
@@ -119,7 +120,8 @@
     "notAllowed": "Not allowed ({{status}})",
     "notFound": "Not found ({{status}})",
     "refused": "Request refused ({{status}})",
-    "serverError": "Server error ({{status}})"
+    "serverError": "Server error ({{status}})",
+    "close": "Close"
   },
   "common": {
     "days": {
@@ -151,7 +153,8 @@
     "someOperators": "{{count}} of {{total}} operators",
     "operatorsToInclude": "Operators to include",
     "noOperators": "No operators to choose from.",
-    "selectAll": "Select all"
+    "selectAll": "Select all",
+    "operators": "Operators"
   },
   "pager": {
     "first": "First page",
@@ -913,7 +916,8 @@
     "assumed": {
       "tag": "Assumed timetable",
       "note": "{{operator}}, {{from}} – {{to}}: no timetable is published for these days. The same weekdays of its last known week are assumed (its Sunday on public holidays), so trips and delays may be wrong."
-    }
+    },
+    "filters": "Filters"
   },
   "sources": {
     "col": {

@@ -1,15 +1,13 @@
-<div class="page-header">
+<app-page-header>
   @if (report(); as r) {
-    <span class="muted">
-      {{
-        t('anomalies.scheduledWindow', {
-          from: r.from | date: 'd MMM, HH:mm',
-          to: r.to | date: 'd MMM, HH:mm',
-        })
-      }}
-    </span>
+    {{
+      t('anomalies.scheduledWindow', {
+        from: r.from | date: 'd MMM, HH:mm',
+        to: r.to | date: 'd MMM, HH:mm',
+      })
+    }}
   }
-</div>
+</app-page-header>
 
 <app-time-window [defaultPreset]="defaultPreset">
   @if (refreshing()) {
@@ -19,38 +17,42 @@
 
 @if (report(); as r) {
   <app-assumed-timetable [from]="r.from" [to]="r.to" />
-  <div class="cards" [class.loading]="loading()">
-    <div class="card stat">
-      <span class="label">{{ t('anomalies.scheduled') }}</span>
-      <strong class="value">{{ r.summary.scheduled }}</strong>
-      <span class="muted small">
-        {{
-          t('anomalies.summaryLine', {
-            judged: r.summary.judged,
-            notRecorded: r.summary.notRecorded,
-            pending: r.summary.pending,
-          })
-        }}
-      </span>
-    </div>
-    <div class="card stat">
-      <span class="label">{{ t('anomalies.runInFull') }}</span>
-      <strong class="value">{{ r.summary.completed }}</strong>
-      <span class="muted small">{{
-        t('anomalies.ofJudged', { share: shareText(r.summary.completed, r.summary.judged) })
-      }}</span>
-    </div>
+  <app-tile-grid class="cards" min="150px" [class.loading]="loading()">
+    <app-stat-tile
+      class="stat"
+      [label]="t('anomalies.scheduled')"
+      [value]="r.summary.scheduled"
+      [note]="
+        t('anomalies.summaryLine', {
+          judged: r.summary.judged,
+          notRecorded: r.summary.notRecorded,
+          pending: r.summary.pending,
+        })
+      "
+    />
+    <app-stat-tile
+      class="stat"
+      [label]="t('anomalies.runInFull')"
+      [value]="r.summary.completed"
+      [note]="t('anomalies.ofJudged', { share: shareText(r.summary.completed, r.summary.judged) })"
+    />
     @for (k of kinds; track k.key) {
-      <button
-        type="button"
-        class="card stat kind-card"
+      <!-- A kind's card filters the table: a card you press. -->
+      <mat-card
+        appearance="outlined"
+        role="button"
+        tabindex="0"
+        matRipple
+        class="stat kind-card"
         [class.chosen]="shownKinds().includes(k.key)"
         [attr.aria-pressed]="shownKinds().includes(k.key)"
-        [title]="t(k.description)"
+        [matTooltip]="t(k.description)"
         (click)="toggleKind(k.key)"
+        (keydown.enter)="toggleKind(k.key)"
+        (keydown.space)="$event.preventDefault(); toggleKind(k.key)"
       >
         <span class="label"
-          ><span class="tag" [class]="'kind-' + k.key">{{ t(k.label) }}</span></span
+          ><app-tag [class]="'kind-' + k.key">{{ t(k.label) }}</app-tag></span
         >
         <strong class="value">{{ r.summary[k.count] }}</strong>
         <span class="muted small">{{
@@ -64,50 +66,55 @@
             })
           }}</span>
         }
-      </button>
+      </mat-card>
     }
-  </div>
+  </app-tile-grid>
 
   @if (abnormalRoutes().length) {
-    <section class="card" [class.loading]="loading()">
-      <h2>{{ t('anomalies.byLine') }}</h2>
-      <p class="muted">{{ t('anomalies.byLineIntro') }}</p>
-      <div class="data-table-wrap">
-        <table class="data-table clickable by-line">
-          <thead>
-            <tr>
-              <th>{{ t('anomalies.line') }}</th>
-              <th class="num">{{ t('anomalies.judged') }}</th>
-              <th class="num">{{ t('anomalies.runInFull') }}</th>
-              @for (k of kinds; track k.key) {
-                <th class="num">{{ t(k.label) }}</th>
-              }
-            </tr>
-          </thead>
-          <tbody>
-            @for (l of routes(); track l.route) {
-              <tr
-                [class.selected]="route() === l.route"
-                [attr.aria-selected]="route() === l.route"
-                tabindex="0"
-                (click)="setRoute(route() === l.route ? null : l.route)"
-                (keydown.enter)="setRoute(route() === l.route ? null : l.route)"
-              >
-                <td>
-                  <span class="route-badge" [appRouteBadge]="l.route">{{ l.route }}</span>
-                </td>
-                <td class="num">{{ l.judged }}</td>
-                <td class="num">{{ shareText(l.completed, l.judged) }}</td>
-                @for (k of kinds; track k.key) {
-                  <td class="num" [class.muted]="!l[k.count]">{{ l[k.count] || '·' }}</td>
-                }
-              </tr>
-            }
-          </tbody>
+    <app-card
+      class="by-line-card"
+      [class.loading]="loading()"
+      [heading]="t('anomalies.byLine')"
+      [intro]="t('anomalies.byLineIntro')"
+    >
+      <div class="scroll">
+        <table mat-table class="clickable by-line" [dataSource]="routes()">
+          <ng-container matColumnDef="route">
+            <th mat-header-cell *matHeaderCellDef>{{ t('anomalies.line') }}</th>
+            <td mat-cell *matCellDef="let l">
+              <span class="route-badge" [appRouteBadge]="l.route">{{ l.route }}</span>
+            </td>
+          </ng-container>
+          <ng-container matColumnDef="judged">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('anomalies.judged') }}</th>
+            <td mat-cell *matCellDef="let l" class="num">{{ l.judged }}</td>
+          </ng-container>
+          <ng-container matColumnDef="completed">
+            <th mat-header-cell *matHeaderCellDef class="num">{{ t('anomalies.runInFull') }}</th>
+            <td mat-cell *matCellDef="let l" class="num">{{ shareText(l.completed, l.judged) }}</td>
+          </ng-container>
+          @for (k of kinds; track k.key) {
+            <ng-container [matColumnDef]="k.key">
+              <th mat-header-cell *matHeaderCellDef class="num">{{ t(k.label) }}</th>
+              <td mat-cell *matCellDef="let l" class="num" [class.muted]="!l[k.count]">
+                {{ l[k.count] || '·' }}
+              </td>
+            </ng-container>
+          }
+          <tr mat-header-row *matHeaderRowDef="byLineColumns"></tr>
+          <tr
+            mat-row
+            *matRowDef="let l; columns: byLineColumns"
+            [class.selected]="route() === l.route"
+            [attr.aria-selected]="route() === l.route"
+            tabindex="0"
+            (click)="setRoute(route() === l.route ? null : l.route)"
+            (keydown.enter)="setRoute(route() === l.route ? null : l.route)"
+          ></tr>
         </table>
       </div>
       @if (abnormalRoutes().length > firstRoutes) {
-        <button type="button" class="more" (click)="allRoutes.set(!allRoutes())">
+        <button matButton type="button" class="more" (click)="allRoutes.set(!allRoutes())">
           {{
             allRoutes()
               ? t('anomalies.showFirst', { n: firstRoutes })
@@ -115,43 +122,48 @@
           }}
         </button>
       }
-    </section>
+    </app-card>
   }
 
-  <section class="card" [class.loading]="loading()">
-    <div class="table-head">
+  <app-card class="trips-card" [class.loading]="loading()">
+    <div card-title class="table-head">
       <h2>{{ t('anomalies.tripsTitle') }}</h2>
       <div class="filters">
-        <label>
-          <span class="sr-only">{{ t('anomalies.line') }}</span>
-          <select (change)="setRoute($any($event.target).value)">
-            <option value="" [selected]="!route()">{{ t('anomalies.allLines') }}</option>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic">
+          <mat-select
+            class="route-filter"
+            [value]="route() ?? ''"
+            [aria-label]="t('anomalies.line')"
+            (selectionChange)="setRoute($event.value)"
+          >
+            <mat-option value="">{{ t('anomalies.allLines') }}</mat-option>
             @for (l of routeOptions(); track l) {
-              <option [value]="l" [selected]="route() === l">
-                {{ t('anomalies.lineX', { route: l }) }}
-              </option>
+              <mat-option [value]="l">{{ t('anomalies.lineX', { route: l }) }}</mat-option>
             }
-          </select>
-        </label>
-        <label>
-          <span class="sr-only">{{ t('anomalies.bus') }}</span>
+          </mat-select>
+        </mat-form-field>
+        <mat-form-field appearance="outline" subscriptSizing="dynamic" class="bus-field">
           <input
+            matInput
             class="bus-filter"
             type="search"
-            list="trip-anomaly-buses"
             [placeholder]="t('anomalies.busNumber')"
+            [attr.aria-label]="t('anomalies.bus')"
             inputmode="numeric"
             [value]="bus() ?? ''"
+            [matAutocomplete]="buses"
             (change)="setBus($any($event.target).value)"
           />
-          <datalist id="trip-anomaly-buses">
+          <mat-autocomplete #buses="matAutocomplete" (optionSelected)="setBus($event.option.value)">
             @for (b of busOptions(); track b) {
-              <option [value]="b"></option>
+              <mat-option [value]="b">{{ b }}</mat-option>
             }
-          </datalist>
-        </label>
+          </mat-autocomplete>
+        </mat-form-field>
         @if (shownKinds().length || route() || bus()) {
-          <button type="button" (click)="clearFilters()">{{ t('anomalies.showAll') }}</button>
+          <button matButton="outlined" type="button" class="show-all" (click)="clearFilters()">
+            {{ t('anomalies.showAll') }}
+          </button>
         }
       </div>
     </div>
@@ -170,168 +182,193 @@
         {{ t('anomalies.latest', { n: r.trips.length, total: r.tripsTotal }) }}
       }
     </p>
-    <div class="data-table-wrap">
-      <table class="data-table trips">
-        <thead>
-          <tr>
-            <th>{{ t('anomalies.col.kind') }}</th>
-            <th>{{ t('anomalies.line') }}</th>
-            <th>{{ t('anomalies.col.trip') }}</th>
-            <th>{{ t('anomalies.bus') }}</th>
-            <th>{{ t('anomalies.col.seen') }}</th>
-            <th class="num" [title]="t('anomalies.col.delayTitle')">
-              {{ t('anomalies.col.delay') }}
-              <div class="small">{{ t('anomalies.col.firstMostLast') }}</div>
-            </th>
-            <th>{{ t('anomalies.col.what') }}</th>
-          </tr>
-        </thead>
-        <tbody>
-          @for (trip of rows(); track trip.tripId + trip.scheduledDeparture) {
-            <tr>
-              <td class="nowrap">
-                <span class="tag" [class]="'kind-' + trip.kind">{{ kindLabel(trip.kind) }}</span>
-                @if (trip.changeFate) {
-                  <div class="fate small" [class]="'fate-' + trip.changeFate">
-                    {{ changeFateLabel(trip.changeFate) }}
-                  </div>
-                }
-                <div>{{ trip.scheduledDeparture | date: 'EEE d MMM' }}</div>
-                <div class="time">
-                  {{ time(trip.scheduledDeparture) }}–{{ time(trip.scheduledArrival) }}
-                </div>
-              </td>
-              <td class="nowrap">
-                <span class="route-badge" [appRouteBadge]="trip.route">{{ trip.route }}</span>
-                <div class="muted small">{{ trip.brigade ?? '—' }}</div>
-              </td>
-              <td class="trip" [title]="t('anomalies.tripId', { id: trip.tripId })">
-                {{ trip.firstStop }} <span class="muted">→</span> {{ trip.lastStop }}
-                <div class="muted small">{{ tn('anomalies.stops', trip.stops) }}</div>
-              </td>
-              <td class="bus">
-                {{ trip.vehicles.length ? trip.vehicles.join(' → ') : '—' }}
-                @if (trip.changeFate) {
-                  <div class="muted small">{{ replacementFrom(trip) }}</div>
-                }
-              </td>
-              <td
-                class="nowrap"
-                [title]="
-                  trip.coveredFrom
-                    ? t('anomalies.headingTo', { from: trip.coveredFrom, to: trip.coveredTo })
-                    : ''
-                "
-              >
-                {{ coverage(trip) }}
-                @if (trip.coveredFrom) {
-                  <div class="muted small time">
-                    {{ time(trip.firstSeen!) }}–{{ time(trip.lastSeen!) }}
-                  </div>
-                }
-              </td>
-              <td class="num nowrap">
-                {{ signedDelay(trip.startDelay) }} · {{ signedDelay(trip.maxDelay) }} ·
-                {{ signedDelay(trip.endDelay) }}
-              </td>
-              <td class="note">
-                {{ phrasesText(trip.note) }}
-                @if (trip.changeMinutes !== null) {
-                  <div class="changeover">
-                    <span class="chip" [class.long]="trip.changeMinutes >= 10">{{
-                      t('anomalies.noBusFor', { n: trip.changeMinutes })
-                    }}</span>
-                    <span class="chip">{{
-                      t('anomalies.delayChange', {
-                        before: signedDelay(trip.delayBeforeChange),
-                        after: signedDelay(trip.delayAfterChange),
-                      })
-                    }}</span>
-                    <span
-                      class="chip"
-                      [class.skipped]="!!trip.skippedStops"
-                      [title]="
-                        t('anomalies.oldNewHeading', { old: trip.changeStop, new: trip.joinStop })
-                      "
-                      >{{ joinedAt(trip) }}</span
-                    >
-                    @if (stoodLabel(trip); as stood) {
-                      <span
-                        class="chip"
-                        [class.long]="
-                          trip.stoodThen === 'still-there' || (trip.stoodMinutes ?? 0) >= 10
-                        "
-                        [title]="
-                          trip.stoodLastSeen
-                            ? t('anomalies.oldLastSeen', { time: time(trip.stoodLastSeen) })
-                            : ''
-                        "
-                        >{{ stood }}</span
-                      >
-                    }
-                  </div>
-                }
-                @if (trip.detourMeters !== null) {
-                  <div class="muted small">
-                    {{
-                      t('anomalies.detourNote', {
-                        m: trip.detourMeters,
-                        min: trip.detourMinutes,
-                        from: trip.detourFrom,
-                        to: trip.detourTo,
-                      })
-                    }}
-                  </div>
-                }
-              </td>
-            </tr>
-            @if (trip.detourPath.length) {
-              <tr class="detour-row">
-                <td colspan="7">
-                  <app-path-map
-                    [lines]="detourLines(trip)"
-                    [label]="
-                      t('anomalies.detourMap', {
-                        route: trip.route,
-                        from: trip.detourFrom,
-                        to: trip.detourTo,
-                        m: trip.detourMeters,
-                      })
-                    "
-                  />
-                </td>
-              </tr>
+    <div class="scroll">
+      <table
+        mat-table
+        class="trips"
+        multiTemplateDataRows
+        [dataSource]="rows()"
+        [trackBy]="trackTrip"
+      >
+        <ng-container matColumnDef="kind">
+          <th mat-header-cell *matHeaderCellDef>{{ t('anomalies.col.kind') }}</th>
+          <td mat-cell *matCellDef="let trip" class="nowrap">
+            <app-tag [class]="'kind-' + trip.kind">{{ kindLabel(trip.kind) }}</app-tag>
+            @if (trip.changeFate) {
+              <div class="fate small" [class]="'fate-' + trip.changeFate">
+                {{ changeFateLabel(trip.changeFate) }}
+              </div>
             }
-          } @empty {
-            <tr>
-              <td colspan="7" class="muted">{{ t('anomalies.none') }}</td>
-            </tr>
-          }
-        </tbody>
+            <div>{{ trip.scheduledDeparture | date: 'EEE d MMM' }}</div>
+            <div class="time">
+              {{ time(trip.scheduledDeparture) }}–{{ time(trip.scheduledArrival) }}
+            </div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="route">
+          <th mat-header-cell *matHeaderCellDef>{{ t('anomalies.line') }}</th>
+          <td mat-cell *matCellDef="let trip" class="nowrap">
+            <span class="route-badge" [appRouteBadge]="trip.route">{{ trip.route }}</span>
+            <div class="muted small">{{ trip.brigade ?? '—' }}</div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="trip">
+          <th mat-header-cell *matHeaderCellDef>{{ t('anomalies.col.trip') }}</th>
+          <td
+            mat-cell
+            *matCellDef="let trip"
+            class="trip"
+            [title]="t('anomalies.tripId', { id: trip.tripId })"
+          >
+            {{ trip.firstStop }} <span class="muted">→</span> {{ trip.lastStop }}
+            <div class="muted small">{{ tn('anomalies.stops', trip.stops) }}</div>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="bus">
+          <th mat-header-cell *matHeaderCellDef>{{ t('anomalies.bus') }}</th>
+          <td mat-cell *matCellDef="let trip" class="bus">
+            {{ trip.vehicles.length ? trip.vehicles.join(' → ') : '—' }}
+            @if (trip.changeFate) {
+              <div class="muted small">{{ replacementFrom(trip) }}</div>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="seen">
+          <th mat-header-cell *matHeaderCellDef>{{ t('anomalies.col.seen') }}</th>
+          <td
+            mat-cell
+            *matCellDef="let trip"
+            class="nowrap"
+            [title]="
+              trip.coveredFrom
+                ? t('anomalies.headingTo', { from: trip.coveredFrom, to: trip.coveredTo })
+                : ''
+            "
+          >
+            {{ coverage(trip) }}
+            @if (trip.coveredFrom) {
+              <div class="muted small time">
+                {{ time(trip.firstSeen!) }}–{{ time(trip.lastSeen!) }}
+              </div>
+            }
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="delay">
+          <th mat-header-cell *matHeaderCellDef class="num" [title]="t('anomalies.col.delayTitle')">
+            {{ t('anomalies.col.delay') }}
+            <div class="small">{{ t('anomalies.col.firstMostLast') }}</div>
+          </th>
+          <td mat-cell *matCellDef="let trip" class="num nowrap">
+            {{ signedDelay(trip.startDelay) }} · {{ signedDelay(trip.maxDelay) }} ·
+            {{ signedDelay(trip.endDelay) }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="what">
+          <th mat-header-cell *matHeaderCellDef>{{ t('anomalies.col.what') }}</th>
+          <td mat-cell *matCellDef="let trip" class="note">
+            {{ phrasesText(trip.note) }}
+            @if (trip.changeMinutes !== null) {
+              <div class="changeover">
+                <app-tag wrap class="chip" [class.long]="trip.changeMinutes >= 10">{{
+                  t('anomalies.noBusFor', { n: trip.changeMinutes })
+                }}</app-tag>
+                <app-tag wrap class="chip">{{
+                  t('anomalies.delayChange', {
+                    before: signedDelay(trip.delayBeforeChange),
+                    after: signedDelay(trip.delayAfterChange),
+                  })
+                }}</app-tag>
+                <app-tag
+                  wrap
+                  class="chip"
+                  [class.skipped]="!!trip.skippedStops"
+                  [attr.title]="
+                    t('anomalies.oldNewHeading', { old: trip.changeStop, new: trip.joinStop })
+                  "
+                  >{{ joinedAt(trip) }}</app-tag
+                >
+                @if (stoodLabel(trip); as stood) {
+                  <app-tag
+                    wrap
+                    class="chip"
+                    [class.long]="
+                      trip.stoodThen === 'still-there' || (trip.stoodMinutes ?? 0) >= 10
+                    "
+                    [attr.title]="
+                      trip.stoodLastSeen
+                        ? t('anomalies.oldLastSeen', { time: time(trip.stoodLastSeen) })
+                        : ''
+                    "
+                    >{{ stood }}</app-tag
+                  >
+                }
+              </div>
+            }
+            @if (trip.detourMeters !== null) {
+              <div class="muted small">
+                {{
+                  t('anomalies.detourNote', {
+                    m: trip.detourMeters,
+                    min: trip.detourMinutes,
+                    from: trip.detourFrom,
+                    to: trip.detourTo,
+                  })
+                }}
+              </div>
+            }
+          </td>
+        </ng-container>
+        <!-- A detour's map, on a line of its own under the trip. -->
+        <ng-container matColumnDef="detour">
+          <td mat-cell *matCellDef="let trip" [attr.colspan]="tripColumns.length">
+            <app-path-map
+              [lines]="detourLines(trip)"
+              [label]="
+                t('anomalies.detourMap', {
+                  route: trip.route,
+                  from: trip.detourFrom,
+                  to: trip.detourTo,
+                  m: trip.detourMeters,
+                })
+              "
+            />
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="tripColumns"></tr>
+        <tr mat-row *matRowDef="let trip; columns: tripColumns"></tr>
+        <tr
+          mat-row
+          *matRowDef="let trip; columns: ['detour']; when: hasDetour"
+          class="detour-row"
+        ></tr>
+        <tr class="mat-mdc-row mat-mdc-no-data-row" *matNoDataRow>
+          <td class="mat-mdc-cell muted" [attr.colspan]="tripColumns.length">
+            {{ t('anomalies.none') }}
+          </td>
+        </tr>
       </table>
     </div>
     @if (filtered().length > rows().length) {
-      <button type="button" class="more" (click)="showMore()">
+      <button matButton type="button" class="more" (click)="showMore()">
         {{ t('anomalies.showMore', { n: filtered().length - rows().length }) }}
       </button>
     }
-  </section>
+  </app-card>
 } @else if (loading()) {
-  <app-skeleton kind="tiles" [count]="8" [label]="t('anomalies.loading')" />
-  <app-skeleton kind="table" [count]="8" />
+  <app-loading kind="tiles" [count]="8" [label]="t('anomalies.loading')" />
+  <app-loading kind="table" [count]="8" />
 }
 
-<details class="card how">
-  <summary>{{ t('anomalies.how') }}</summary>
+<app-collapsible framed class="how" [title]="t('anomalies.how')">
   <ul>
     <li [innerHTML]="t('anomalies.how1')"></li>
     <li [innerHTML]="t('anomalies.how2')"></li>
     @for (k of kinds; track k.key) {
       <li>
-        <span class="tag" [class]="'kind-' + k.key">{{ t(k.label) }}</span> {{ t(k.description) }}
+        <app-tag [class]="'kind-' + k.key">{{ t(k.label) }}</app-tag> {{ t(k.description) }}
       </li>
     }
     <li [innerHTML]="t('anomalies.how3')"></li>
     <li [innerHTML]="t('anomalies.how4')"></li>
   </ul>
-</details>
+</app-collapsible>
