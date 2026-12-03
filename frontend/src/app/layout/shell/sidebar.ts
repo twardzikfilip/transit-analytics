@@ -68,7 +68,7 @@ export class Sidebar {
 
   /** The sidebar: Home on its own, then day-to-day operation, then the network and its timetable, then the trains. */
   protected readonly navGroups: NavGroup[] = [
-    { label: null, items: [{ path: '/home', label: 'nav.home', icon: 'home' }] },
+    { label: null, items: [{ path: '/dashboard', label: 'nav.dashboard', icon: 'dashboard' }] },
     {
       label: 'nav.operation',
       items: [

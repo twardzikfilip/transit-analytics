@@ -39,11 +39,11 @@ describe('auth guards', () => {
 
   it('allows only the roles listed on the route, else goes home', () => {
     store.overrideSelector(authFeature.selectRole, 'GUEST');
-    expect(url(run(roleGuard, route(['ADMIN'])))).toBe('/home');
+    expect(url(run(roleGuard, route(['ADMIN'])))).toBe('/dashboard');
     expect(run(roleGuard, route(['ADMIN', 'GUEST']))).toBe(true);
 
     store.overrideSelector(authFeature.selectRole, null);
     store.refreshState();
-    expect(url(run(roleGuard, route(['ADMIN', 'GUEST'])))).toBe('/home');
+    expect(url(run(roleGuard, route(['ADMIN', 'GUEST'])))).toBe('/dashboard');
   });
 });

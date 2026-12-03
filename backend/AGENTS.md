@@ -42,7 +42,7 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   edited through the API: the next import would replace it anyway.
 - Position history (recorded time series), each with a window `from`/`to` (ISO-8601, `to` exclusive, at most a year;
   see *Time windows* below), an optional `route` (line) and an optional `agency` (operator, e.g. `BKM`; all operators
-  when left out — the Home page asks for BKM unless another operator is chosen):
+  when left out — the Dashboard asks for BKM unless another operator is chosen):
   - `GET /api/positions/fleet` — per bucket of polls: vehicles running (average per poll), the most at once,
     reports and mean delay. Buckets are 1 minute (one poll) for windows up to 24 h and coarser beyond, keeping
     ≤ 1,500 points. The totals separate *running now* (latest poll) and *most at once* (peak poll) from *different
@@ -91,6 +91,8 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
     *Vehicle and line classes*): the timetable's, and the routes only seen on the live feed (other operators' regional
     routes, 400–499 and 700), which have no `id` and no classes. Pages colour route labels by the subtype. The routes
     only seen live come from the hourly delay aggregate (`route_delay_hourly`), far quicker to read than the positions.
+    `agency`: the operator the route's buses have on the live feed, from its timetable's feed settings (`BKM`,
+    `WSCHODEXPRESS`, `TUROSN`); null for trains and for routes only seen live. The live map's line filter uses it.
   - `GET /api/routes/{route}/detail` — the route's `id` (for its trips), its `geometry` and `capacityClass`, and `url` (its timetable on the operator's
     website); from the weekday timetable: every variant (direction and shape, with its route
     shape, stops, length, trips and scheduled travel times; the most frequent one per direction is the base route,

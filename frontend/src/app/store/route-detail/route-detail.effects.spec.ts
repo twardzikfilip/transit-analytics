@@ -26,6 +26,7 @@ describe('route detail effects', () => {
             geometry: null,
             capacityClass: null,
             operatingAgency: null,
+            agency: 'BKM',
           },
         ]),
     } as unknown as RouteDetailApi;
@@ -43,6 +44,7 @@ describe('route detail effects', () => {
             geometry: null,
             capacityClass: null,
             operatingAgency: null,
+            agency: 'BKM',
           },
         ],
       }),
