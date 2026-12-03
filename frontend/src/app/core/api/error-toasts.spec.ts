@@ -8,13 +8,7 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { MatSnackBar } from '@angular/material/snack-bar';
-import {
-  ErrorToasts,
-  TOAST_MS,
-  errorToast,
-  errorToastInterceptor,
-  provideErrorToasts,
-} from './error-toasts';
+import { ErrorToasts, TOAST_MS, errorToast, errorToastInterceptor } from './error-toasts';
 
 describe('errorToastInterceptor', () => {
   let http: HttpClient;
@@ -26,7 +20,6 @@ describe('errorToastInterceptor', () => {
       providers: [
         provideHttpClient(withInterceptors([errorToastInterceptor])),
         provideHttpClientTesting(),
-        provideErrorToasts(),
       ],
     });
     http = TestBed.inject(HttpClient);

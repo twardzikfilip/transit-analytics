@@ -8,7 +8,7 @@ import { provideStore } from '@ngrx/store';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { routes } from './app.routes';
 import { provideTestI18n } from './testing/i18n-testing';
-import { errorToastInterceptor, provideErrorToasts } from './core/api/error-toasts';
+import { errorToastInterceptor } from './core/api/error-toasts';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import * as authEffects from './store/auth/auth.effects';
 import { authFeature } from './store/auth/auth.reducer';
@@ -64,7 +64,6 @@ function setUp(session: typeof ADMIN | null) {
       provideEffects(authEffects),
       provideHttpClient(withInterceptors([authInterceptor, errorToastInterceptor])),
       provideHttpClientTesting(),
-      provideErrorToasts(),
       provideTestI18n(),
     ],
   });

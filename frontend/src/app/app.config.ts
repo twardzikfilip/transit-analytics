@@ -15,7 +15,7 @@ import { routes } from './app.routes';
 import { storeDevtools } from './store-devtools';
 import { authInterceptor } from './core/auth/auth.interceptor';
 import { activityInterceptor } from './core/api/activity';
-import { errorToastInterceptor, provideErrorToasts } from './core/api/error-toasts';
+import { errorToastInterceptor } from './core/api/error-toasts';
 import { provideRouteTracing } from './core/telemetry/route-tracing';
 import { TelemetryErrorHandler } from './core/telemetry/telemetry-error-handler';
 import * as authEffects from './store/auth/auth.effects';
@@ -36,7 +36,6 @@ export const appConfig: ApplicationConfig = {
     provideHttpClient(
       withInterceptors([authInterceptor, errorToastInterceptor, activityInterceptor]),
     ),
-    provideErrorToasts(),
     // Translations and the language chosen in Settings (core/i18n).
     provideI18n(),
     provideStore(),

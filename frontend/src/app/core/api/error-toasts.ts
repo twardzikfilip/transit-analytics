@@ -1,13 +1,5 @@
 import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
-import {
-  ChangeDetectionStrategy,
-  Component,
-  DestroyRef,
-  EnvironmentProviders,
-  Injectable,
-  inject,
-  makeEnvironmentProviders,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, Injectable, inject } from '@angular/core';
 import { MatIconButton } from '@angular/material/button';
 import {
   MAT_SNACK_BAR_DATA,
@@ -84,8 +76,11 @@ export class ErrorToast {
 @Injectable({ providedIn: 'root' })
 export class ErrorToasts {
   private readonly snackBar = inject(MatSnackBar);
-  private shown: { toast: ToastMessage; ref: MatSnackBarRef<ErrorToast>; timer: number } | null =
-    null;
+  private shown: {
+    toast: ToastMessage;
+    ref: MatSnackBarRef<ErrorToast>;
+    timer: ReturnType<typeof setTimeout> | undefined;
+  } | null = null;
   private readonly waiting: ToastMessage[] = [];
   private destroyed = false;
 
@@ -116,7 +111,7 @@ export class ErrorToasts {
       panelClass: 'error-toast',
       politeness: 'assertive',
     });
-    this.shown = { toast, ref, timer: 0 };
+    this.shown = { toast, ref, timer: undefined };
     this.restartTimer();
     ref.afterDismissed().subscribe(() => {
       clearTimeout(this.shown?.timer);
@@ -129,17 +124,12 @@ export class ErrorToasts {
     const shown = this.shown;
     if (!shown) return;
     clearTimeout(shown.timer);
-    shown.timer = setTimeout(() => shown.ref.dismiss(), TOAST_MS) as unknown as number;
+    shown.timer = setTimeout(() => shown.ref.dismiss(), TOAST_MS);
   }
 }
 
 function same(a: ToastMessage, b: ToastMessage): boolean {
   return a.title === b.title && a.message === b.message;
-}
-
-/** Kept for the app's configuration: the toasts need nothing set up beyond Material's snack bar. */
-export function provideErrorToasts(): EnvironmentProviders {
-  return makeEnvironmentProviders([]);
 }
 
 /** Shows a toast for every API error answer (4xx, 5xx, or no server at all), then passes the error on. */
