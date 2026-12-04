@@ -550,10 +550,6 @@ SELECT * FROM hypertable_columnstore_stats('position_sample');
 For projections and modelling, connect pandas or a notebook to the same database. For heavy offline work, export a
 period to Parquet and use DuckDB.
 
-**Switching from the old `postgres:17` container.** The TimescaleDB image uses a new volume (`tsdata`), so it starts
-empty. Flyway recreates the schema and users; vehicles re-register from the feed; re-import the timetable from
-Settings. The old data stays in the `pgdata` volume until you remove it with `docker volume rm transit-analytics_pgdata`.
-
 Interactive docs: Swagger UI at http://localhost:8080/swagger-ui.html, OpenAPI JSON at `/v3/api-docs`. To try
 the secured endpoints, call `POST /api/auth/login`, copy the `token`, click **Authorize** and paste it. Set
 `API_DOCS_ENABLED=false` to turn both off (e.g. in production).
