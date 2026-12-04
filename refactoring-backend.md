@@ -47,7 +47,7 @@ Nothing has been changed. Everything below was measured locally (database, the b
   - `GET /api/vehicles/{id}`, which it uses only to look up a vehicle's number.
 - **Every POST, PUT and DELETE is unused.** Editing imported timetable rows makes no sense anyway, because the next import overwrites them.
 - **`/api/agencies`, `/api/calendar-dates`, `/api/shape-points`, `/api/trips`, `/api/users` and `/api/roles` are entirely unused.**
-- `POST /api/bus-lanes/refresh` and `DELETE /api/admin/day-summaries` are admin endpoints documented in README-OLD. They're operator tools, so keep them.
+- `POST /api/bus-lanes/refresh` and `DELETE /api/admin/day-summaries` are admin endpoints documented in backend/AGENTS.md. They're operator tools, so keep them.
 
 ### Endpoints that send more than the frontend uses
 | Endpoint | Size | What's extra |
