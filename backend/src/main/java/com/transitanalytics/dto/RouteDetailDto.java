@@ -21,9 +21,11 @@ public final class RouteDetailDto {
      * @param geometry      how it runs relative to the centre; null when not classified (other operators' routes)
      * @param capacityClass how much it carries; null when not classified
      * @param operatingAgency the company operating it for BKM (KPKM, KPK, KZK); null when not known
+     * @param agency        the operator its buses have on the live feed (BKM, WSCHODEXPRESS, TUROSN); null when its
+     *                      buses aren't on the live feed (trains) or, for a route only seen there, not known
      */
     public record RouteRef(Long id, String route, String name, RouteSubtype subtype, RouteGeometry geometry,
-                          RouteCapacity capacityClass, String operatingAgency) {
+                          RouteCapacity capacityClass, String operatingAgency, String agency) {
     }
 
     /**

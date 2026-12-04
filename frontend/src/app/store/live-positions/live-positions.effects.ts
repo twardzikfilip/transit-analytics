@@ -1,8 +1,8 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, of, switchMap } from 'rxjs';
-import { ZbiorkomApi } from '../../core/api/api.services';
+import { catchError, exhaustMap, map, of, switchMap } from 'rxjs';
+import { PositionHistoryApi, RouteDetailApi, ZbiorkomApi } from '../../core/api/api.services';
 import { LivePositionsActions } from './live-positions.actions';
 
 const toFailure = (err: HttpErrorResponse) =>
@@ -18,6 +18,35 @@ export const loadLivePositions = createEffect(
           map((positions) =>
             LivePositionsActions.loadSuccess({ positions, loadedAt: new Date().toISOString() }),
           ),
+          catchError(toFailure),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+/** The operators and routes the map's filters offer; loaded once per visit, each on its own, so one failing leaves the other. */
+export const loadLiveAgencies = createEffect(
+  (actions$ = inject(Actions), api = inject(PositionHistoryApi)) =>
+    actions$.pipe(
+      ofType(LivePositionsActions.loadChoices),
+      exhaustMap(() =>
+        api.agencies().pipe(
+          map((agencies) => LivePositionsActions.agenciesLoaded({ agencies })),
+          catchError(toFailure),
+        ),
+      ),
+    ),
+  { functional: true },
+);
+
+export const loadLiveRoutes = createEffect(
+  (actions$ = inject(Actions), api = inject(RouteDetailApi)) =>
+    actions$.pipe(
+      ofType(LivePositionsActions.loadChoices),
+      exhaustMap(() =>
+        api.routes().pipe(
+          map((routes) => LivePositionsActions.routesLoaded({ routes })),
           catchError(toFailure),
         ),
       ),

@@ -1,6 +1,6 @@
 {
   "nav": {
-    "home": "Start",
+    "dashboard": "Pulpit",
     "operation": "Eksploatacja",
     "network": "Sieć",
     "brigades": "Brygady",
@@ -36,7 +36,7 @@
     "subpages": "{{name}}: strony"
   },
   "titles": {
-    "home": "Start",
+    "dashboard": "Pulpit",
     "brigades": "Brygady",
     "brigade": "Brygada {{value}}",
     "fleetOverview": "Przegląd taboru",
@@ -254,7 +254,6 @@
   },
   "live": {
     "title": "Mapa na żywo",
-    "now": "teraz",
     "someVehicles": "{{shown}} z {{total}} pojazdów ({{filters}})",
     "vehicles": {
       "one": "{{count}} pojazd",
@@ -263,31 +262,13 @@
       "other": "{{count}} pojazdu"
     },
     "updated": "· aktualizacja {{time}}",
-    "operator": "Przewoźnik",
     "allOperators": "Wszyscy przewoźnicy",
     "lines": "Linie",
     "allLines": "Wszystkie linie",
-    "delayOver": "Opóźnienie ponad",
-    "any": "dowolne",
-    "delayInput": "Pokaż tylko pojazdy opóźnione o więcej minut niż podano",
     "min": "min",
-    "over": "> {{n}} min",
-    "reset": "Wyczyść filtry",
     "mapLegend": "Legenda mapy",
     "linesOnMap": "Linie na mapie",
     "liveData": "Dane na żywo:",
-    "typeLines": "linie {{type}}",
-    "delayedOver": "opóźnione ponad {{n}} min",
-    "types": {
-      "urban": "Miejskie",
-      "suburban": "Podmiejskie",
-      "regional": "Regionalne (4xx)"
-    },
-    "typesLower": {
-      "urban": "miejskie",
-      "suburban": "podmiejskie",
-      "regional": "regionalne"
-    },
     "next": "Następny: {{stop}}",
     "asOf": "stan na {{time}}",
     "delayUnknown": "Opóźnienie nieznane",
@@ -302,7 +283,26 @@
       "night_urban": "Nocna"
     },
     "delayRing": "Opóźnienie (obwódka)",
-    "noRing": "Bez obwódki: na czas, do minuty spóźnienia lub nieznane"
+    "noRing": "Bez obwódki: na czas, do minuty spóźnienia lub nieznane",
+    "operators": "Przewoźnicy",
+    "delay": "Opóźnienie",
+    "allDelays": "Wszystkie pojazdy",
+    "lateOver": "ponad {{n}} min spóźnienia",
+    "linesSummary": "linie {{lines}}",
+    "search": "Pojazd lub brygada",
+    "searchPlaceholder": "np. 230 lub 103-05",
+    "vehiclesGroup": "Pojazdy",
+    "brigadesGroup": "Brygady",
+    "vehicle": "pojazd {{id}}",
+    "brigade": "brygada {{id}}",
+    "line": "linia {{line}}",
+    "clearSearch": "Pokaż znów wszystkie pojazdy",
+    "groups": {
+      "urban": "Miejskie",
+      "suburban": "Podmiejskie",
+      "regional": "Regionalne"
+    },
+    "over": "> {{n}} min"
   },
   "history": {
     "title": "Zapisane pozycje",

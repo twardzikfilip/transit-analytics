@@ -17,6 +17,8 @@ export interface RouteRef {
   capacityClass: RouteCapacity | null;
   /** The company operating the route for BKM: KPKM, KPK or KZK; null when not known (other operators' routes). */
   operatingAgency: string | null;
+  /** The operator its buses have on the live feed (BKM, WSCHODEXPRESS, TUROSN); null for trains, or not known. */
+  agency: string | null;
 }
 
 /** Variant kind: the base route of its direction, longer / shorter than it, or mostly runs to or from the depot. */

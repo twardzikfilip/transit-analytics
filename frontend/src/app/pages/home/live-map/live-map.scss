@@ -6,33 +6,13 @@
 .header {
   display: flex;
   align-items: baseline;
-  justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
   margin-bottom: 0.75rem;
-
-  h2 {
-    margin: 0;
-    font-size: 1.15rem;
-  }
-
-  .now {
-    font-size: 0.85rem;
-    font-weight: normal;
-  }
 }
 
 .filters {
   margin-bottom: 0.75rem;
-
-  .delay {
-    width: 10rem;
-    min-width: 0;
-  }
-
-  .delay-presets {
-    --mat-button-toggle-height: 2.5rem;
-  }
 }
 
 .map {
