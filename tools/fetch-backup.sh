@@ -6,7 +6,7 @@
 #   fetch-backup.sh          when due
 #   fetch-backup.sh --now    now
 set -uo pipefail
-DAILY=7 WEEKLY=4 MIN_FREE_GB=8
+MIN_FREE_GB=8
 dir=${BACKUP_DIR:-$HOME/backups/server}
 . "${BACKUP_SETTINGS:-$HOME/.config/transit-backup.env}"
 key=$HOME/.ssh/transit-backup known=$HOME/.ssh/transit-backup.known_hosts
@@ -48,13 +48,10 @@ name=transit-$(date +%Y%m%dT%H%M%S).dump
 mv .part "$name" && echo "$name: $((size / 1000000)) MB"
 rm -f .told
 
-# Keeps the newest $DAILY days' and the newest of each of the last $WEEKLY weeks; only after a good backup.
-declare -A days weeks; kept_days=0 kept_weeks=0
+# Keeps this backup and the newest from an earlier day (the one from a day before); only after a good backup.
+previous=
 for f in $(ls -1r transit-*.dump); do
-  day=${f:8:8} week=$(date -d "${f:8:8}" +%G-%V) keep=no
-  if [ -z "${days[$day]:-}" ] && [ $kept_days -lt $DAILY ]; then keep=yes kept_days=$((kept_days + 1)); fi
-  days[$day]=1
-  if [ -z "${weeks[$week]:-}" ] && [ $kept_weeks -lt $WEEKLY ]; then keep=yes kept_weeks=$((kept_weeks + 1)); fi
-  weeks[$week]=1
-  [ $keep = yes ] || rm -f -- "$f"
+  [ "$f" != "$name" ] || continue
+  if [ -z "$previous" ] && [ "${f:8:8}" != "${name:8:8}" ]; then previous=$f; continue; fi
+  rm -f -- "$f"
 done

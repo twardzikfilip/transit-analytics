@@ -197,7 +197,7 @@ systemctl --user daemon-reload && systemctl --user enable --now transit-backup.t
 ```
 
 The timer asks every hour whether a backup is due (one a day, from 03:30), so a failure is retried and a computer that
-was off makes up for it. The dump is read through once before it counts. The last 7 days and 4 weeks are kept; nothing is
+was off makes up for it. The dump is read through once before it counts. Only the newest and the one from the day before are kept; nothing is
 fetched with under 8 GB free. A failure shows as a desktop notification, once a day. Installed is a copy: install it
 again after changing the script.
 
