@@ -191,15 +191,32 @@ Then run the Release workflow (README, "Grafana"). Read the password with
 
 ```sh
 install -m 755 tools/fetch-backup.sh ~/.local/bin/transit-fetch-backup
+install -m 755 tools/restore-prod-copy.sh ~/.local/bin/transit-restore-prod-copy
 install -m 644 tools/backup-timer/* ~/.config/systemd/user/
 systemctl --user daemon-reload && systemctl --user enable --now transit-backup.timer
 ~/.local/bin/transit-fetch-backup --now          # the first one, into ~/backups/server
+~/.local/bin/transit-restore-prod-copy           # and into transit_prod
 ```
 
 The timer asks every hour whether a backup is due (one a day, from 03:30), so a failure is retried and a computer that
 was off makes up for it. The dump is read through once before it counts. Only the newest and the one from the day before are kept; nothing is
 fetched with under 8 GB free. A failure shows as a desktop notification, once a day. Installed is a copy: install it
 again after changing the script.
+
+### The production copy at home
+
+After each fetch the same service loads the newest backup into `transit_prod`, a second database in the local
+`transit-postgres` (`tools/restore-prod-copy.sh`). The local `transit`, where the local recorder stores, isn't touched.
+`cd backend && ./gradlew bootRunProd` runs the backend on the copy (profile `prod-copy`); `./gradlew bootRun` stays on
+`transit`. A built jar: `SPRING_PROFILES_ACTIVE=prod-copy`.
+
+- It loads into `transit_prod_new` and swaps it in only when whole: no errors in `~/backups/server/restore.log`, and
+  positions up to two days before the dump. A failure keeps the last copy and shows a desktop notification, once a day.
+- `admin` and `guest` get the local passwords (`admin`/`admin`, `guest`/`guest`); other users keep the server's.
+- `.restored` in the backups folder names the backup that is in. Without arguments the script does nothing when that is
+  the newest; `--now` loads it again, a file name loads that one. It needs about 8 times the dump's size free (2 GB of
+  database from a 450 MB dump, in about 90 seconds).
+- The copy is replaced every night: keep nothing in it. A backend running on it loses its connections for a moment.
 
 To restore into an empty database (never over a running one; try it in a throwaway container first), use TimescaleDB's
 own two steps around it:
