@@ -8,7 +8,7 @@ all) in the same change as the code.
 
 | Setting | Env var | Default |
 |---|---|---|
-| JDBC URL | `DB_URL` | `jdbc:postgresql://localhost:5432/transit` |
+| JDBC URL | `DB_URL` | `jdbc:postgresql://localhost:5432/transit`; `…/transit_prod` with profile `prod-copy` (`./gradlew bootRunProd`, the local copy of the server's database) |
 | DB user / password | `DB_USER` / `DB_PASSWORD` | `transit` / `transit` |
 | JWT signing secret (≥ 32 bytes) | `JWT_SECRET` | dev-only value |
 | JWT lifetime | `JWT_EXPIRATION_MINUTES` | `480` |

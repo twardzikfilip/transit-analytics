@@ -1,0 +1,6 @@
+# Profile prod-copy (`./gradlew bootRunProd`): the local copy of the server's database, transit_prod in the local
+# transit-postgres, loaded from the nightly backup by tools/restore-prod-copy.sh and replaced by the next one, so keep
+# nothing there. Flyway migrates it like transit when the branch has newer migrations.
+spring:
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/transit_prod}
