@@ -78,7 +78,7 @@ export function trackerTrips(f: FaultyTracker): string {
   styles: `
     .tile {
       display: block;
-      margin-bottom: 1.5rem;
+      margin-top: 1.5rem;
     }
 
     .tile.alert {

@@ -33,7 +33,7 @@ export const loginSuccess = createEffect(
       ofType(AuthActions.loginSuccess),
       tap(({ session }) => {
         auth.saveSession(session);
-        router.navigateByUrl('/home');
+        router.navigateByUrl('/dashboard');
       }),
     ),
   { functional: true, dispatch: false },

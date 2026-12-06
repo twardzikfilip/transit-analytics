@@ -1,6 +1,6 @@
 {
   "nav": {
-    "home": "Start",
+    "dashboard": "Dashboard",
     "operation": "Betrieb",
     "network": "Netz",
     "brigades": "Umläufe",
@@ -36,7 +36,7 @@
     "subpages": "{{name}}: Seiten"
   },
   "titles": {
-    "home": "Start",
+    "dashboard": "Dashboard",
     "brigades": "Umläufe",
     "brigade": "Umlauf {{value}}",
     "fleetOverview": "Flottenübersicht",
@@ -244,38 +244,19 @@
   },
   "live": {
     "title": "Live-Karte",
-    "now": "jetzt",
     "someVehicles": "{{shown}} von {{total}} Fahrzeugen ({{filters}})",
     "vehicles": {
       "one": "{{count}} Fahrzeug",
       "other": "{{count}} Fahrzeuge"
     },
     "updated": "· aktualisiert {{time}}",
-    "operator": "Verkehrsunternehmen",
     "allOperators": "Alle Verkehrsunternehmen",
     "lines": "Linien",
     "allLines": "Alle Linien",
-    "delayOver": "Verspätung über",
-    "any": "beliebig",
-    "delayInput": "Nur Fahrzeuge zeigen, die mehr als so viele Minuten verspätet sind",
     "min": "Min.",
-    "over": "> {{n}} Min.",
-    "reset": "Filter zurücksetzen",
     "mapLegend": "Kartenlegende",
     "linesOnMap": "Linien auf der Karte",
     "liveData": "Live-Daten:",
-    "typeLines": "{{type}}",
-    "delayedOver": "über {{n}} Min. verspätet",
-    "types": {
-      "urban": "Stadtlinien",
-      "suburban": "Vorortlinien",
-      "regional": "Regionallinien (4xx)"
-    },
-    "typesLower": {
-      "urban": "Stadtlinien",
-      "suburban": "Vorortlinien",
-      "regional": "Regionallinien"
-    },
     "next": "Nächste: {{stop}}",
     "asOf": "Stand {{time}}",
     "delayUnknown": "Verspätung unbekannt",
@@ -290,7 +271,26 @@
       "night_urban": "Nacht"
     },
     "delayRing": "Verspätung (Rand)",
-    "noRing": "Kein Rand: pünktlich, bis eine Minute verspätet oder unbekannt"
+    "noRing": "Kein Rand: pünktlich, bis eine Minute verspätet oder unbekannt",
+    "operators": "Verkehrsunternehmen",
+    "delay": "Verspätung",
+    "allDelays": "Alle Fahrzeuge",
+    "lateOver": "über {{n}} Min. verspätet",
+    "linesSummary": "Linien {{lines}}",
+    "search": "Fahrzeug oder Umlauf",
+    "searchPlaceholder": "z. B. 230 oder 103-05",
+    "vehiclesGroup": "Fahrzeuge",
+    "brigadesGroup": "Umläufe",
+    "vehicle": "Fahrzeug {{id}}",
+    "brigade": "Umlauf {{id}}",
+    "line": "Linie {{line}}",
+    "clearSearch": "Wieder alle Fahrzeuge zeigen",
+    "groups": {
+      "urban": "Stadtlinien",
+      "suburban": "Vorortlinien",
+      "regional": "Regionallinien"
+    },
+    "over": "> {{n}} Min."
   },
   "history": {
     "title": "Aufgezeichnete Positionen",

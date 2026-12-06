@@ -1,6 +1,6 @@
 {
   "nav": {
-    "home": "Home",
+    "dashboard": "Dashboard",
     "operation": "Operation",
     "network": "Network",
     "brigades": "Brigades",
@@ -36,7 +36,7 @@
     "subpages": "{{name}}: pages"
   },
   "titles": {
-    "home": "Home",
+    "dashboard": "Dashboard",
     "brigades": "Brigades",
     "brigade": "Brigade {{value}}",
     "fleetOverview": "Fleet Overview",
@@ -244,38 +244,19 @@
   },
   "live": {
     "title": "Live map",
-    "now": "now",
     "someVehicles": "{{shown}} of {{total}} vehicles ({{filters}})",
     "vehicles": {
       "one": "{{count}} vehicle",
       "other": "{{count}} vehicles"
     },
     "updated": "· updated {{time}}",
-    "operator": "Operator",
     "allOperators": "All operators",
     "lines": "Lines",
     "allLines": "All lines",
-    "delayOver": "Delay over",
-    "any": "any",
-    "delayInput": "Show only vehicles delayed more than this many minutes",
     "min": "min",
-    "over": "> {{n}} min",
-    "reset": "Reset filters",
     "mapLegend": "Map legend",
     "linesOnMap": "Lines on the map",
     "liveData": "Live data:",
-    "typeLines": "{{type}} lines",
-    "delayedOver": "delayed over {{n}} min",
-    "types": {
-      "urban": "Urban",
-      "suburban": "Suburban",
-      "regional": "Regional (4xx)"
-    },
-    "typesLower": {
-      "urban": "urban",
-      "suburban": "suburban",
-      "regional": "regional"
-    },
     "next": "Next: {{stop}}",
     "asOf": "as of {{time}}",
     "delayUnknown": "Delay unknown",
@@ -290,7 +271,26 @@
       "night_urban": "Night"
     },
     "delayRing": "Delay (ring)",
-    "noRing": "No ring: on time, up to a minute late, or not known"
+    "noRing": "No ring: on time, up to a minute late, or not known",
+    "operators": "Operators",
+    "delay": "Delay",
+    "allDelays": "All vehicles",
+    "lateOver": "over {{n}} min late",
+    "linesSummary": "lines {{lines}}",
+    "search": "Vehicle or brigade",
+    "searchPlaceholder": "e.g. 230 or 103-05",
+    "vehiclesGroup": "Vehicles",
+    "brigadesGroup": "Brigades",
+    "vehicle": "vehicle {{id}}",
+    "brigade": "brigade {{id}}",
+    "line": "line {{line}}",
+    "clearSearch": "Show all vehicles again",
+    "groups": {
+      "urban": "Urban",
+      "suburban": "Suburban",
+      "regional": "Regional"
+    },
+    "over": "> {{n}} min"
   },
   "history": {
     "title": "Recorded positions",

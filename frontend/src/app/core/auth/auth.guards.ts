@@ -14,5 +14,5 @@ export const authGuard: CanActivateFn = () => {
 export const roleGuard: CanActivateFn = (route) => {
   const roles = (route.data['roles'] ?? []) as RoleName[];
   const role = inject(Store).selectSignal(authFeature.selectRole)();
-  return (role !== null && roles.includes(role)) || inject(Router).createUrlTree(['/home']);
+  return (role !== null && roles.includes(role)) || inject(Router).createUrlTree(['/dashboard']);
 };

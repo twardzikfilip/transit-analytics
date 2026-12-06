@@ -24,7 +24,7 @@ const BACKEND_SAYS = 'Backend explanation 7f3a: nothing to see here';
 
 /** Each page, and the pages' parts that load on their own (a vehicle, a route, a brigade's day). */
 const PAGES = [
-  '/home',
+  '/dashboard',
   '/brigades',
   '/brigades/103-05?date=2026-11-20',
   '/vehicles',

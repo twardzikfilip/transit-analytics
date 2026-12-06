@@ -1,4 +1,5 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
@@ -11,6 +12,7 @@ import {
   RouteStats,
   RouteStatsReport,
   LivePosition,
+  RouteRef,
 } from '../core/models/models';
 import { CorridorsActions } from '../store/corridors/corridors.actions';
 import { corridorsFeature } from '../store/corridors/corridors.reducer';
@@ -477,85 +479,171 @@ describe('Live map (Home)', () => {
     ],
     subtype: 'suburban',
   });
+  const routeRef = (name: string, subtype: RouteRef['subtype'], agency: string | null) =>
+    ({
+      id: 1,
+      route: name,
+      name,
+      subtype,
+      geometry: null,
+      capacityClass: null,
+      operatingAgency: null,
+      agency,
+    }) as RouteRef;
   const live = (...positions: LivePosition[]) =>
     stateAfter(
       livePositionsFeature,
       LivePositionsActions.loadSuccess({ positions, loadedAt: '2026-11-16T12:00:00Z' }),
+      // Turośń's buses aren't out now, but it has been recorded: it is offered all the same.
+      LivePositionsActions.agenciesLoaded({ agencies: ['BKM', 'TUROSN', 'WSCHODEXPRESS'] }),
+      LivePositionsActions.routesLoaded({
+        routes: [
+          routeRef('2', 'urban', 'BKM'),
+          routeRef('N1', 'night_urban', 'BKM'),
+          routeRef('103', 'suburban', 'BKM'),
+          routeRef('400', 'regional', 'WSCHODEXPRESS'),
+          routeRef('700', 'regional', 'TUROSN'),
+          routeRef('IC', 'urban', null),
+        ],
+      }),
     );
   const noSchedules = {
     provide: BrigadeApi,
     useValue: { schedule: () => of({ brigade: '', serviceDay: '', runs: [] }) },
   };
 
-  it('polls the live positions and filters them by delay and operator from the URL', async () => {
+  it('polls the live positions and filters them by operators, lines and delay from the URL', async () => {
     vi.useFakeTimers();
     const { el, store, render, fixture } = renderPage(
       LiveMap,
-      live(
-        position('230', 600),
-        position('009', 30),
-        position('512', null),
-        position('1051', 900, 'WSCHODEXPRESS'),
-      ),
+      live(position('230', 600), position('009', 30), position('512', null), {
+        ...position('1051', 900, 'WSCHODEXPRESS'),
+        routeName: '400',
+      }),
       // The recorded positions' filters (window, operator) are other parameters: they don't change the map.
-      { mapMinDelay: '5', mapAgency: 'BKM', range: '1h', agency: 'WSCHODEXPRESS' },
+      {
+        mapMinDelay: '5',
+        mapAgency: ['BKM', 'WSCHODEXPRESS'],
+        mapRoute: ['103', '400'],
+        range: '1h',
+        agency: 'TUROSN',
+      },
       [noSchedules],
     );
     vi.advanceTimersByTime(0);
     expect(store.dispatch).toHaveBeenCalledWith(LivePositionsActions.load());
+    expect(store.dispatch).toHaveBeenCalledWith(LivePositionsActions.loadChoices());
     render();
+    // No title: the map speaks for itself.
+    expect(el.querySelector('h2')).toBeNull();
     expect(text(el.querySelector('.header .status'))).toContain(
-      '1 of 4 vehicles (BKM, delayed over 5 min)',
+      '2 of 4 vehicles (BKM, Wschód Express, lines 103, 400, over 5 min late)',
     );
     // Material's harness waits on real timers.
     vi.useRealTimers();
-    const agency = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const agency = await loader.getHarness(
       MatSelectHarness.with({ selector: 'mat-select.agency' }),
     );
+    expect(await agency.isMultiple()).toBe(true);
     await agency.open();
     expect(await Promise.all((await agency.getOptions()).map((o) => o.getText()))).toEqual([
-      'All operators',
       'BKM',
-      'WSCHODEXPRESS',
+      'Turośń Kościelna',
+      'Wschód Express',
+    ]);
+    const delay = await loader.getHarness(MatSelectHarness.with({ selector: 'mat-select.delay' }));
+    await delay.open();
+    expect(await Promise.all((await delay.getOptions()).map((o) => o.getText()))).toEqual([
+      'All vehicles',
+      '> 1 min',
+      '> 2 min',
+      '> 5 min',
+      '> 10 min',
     ]);
   });
 
-  it('puts the operator and the kind of line in the URL, and resets every filter', async () => {
-    const { el, fixture } = renderPage(LiveMap, live(position('230', 600)), { mapMinDelay: '5' }, [
+  it("offers the chosen operators' lines by kind, and puts every filter in the URL", async () => {
+    const { fixture, setQuery } = renderPage(LiveMap, live(position('230', 600)), {}, [
       noSchedules,
     ]);
     const router = fixture.debugElement.injector.get(Router);
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
-
+    const merge = (queryParams: Record<string, unknown>) => [
+      [],
+      { queryParams, queryParamsHandling: 'merge' },
+    ];
     const loader = TestbedHarnessEnvironment.loader(fixture);
-    const select = await loader.getHarness(
+
+    // Every bus line, by kind (night lines with the urban ones); trains aren't on the live map.
+    const routes = await loader.getHarness(MatSelectHarness.with({ selector: 'mat-select.route' }));
+    expect(await routes.isMultiple()).toBe(true);
+    await routes.open();
+    expect(
+      await Promise.all((await routes.getOptionGroups()).map((g) => g.getLabelText())),
+    ).toEqual(['Urban', 'Suburban', 'Regional']);
+    expect(await Promise.all((await routes.getOptions()).map((o) => o.getText()))).toEqual([
+      '2',
+      'N1',
+      '103',
+      '400',
+      '700',
+    ]);
+    await routes.clickOptions({ text: '103' });
+    expect(navigate).toHaveBeenLastCalledWith(...merge({ mapRoute: ['103'] }));
+    await routes.close();
+
+    // Choosing operators drops chosen lines they don't run.
+    setQuery({ mapRoute: ['103', '700'] });
+    const agency = await loader.getHarness(
       MatSelectHarness.with({ selector: 'mat-select.agency' }),
     );
-    await select.clickOptions({ text: 'BKM' });
-    expect(navigate).toHaveBeenLastCalledWith([], {
-      queryParams: { mapAgency: 'BKM' },
-      queryParamsHandling: 'merge',
-    });
-
-    const routes = await loader.getHarness(
-      MatSelectHarness.with({ selector: 'mat-select.line-type' }),
+    await agency.clickOptions({ text: 'Turośń Kościelna' });
+    expect(navigate).toHaveBeenLastCalledWith(
+      ...merge({ mapAgency: ['TUROSN'], mapRoute: ['700'] }),
     );
+    await agency.close();
+    setQuery({ mapAgency: ['TUROSN'] });
     await routes.open();
-    expect(await Promise.all((await routes.getOptions()).map((o) => o.getText()))).toEqual([
-      'All lines',
-      'Urban',
-      'Suburban',
-      'Regional (4xx)',
-    ]);
-    await routes.clickOptions({ text: 'Suburban' });
+    expect(await Promise.all((await routes.getOptions()).map((o) => o.getText()))).toEqual(['700']);
+    await routes.close();
+
+    const delay = await loader.getHarness(MatSelectHarness.with({ selector: 'mat-select.delay' }));
+    await delay.clickOptions({ text: '> 2 min' });
+    expect(navigate).toHaveBeenLastCalledWith(...merge({ mapMinDelay: 2 }));
+  });
+
+  it('finds one bus by its number or brigade, shows only it, and clears the choice', async () => {
+    const { el, fixture, setQuery } = renderPage(
+      LiveMap,
+      live(position('230', 600, 'BKM', '103-05'), position('231', 0, 'BKM', '104-01')),
+      {},
+      [noSchedules],
+    );
+    const router = fixture.debugElement.injector.get(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const search =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(MatAutocompleteHarness);
+    await search.enterText('103');
+    // Only the brigade holds "103"; it shows its line and its bus.
+    const options = await search.getOptions();
+    expect(options).toHaveLength(1);
+    expect(await options[0].getText()).toMatch(/^103-05\s*line 103 · 230$/);
+    await search.selectOption({ text: /103-05/ });
     expect(navigate).toHaveBeenLastCalledWith([], {
-      queryParams: { mapRouteType: 'suburban' },
+      queryParams: { mapVehicle: null, mapBrigade: '103-05' },
       queryParamsHandling: 'merge',
     });
 
-    (el.querySelector('button.reset') as HTMLButtonElement).click();
+    setQuery({ mapBrigade: '103-05' });
+    const chosen = el.querySelector<HTMLInputElement>('app-vehicle-brigade-search input')!;
+    expect(chosen.value).toBe('brigade 103-05');
+    expect(chosen.readOnly).toBe(true);
+    expect(text(el.querySelector('.header .status'))).toContain('1 of 2 vehicles (brigade 103-05)');
+
+    el.querySelector<HTMLButtonElement>('app-vehicle-brigade-search button.clear')!.click();
     expect(navigate).toHaveBeenLastCalledWith([], {
-      queryParams: { mapMinDelay: null, mapAgency: null, mapRouteType: null },
+      queryParams: { mapVehicle: null, mapBrigade: null },
       queryParamsHandling: 'merge',
     });
   });
@@ -642,6 +730,7 @@ describe('Routes page', () => {
       geometry: 'arcantial' as const,
       capacityClass: 'main' as const,
       operatingAgency: 'KPKM',
+      agency: 'BKM',
     },
     {
       id: 2,
@@ -651,6 +740,7 @@ describe('Routes page', () => {
       geometry: 'arcantial' as const,
       capacityClass: 'secondary' as const,
       operatingAgency: 'KZK',
+      agency: 'BKM',
     },
   ];
 
@@ -986,6 +1076,7 @@ describe('Routes page', () => {
         geometry: null,
         capacityClass: null,
         operatingAgency: null,
+        agency: null,
       },
     ];
     const detail = {

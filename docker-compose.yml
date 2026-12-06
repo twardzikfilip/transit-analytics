@@ -66,7 +66,4 @@ services:
 
 volumes:
   tsdata:
-  # Data of the old postgres:17 container, kept so you can switch back. Delete it with
-  # `docker volume rm transit-analytics_pgdata` once you no longer need it.
-  pgdata:
   lgtmdata:
