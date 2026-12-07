@@ -25,6 +25,7 @@ services:
     build: ./backend/recorder
     image: transit-recorder
     container_name: transit-recorder
+    init: true                    # reaps the health check's curl processes (Java as PID 1 leaves them as zombies)
     restart: unless-stopped
     user: "${RECORDER_UID:-1000}:${RECORDER_GID:-1000}"
     depends_on:
