@@ -10,6 +10,7 @@ all) in the same change as the code.
 |---|---|---|
 | JDBC URL | `DB_URL` | `jdbc:postgresql://localhost:5432/transit` |
 | DB user / password | `DB_USER` / `DB_PASSWORD` | `transit` / `transit` |
+| No background writes (assumed timetable days, vehicle classes), for the server's database from home (`bootRun -Pdb=prod`, which also connects read-only and turns off Flyway, warm-up, day summaries and the refresh crons) | `app.read-only` | `false` |
 | JWT signing secret (≥ 32 bytes) | `JWT_SECRET` | dev-only value |
 | JWT lifetime | `JWT_EXPIRATION_MINUTES` | `480` |
 | CORS origins | `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` |

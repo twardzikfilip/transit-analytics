@@ -61,6 +61,15 @@ class AssumedTimetableIntegrationTest {
     }
 
     @Test
+    void addsNothingOnTheServersDatabaseFromHome() {
+        AssumedTimetable readOnly = on("2099-11-25");
+        org.springframework.test.util.ReflectionTestUtils.setField(readOnly, "readOnly", true);
+        readOnly.atStartup();
+        readOnly.nightly();
+        assertThat(assumed()).isEmpty();
+    }
+
+    @Test
     void makesNothingUpWhileTheTimetableRunsOn() {
         on("2099-11-21").nightly();
         assertThat(assumed()).isEmpty();

@@ -30,4 +30,23 @@ class VehicleClassesIntegrationTest {
                 .containsEntry("vehicle_class", "mega").containsEntry("capacity", 145);
         assertThat(classes.applyToNew()).as("nothing left to change").isZero();
     }
+
+    @Test
+    void sweepsNewBusesUnlessOnTheServersDatabaseFromHome() {
+        classes.applyAll();
+        jdbc.update("INSERT INTO vehicle (vehicle_number, type, agency, model) VALUES ('IT-932', 'BUS', 'BKM', ?)",
+                "Solaris Urbino 18");
+        org.springframework.test.util.ReflectionTestUtils.setField(classes, "readOnly", true);
+        try {
+            classes.applyAll();
+            classes.sweep();
+            assertThat(jdbc.queryForObject("SELECT vehicle_class FROM vehicle WHERE vehicle_number = 'IT-932'",
+                    String.class)).isNull();
+        } finally {
+            org.springframework.test.util.ReflectionTestUtils.setField(classes, "readOnly", false);
+        }
+        classes.sweep();
+        assertThat(jdbc.queryForObject("SELECT vehicle_class FROM vehicle WHERE vehicle_number = 'IT-932'",
+                String.class)).isEqualTo("mega");
+    }
 }

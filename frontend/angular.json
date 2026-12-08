@@ -81,6 +81,10 @@
             },
             "development": {
               "buildTarget": "frontend:build:development"
+            },
+            "prod-api": {
+              "buildTarget": "frontend:build:development",
+              "proxyConfig": "proxy.conf.prod.mjs"
             }
           },
           "defaultConfiguration": "development",

@@ -3,6 +3,7 @@ package com.transitanalytics.classification;
 import com.transitanalytics.domain.VehicleClass;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
@@ -30,6 +31,10 @@ public class VehicleClasses {
     private final VehicleClassifier classifier;
     private final OperatorProperties operators;
 
+    /** On the server's database from home ({@code app.read-only}): nothing is classed, it is the server's to do. */
+    @Value("${app.read-only:false}")
+    private boolean readOnly;
+
     public VehicleClasses(JdbcTemplate jdbc, VehicleClassifier classifier, OperatorProperties operators) {
         this.jdbc = jdbc;
         this.classifier = classifier;
@@ -40,6 +45,9 @@ public class VehicleClasses {
     @EventListener(ApplicationReadyEvent.class)
     @Order(0)
     public void applyAll() {
+        if (readOnly) {
+            return;
+        }
         log.info("Vehicle classes and operators applied; {} vehicles changed", applyTo(""));
     }
 
@@ -49,8 +57,6 @@ public class VehicleClasses {
      *
      * @return how many were classed
      */
-    @Scheduled(fixedDelayString = "${app.vehicle-classes.sweep-every:5m}",
-            initialDelayString = "${app.vehicle-classes.sweep-every:5m}")
     public int applyToNew() {
         int changed = applyTo("""
                 WHERE (vehicle_class IS NULL AND model IS NOT NULL) OR (operating_agency IS NULL AND agency IS NOT NULL)""");
@@ -58,6 +64,15 @@ public class VehicleClasses {
             log.info("Vehicle classes and operators applied to {} new vehicles", changed);
         }
         return changed;
+    }
+
+    /** Every few minutes, {@link #applyToNew}. */
+    @Scheduled(fixedDelayString = "${app.vehicle-classes.sweep-every:5m}",
+            initialDelayString = "${app.vehicle-classes.sweep-every:5m}")
+    void sweep() {
+        if (!readOnly) {
+            applyToNew();
+        }
     }
 
     private int applyTo(String where) {

@@ -28,7 +28,16 @@ cd frontend && npm install && npm start     # the app on localhost:4200
 ```
 
 Log in as `admin` / `admin` (for local use only), open **Settings** and import the Białystok timetable. The live map
-works at once; pges fill up with content as positions are recorded.
+works at once; pages fill up with content as positions are recorded.
+
+Local or production data:
+
+| Run | Command | Uses |
+|---|---|---|
+| frontend, local backend (default) | `cd frontend && npm start` | the backend on localhost:8080 |
+| frontend, production backend | `cd frontend && TRANSIT_URL=https://<domain> npm run start:prod` | the server's API, data and logins |
+| backend, local database (default) | `cd backend && ./gradlew bootRun` | `transit` in the local Postgres |
+| backend, production database | `ssh-add ~/.ssh/transit-oracle && cd backend && ./gradlew bootRun -Pdb=prod` | the server's database, read-only, through an SSH tunnel (`tools/prod-db-tunnel.sh`) |
 
 ## Test
 - `./gradlew check` in `backend`

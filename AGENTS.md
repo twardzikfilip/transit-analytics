@@ -59,6 +59,11 @@ backend/recorder/upgrade.sh                     # the recorder, after the backen
 cd frontend && npm install && npx ng serve      # :4200, proxies /api to :8080 (add --host 0.0.0.0 for the LAN)
 ```
 
+Production instead (README, "Run"): `TRANSIT_URL=https://<domain> npm run start:prod` serves the frontend on the
+server's API (`proxy.conf.prod.mjs`, which sends the server's own `Origin`); `./gradlew bootRun -Pdb=prod` runs the
+backend on the server's database through an SSH tunnel (`tools/prod-db-tunnel.sh`, the host `transit` with its key in
+the agent), read-only (`default_transaction_read_only`, `app.read-only`, no Flyway, no writing background work).
+
 The local `transit` is its own database, but its vehicle positions follow the server's: each night the positions of the
 server's newest backup that it lacks are added (`tools/merge-prod-positions.sh`; [docs/server-setup.md](docs/server-setup.md),
 "The server's positions at home"), so there is the server's history to work with. Nothing else of the server's comes

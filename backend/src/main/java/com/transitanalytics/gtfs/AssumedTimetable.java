@@ -3,6 +3,7 @@ package com.transitanalytics.gtfs;
 import com.transitanalytics.domain.CityTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.annotation.Order;
@@ -38,6 +39,10 @@ public class AssumedTimetable {
     private final GtfsProperties properties;
     private final Clock clock;
 
+    /** On the server's database from home ({@code app.read-only}): nothing is added, it is the server's to do. */
+    @Value("${app.read-only:false}")
+    private boolean readOnly;
+
     public AssumedTimetable(JdbcTemplate jdbc, GtfsProperties properties, Clock clock) {
         this.jdbc = jdbc;
         this.properties = properties;
@@ -49,6 +54,9 @@ public class AssumedTimetable {
     @EventListener(ApplicationReadyEvent.class)
     @Transactional
     public void atStartup() {
+        if (readOnly) {
+            return;
+        }
         properties.extra().keySet().forEach(this::extend);
     }
 
@@ -56,6 +64,9 @@ public class AssumedTimetable {
     @Scheduled(cron = "0 58 4 * * *", zone = CityTime.ZONE_ID)
     @Transactional
     public void nightly() {
+        if (readOnly) {
+            return;
+        }
         properties.extra().keySet().forEach(this::extend);
     }
 
