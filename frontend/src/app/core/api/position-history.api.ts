@@ -1,13 +1,20 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
 import { Observable } from 'rxjs';
-import { DelayBand, FleetSeries, RouteActivity, StopDwell, WindowQuery } from '../models/models';
+import {
+  DelayBand,
+  FleetSeries,
+  RouteActivity,
+  ServiceToday,
+  StopDwell,
+  WindowQuery,
+} from '../models/models';
 import { windowParams } from './window-params';
 
-/** What a position-history request covers: a window, and optionally one route and one operator (null for all). */
+/** What a position-history request covers besides its window: some routes and operators (empty for all). */
 export interface HistoryFilter {
-  route: string | null;
-  agency: string | null;
+  routes: string[];
+  agencies: string[];
 }
 
 /** Recorded vehicle positions (time series). Times are ISO-8601 instants; `to` is exclusive. */
@@ -23,16 +30,21 @@ export class PositionHistoryApi {
     return this.http.get<DelayBand[]>('/api/positions/delays', { params: params(window, filter) });
   }
 
-  /** Routes of the operator recorded in the window. */
-  routes(window: WindowQuery, agency: string | null): Observable<RouteActivity[]> {
+  /** Routes of the operators (all, when none) recorded in the window. */
+  routes(window: WindowQuery, agencies: string[]): Observable<RouteActivity[]> {
     return this.http.get<RouteActivity[]>('/api/positions/routes', {
-      params: params(window, { route: null, agency }),
+      params: params(window, { routes: [], agencies }),
     });
   }
 
-  /** The stops with the longest mean dwell: one route's, or every route's (an operator's). */
+  /** The stops with the longest mean dwell: on one route, on several pooled, or on every route (the operators'). */
   dwell(window: WindowQuery, filter: HistoryFilter): Observable<StopDwell[]> {
     return this.http.get<StopDwell[]>('/api/positions/dwell', { params: params(window, filter) });
+  }
+
+  /** Today's service: from its first bus's departure. */
+  today(): Observable<ServiceToday> {
+    return this.http.get<ServiceToday>('/api/positions/today');
   }
 
   /** Operators on the feed, the city operator first. */
@@ -41,9 +53,10 @@ export class PositionHistoryApi {
   }
 }
 
-function params(window: WindowQuery, filter: HistoryFilter): Record<string, string | number> {
-  const p: Record<string, string | number> = windowParams(window);
-  if (filter.route) p['route'] = filter.route;
-  if (filter.agency) p['agency'] = filter.agency;
+/** The window, then each route and operator as a repeated parameter (?route=1&route=2). */
+function params(window: WindowQuery, filter: HistoryFilter): Record<string, string | string[]> {
+  const p: Record<string, string | string[]> = windowParams(window);
+  if (filter.routes.length) p['route'] = filter.routes;
+  if (filter.agencies.length) p['agency'] = filter.agencies;
   return p;
 }

@@ -55,12 +55,14 @@ describe('API clients', () => {
     expect(http.expectOne({ method: 'GET', url: '/api/version' })).toBeTruthy();
   });
 
-  it('asks for position history with an optional line and operator', () => {
+  it('asks for position history with optional lines and operators, and for today', () => {
     const api = TestBed.inject(PositionHistoryApi);
-    api.fleet({ from: 'A', to: 'B' }, { route: null, agency: null }).subscribe();
-    api.delays({ from: 'A', to: 'B' }, { route: '103', agency: 'BKM' }).subscribe();
-    api.routes({ from: null, to: 'B' }, 'TUROSN').subscribe();
+    api.fleet({ from: 'A', to: 'B' }, { routes: [], agencies: [] }).subscribe();
+    api.delays({ from: 'A', to: 'B' }, { routes: ['103', 'N1'], agencies: ['BKM'] }).subscribe();
+    api.routes({ from: null, to: 'B' }, ['TUROSN']).subscribe();
+    api.dwell({ from: 'A', to: 'B' }, { routes: [], agencies: ['BKM', 'TUROSN'] }).subscribe();
     api.agencies().subscribe();
+    api.today().subscribe();
 
     const fleet = http.expectOne((r) => r.url === '/api/positions/fleet').request.params;
     expect(fleet.has('route')).toBe(false);
@@ -71,9 +73,13 @@ describe('API clients', () => {
     expect(routes.has('from')).toBe(false);
     expect(routes.get('agency')).toBe('TUROSN');
     const delays = http.expectOne((r) => r.url === '/api/positions/delays').request.params;
-    expect(delays.get('route')).toBe('103');
+    expect(delays.getAll('route')).toEqual(['103', 'N1']);
     expect(delays.get('agency')).toBe('BKM');
+    const dwell = http.expectOne((r) => r.url === '/api/positions/dwell').request.params;
+    expect(dwell.getAll('agency')).toEqual(['BKM', 'TUROSN']);
+    expect(dwell.has('route')).toBe(false);
     expect(http.expectOne('/api/positions/agencies')).toBeTruthy();
+    expect(http.expectOne('/api/positions/today')).toBeTruthy();
   });
 
   it('calls the line, corridor and import endpoints, escaping the line id', () => {

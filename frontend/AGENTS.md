@@ -76,18 +76,23 @@ step with behaviour (the pages above all) in the same change as the code.
   (`?mapRoute=`, repeated; a multiple select of the chosen operators' bus lines from `/api/routes`, grouped urban
   (night lines last), suburban, regional; choosing operators drops chosen lines they don't run); delay
   (`?mapMinDelay=`: all, or over 1, 2, 5 or 10 min); and one bus, found by its number or its brigade among the buses
-  reporting now (`?mapVehicle=` or `?mapBrigade=`; the field then shows it, with a button to clear it). Each filter is
-  cleared in its own control; there is no reset button.
+  reporting now (`?mapVehicle=` or `?mapBrigade=`, the field labelled "Vehicle"; it then shows it, with a button to
+  clear it). Each filter is cleared in its own control; there is no reset button. The four have equal widths: one
+  column on a phone, two by two in between, one row of at most 176 px each on a wide card (container queries on the
+  map's card); the vehicle count and the time of the last update are on their own line above them.
   The popup shows the brigade and, folded away under it until clicked, its remaining runs today (kept open or
   folded as the popup redraws every 5 s); the city limits and centre are drawn under the buses. It
   always shows now: no time window changes it.
-  Below it, the recorded positions with their own time window, operator (`?agency=`, BKM by default, `all` for every
-  operator) and line: vehicles running and mean delay every 10 s (each poll) for windows up to an hour, else every
-  minute or coarser (SVG line charts with a hover/keyboard tooltip and a table view), running now / most at once /
-  different vehicles seen; for all lines, the 10 lines with the most and the least mean delay side by side (of at
-  least 50 reports with a delay; the least runs early first); the 5 stops with the longest mean dwell (the chosen
-  line's, or over all lines); and the delay distribution in four bands (on time, more than 2, 5 and 10 min). Preset
-  ranges refresh with each poll (up to 1 h) or every minute; a change of window loads at once. Store slices
+  Below it, the recorded positions of today's service (`/api/positions/today`: from the first bus of the timetable
+  date running now, which at weekends is the night bus after midnight; it turns over when the next date's first bus
+  leaves), for the operators and lines chosen on the map (`mapAgency`, `mapRoute`; none means all; its delay and
+  vehicle filters don't count): no time window or filters of their own. Running now / most at once / different
+  vehicles seen / mean delay; the lines by mean delay, a top 10 with a Most / Least toggle (only the chosen lines
+  when there are any, so maybe fewer; of at least 50 reports with a delay; the least runs early first); the 5 stops
+  with the longest mean dwell (on the chosen lines pooled, or on all lines); vehicles running and mean delay every
+  minute (SVG line charts with a hover/keyboard tooltip and a table view); and the delay distribution in four bands
+  (on time, more than 2, 5 and 10 min), folded to its title like the trackers below. Today is read every minute and
+  each answer loads the figures until now; a change of the map's operators or lines loads at once. Store slices
   `livePositions` and `positionHistory`, registered by the Dashboard's lazy route. At the bottom, buses with a
   possibly faulty tracker (a tile folded to its title and count, opened with a click, with a red border while any bus
   is listed: each bus links to its page, with its no-signal trips of all it ran, the days, its lines and the latest).

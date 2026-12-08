@@ -1,7 +1,7 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, exhaustMap, map, of, switchMap } from 'rxjs';
+import { catchError, map, of, switchMap } from 'rxjs';
 import { PositionHistoryApi } from '../../core/api/api.services';
 import { errorMessage } from '../paged';
 import { PositionHistoryActions } from './position-history.actions';
@@ -43,7 +43,7 @@ export const loadRoutes = createEffect(
     actions$.pipe(
       ofType(PositionHistoryActions.load),
       switchMap(({ query }) =>
-        api.routes(query, query.agency).pipe(
+        api.routes(query, query.agencies).pipe(
           map((routes) => PositionHistoryActions.routesLoaded({ routes })),
           catchError(toFailure),
         ),
@@ -52,7 +52,7 @@ export const loadRoutes = createEffect(
   { functional: true },
 );
 
-/** The stops with the longest dwell, for the window, route and operator. */
+/** The stops with the longest dwell, for the window, routes and operators. */
 export const loadDwell = createEffect(
   (actions$ = inject(Actions), api = inject(PositionHistoryApi)) =>
     actions$.pipe(
@@ -67,13 +67,14 @@ export const loadDwell = createEffect(
   { functional: true },
 );
 
-export const loadAgencies = createEffect(
+/** Today's service; a reload replaces it, so the page moves on when the next day's first bus leaves. */
+export const loadToday = createEffect(
   (actions$ = inject(Actions), api = inject(PositionHistoryApi)) =>
     actions$.pipe(
-      ofType(PositionHistoryActions.loadAgencies),
-      exhaustMap(() =>
-        api.agencies().pipe(
-          map((agencies) => PositionHistoryActions.agenciesLoaded({ agencies })),
+      ofType(PositionHistoryActions.loadToday),
+      switchMap(() =>
+        api.today().pipe(
+          map((today) => PositionHistoryActions.todayLoaded({ today })),
           catchError(toFailure),
         ),
       ),

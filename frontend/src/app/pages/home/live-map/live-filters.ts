@@ -1,5 +1,7 @@
 import { LivePosition, RouteRef, RouteSubtype } from '../../../core/models/models';
-import { CITY_AGENCY } from '../position-history/position-history';
+
+/** The city operator (Białystok's BKM), listed first. */
+export const CITY_AGENCY = 'BKM';
 
 /** The delay filter's choices, in minutes late. */
 export const DELAY_OPTIONS = [1, 2, 5, 10] as const;

@@ -23,8 +23,7 @@
 /* The section's Material cards: the app's padding and shadow. */
 .ranking,
 .dwell,
-.chart-card,
-.delays-card {
+.chart-card {
   padding: 1.25rem;
   box-shadow: var(--shadow);
   color: var(--fg);
@@ -71,15 +70,16 @@
   }
 }
 
+/* Collapsible, as the trackers' list: a heading line that opens it. */
 .delays-card {
   margin-bottom: 1.5rem;
 
   h2 {
+    margin: 0;
     font-size: 1.05rem;
-    margin: 0 0 0.2rem;
   }
 
-  > p {
+  p {
     margin: 0 0 0.75rem;
     font-size: 0.85rem;
   }
@@ -127,16 +127,26 @@ table.bands {
   }
 }
 
-/* The routes with the most and the least delay, side by side (stacked on a phone). */
-.rankings {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 0.75rem;
+/* The lines by delay, from the end the toggle chooses. */
+.ranking {
   margin-bottom: 1rem;
   transition: opacity 0.15s;
 }
 
-.rankings.loading,
+.ranking-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-bottom: 0.25rem;
+
+  h3 {
+    margin: 0;
+  }
+}
+
+.ranking.loading,
 .dwell.loading {
   opacity: 0.6;
 }

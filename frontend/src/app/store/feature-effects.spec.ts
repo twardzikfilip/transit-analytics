@@ -91,16 +91,16 @@ describe('position history effects', () => {
   const query = {
     from: '2026-11-16T11:00:00Z',
     to: '2026-11-16T12:00:00Z',
-    route: '103',
-    agency: 'BKM',
+    routes: ['103'],
+    agencies: ['BKM'],
   };
 
-  it('loads the fleet, delays and lines of a window, line and operator', () => {
+  it('loads the fleet, delays and lines of a window, lines and operators, and today', () => {
     const api = {
       fleet: vi.fn(() => of({ stepSeconds: 60, points: [] })),
       delays: () => of([]),
       routes: vi.fn(() => of([])),
-      agencies: () => of(['BKM', 'TUROSN']),
+      today: () => of({ day: '2026-11-16', from: query.from, end: query.to }),
     } as unknown as PositionHistoryApi;
     const load = PositionHistoryActions.load({ query });
 
@@ -114,9 +114,11 @@ describe('position history effects', () => {
     expect(run(historyEffects.loadRoutes, api, load)).toEqual([
       PositionHistoryActions.routesLoaded({ routes: [] }),
     ]);
-    expect(api.routes).toHaveBeenCalledWith(query, 'BKM');
-    expect(run(historyEffects.loadAgencies, api, PositionHistoryActions.loadAgencies())).toEqual([
-      PositionHistoryActions.agenciesLoaded({ agencies: ['BKM', 'TUROSN'] }),
+    expect(api.routes).toHaveBeenCalledWith(query, ['BKM']);
+    expect(run(historyEffects.loadToday, api, PositionHistoryActions.loadToday())).toEqual([
+      PositionHistoryActions.todayLoaded({
+        today: { day: '2026-11-16', from: query.from, end: query.to },
+      }),
     ]);
   });
 

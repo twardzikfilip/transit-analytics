@@ -1,40 +1,16 @@
 <header class="section-head">
   <h2>{{ t('history.title') }}</h2>
+  @if (today(); as d) {
+    <span class="muted today">{{ t('history.today', { time: time(d.from) }) }}</span>
+  }
   @if (series()?.summary; as s) {
     @if (s.last) {
-      <span class="muted">{{ t('history.lastRecorded', { when: s.last | date: 'medium' }) }}</span>
+      <span class="muted last">{{
+        t('history.lastRecorded', { when: s.last | date: 'medium' })
+      }}</span>
     }
   }
 </header>
-
-<!-- These filters scope this section only (figures, charts, delay distribution), not the live map above. -->
-<app-time-window defaultPreset="24h">
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>{{ t('history.operator') }}</mat-label>
-    <mat-select
-      class="agency"
-      [value]="agency() ?? allAgencies"
-      (selectionChange)="setAgency($event.value)"
-    >
-      <mat-option [value]="allAgencies">{{ t('history.allOperators') }}</mat-option>
-      @for (a of agencyOptions(); track a) {
-        <mat-option [value]="a">{{ a }}</mat-option>
-      }
-    </mat-select>
-  </mat-form-field>
-  <mat-form-field appearance="outline" subscriptSizing="dynamic">
-    <mat-label>{{ t('history.line') }}</mat-label>
-    <mat-select class="route" [value]="route()" (selectionChange)="setRoute($event.value)">
-      <mat-option value="">{{ t('history.allLines') }}</mat-option>
-      @for (r of routes(); track r.route) {
-        <mat-option [value]="r.route">{{ r.route }}</mat-option>
-      }
-      @if (route() && !routes().some((r) => r.route === route())) {
-        <mat-option [value]="route()">{{ route() }}</mat-option>
-      }
-    </mat-select>
-  </mat-form-field>
-</app-time-window>
 
 @if (series()?.summary; as s) {
   <app-tile-grid class="figures" [class.loading]="loadingSeries()">
@@ -71,42 +47,40 @@
   <app-loading kind="tiles" [count]="4" [label]="t('history.loadingRecorded')" />
 }
 
-<!-- For all routes: the routes with the most and the least delay in the window, side by side. -->
-@if (!route()) {
-  @if (rankings(); as r) {
-    <div class="rankings" [class.loading]="loadingRoutes()">
-      <mat-card appearance="outlined" class="ranking most">
-        <h3>{{ t('history.mostDelay') }}</h3>
-        <ol>
-          @for (x of r.most; track x.route) {
-            <li>
-              <span class="route-badge" [appRouteBadge]="x.route">{{ x.route }}</span>
-              <strong>{{ formatDelay(x.meanDelaySeconds) }}</strong>
-            </li>
-          }
-        </ol>
-      </mat-card>
-      <mat-card appearance="outlined" class="ranking least">
-        <h3>{{ t('history.leastDelay') }}</h3>
-        <ol>
-          @for (x of r.least; track x.route) {
-            <li>
-              <span class="route-badge" [appRouteBadge]="x.route">{{ x.route }}</span>
-              <strong>{{ formatDelay(x.meanDelaySeconds) }}</strong>
-            </li>
-          }
-        </ol>
-      </mat-card>
+<!-- The lines by mean delay today (the chosen ones, when any), from either end. -->
+@if (rankings()) {
+  <mat-card appearance="outlined" class="ranking" [class.loading]="loadingRoutes()">
+    <div class="ranking-head">
+      <h3>{{ t('history.ranking') }}</h3>
+      <mat-button-toggle-group
+        class="order"
+        hideSingleSelectionIndicator
+        [attr.aria-label]="t('history.rankingOrder')"
+        [value]="order()"
+        (change)="order.set($event.value)"
+      >
+        <mat-button-toggle value="most">{{ t('history.mostDelay') }}</mat-button-toggle>
+        <mat-button-toggle value="least">{{ t('history.leastDelay') }}</mat-button-toggle>
+      </mat-button-toggle-group>
     </div>
-  } @else if (loadingRoutes()) {
-    <app-loading kind="tiles" [count]="2" [label]="t('history.loadingRankings')" />
-  }
+    <p class="muted small">{{ t('history.rankingIntro', { n: minDelayReports }) }}</p>
+    <ol>
+      @for (x of ranked(); track x.route) {
+        <li>
+          <span class="route-badge" [appRouteBadge]="x.route">{{ x.route }}</span>
+          <strong>{{ formatDelay(x.meanDelaySeconds) }}</strong>
+        </li>
+      }
+    </ol>
+  </mat-card>
+} @else if (loadingRoutes()) {
+  <app-loading kind="lines" [count]="5" [label]="t('history.loadingRankings')" />
 }
 
-<!-- The stops where buses dwell longest: the chosen route's, or every route's. -->
+<!-- The stops where buses dwell longest: on the chosen lines, or on every line. -->
 @if (dwell(); as d) {
   <mat-card appearance="outlined" class="dwell" [class.loading]="loadingDwell()">
-    <h3>{{ t(route() ? 'history.dwellRoute' : 'history.dwellAll', { route: route() }) }}</h3>
+    <h3>{{ dwellTitle() }}</h3>
     <p class="muted small">{{ t('history.dwellIntro') }}</p>
     @if (d.length) {
       <ol>
@@ -133,7 +107,7 @@
       <p class="muted">
         {{
           t('history.chartIntro', {
-            routes: route() ? t('history.lineX', { route: route() }) : t('history.allLines'),
+            routes: routesLabel(),
             step: stepLabel(),
           })
         }}
@@ -218,8 +192,9 @@
   }
 </mat-card>
 
-<mat-card appearance="outlined" class="delays-card">
-  <h2>
+<!-- Collapsed at first, as the trackers' list below. -->
+<app-collapsible framed class="delays-card" [attr.aria-label]="t('history.distribution')">
+  <h2 collapsible-title>
     {{ t('history.distribution') }} <span class="coverage">{{ coverage() }}</span>
   </h2>
   <p class="muted" [innerHTML]="t('history.distributionIntro')"></p>
@@ -248,4 +223,4 @@
       <tr mat-row *matRowDef="let b; columns: bandColumns"></tr>
     </table>
   </div>
-</mat-card>
+</app-collapsible>

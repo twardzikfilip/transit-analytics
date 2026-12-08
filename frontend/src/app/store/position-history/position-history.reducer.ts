@@ -1,8 +1,16 @@
 import { createFeature, createReducer, on } from '@ngrx/store';
-import { DelayBand, FleetSeries, RouteActivity, StopDwell } from '../../core/models/models';
+import {
+  DelayBand,
+  FleetSeries,
+  RouteActivity,
+  ServiceToday,
+  StopDwell,
+} from '../../core/models/models';
 import { HistoryQuery, PositionHistoryActions } from './position-history.actions';
 
 export interface PositionHistoryState {
+  /** Today's service, which the window starts at; null until loaded. */
+  today: ServiceToday | null;
   query: HistoryQuery | null;
   /** Vehicles over time for the query. Kept while a new one loads, so the chart doesn't flash. */
   series: FleetSeries | null;
@@ -14,13 +22,12 @@ export interface PositionHistoryState {
   loadingDwell: boolean;
   /** Vehicles and reports per delay band. */
   delays: DelayBand[];
-  /** Operators on the feed, the city operator first; empty until loaded. */
-  agencies: string[];
   loadingSeries: boolean;
   error: string | null;
 }
 
 const initialState: PositionHistoryState = {
+  today: null,
   query: null,
   series: null,
   routes: [],
@@ -28,7 +35,6 @@ const initialState: PositionHistoryState = {
   dwell: null,
   loadingDwell: false,
   delays: [],
-  agencies: [],
   loadingSeries: false,
   error: null,
 };
@@ -37,6 +43,12 @@ export const positionHistoryFeature = createFeature({
   name: 'positionHistory',
   reducer: createReducer(
     initialState,
+    // Before the first day is known, the figures are as good as loading (a failure ends it).
+    on(PositionHistoryActions.loadToday, (state) =>
+      state.today
+        ? state
+        : { ...state, loadingSeries: true, loadingRoutes: true, loadingDwell: true },
+    ),
     on(PositionHistoryActions.load, (state, { query }) => ({
       ...state,
       query,
@@ -61,7 +73,7 @@ export const positionHistoryFeature = createFeature({
       loadingDwell: false,
     })),
     on(PositionHistoryActions.delaysLoaded, (state, { delays }) => ({ ...state, delays })),
-    on(PositionHistoryActions.agenciesLoaded, (state, { agencies }) => ({ ...state, agencies })),
+    on(PositionHistoryActions.todayLoaded, (state, { today }) => ({ ...state, today })),
     on(PositionHistoryActions.failure, (state, { error }) => ({
       ...state,
       loadingSeries: false,
