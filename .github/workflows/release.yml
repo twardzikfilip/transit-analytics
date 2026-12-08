@@ -45,9 +45,12 @@ jobs:
       grafana: ${{ steps.raise.outputs.grafana }}
       commit: ${{ steps.raise.outputs.commit }}
     steps:
+      # main takes changes only through pull requests; the release's version commit and tags are pushed with the
+      # deploy key in RELEASE_DEPLOY_KEY, which that rule lets through (AGENTS.md, "Releases").
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          ssh-key: ${{ secrets.RELEASE_DEPLOY_KEY }}
       - uses: actions/setup-node@v7
         with:
           node-version: "22"

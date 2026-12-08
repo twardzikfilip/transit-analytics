@@ -187,7 +187,8 @@ From a change to the server:
 1. A branch, a pull request (CI tests it), merge into `main`.
 2. **Actions → Release → Run workflow**, or `gh workflow run release.yml -f bump=minor` (patch, minor or major).
 
-The release tests `main` again, raises the version of what changed since its last release (`tools/release.sh`: the app,
+`main` takes changes only through pull requests (a GitHub rule set); the Release workflow alone pushes to it, its
+version commit and tags, with a deploy key the rule lets through (secret `RELEASE_DEPLOY_KEY`). The release tests `main` again, raises the version of what changed since its last release (`tools/release.sh`: the app,
 the recorder, Grafana, or several; documents and tests don't count), commits and tags it, builds the images, puts them on the server
 and writes release notes. With `-f deploy=false` it stops before the server.
 
