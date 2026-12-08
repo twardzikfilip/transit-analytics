@@ -6,7 +6,7 @@ import { timer } from 'rxjs';
 import { TimeSeriesChart } from '../../../shared/time-series-chart/time-series-chart';
 import { PositionHistoryActions } from '../../../store/position-history/position-history.actions';
 import { positionHistoryFeature } from '../../../store/position-history/position-history.reducer';
-import { formatDelay } from '../../../shared/format/time';
+import { formatDelay, localTime } from '../../../shared/format/time';
 import { bandRows, formatShare } from './delay-bands';
 import { RouteActivity } from '../../../core/models/models';
 import { RouteBadge } from '../../../shared/route-kind/route-kinds';
@@ -16,7 +16,7 @@ import { MatCard } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
 import { Collapsible, Loading, StatTile, TileGrid } from '../../../shared/ui';
 import { LocalDatePipe, LocalNumberPipe } from '../../../shared/i18n/locale-pipes';
-import { intlLocale, t, tn } from '../../../core/i18n/t';
+import { t, tn } from '../../../core/i18n/t';
 
 /** Routes with fewer reports with a delay today aren't ranked: a route seen twice doesn't lead. */
 export const MIN_DELAY_REPORTS = 50;
@@ -137,22 +137,26 @@ export class PositionHistory {
     });
   });
 
+  /** A text for the chosen lines, from its key for none (all lines), one ({{route}}) and several ({{routes}}). */
+  private linesText(all: string, one: string, several: string): string {
+    const routes = this.chosenRoutes();
+    if (!routes.length) return t(all);
+    return routes.length === 1
+      ? t(one, { route: routes[0] })
+      : t(several, { routes: routes.join(', ') });
+  }
+
   /** "All lines", "Line 10" or "Lines 2, 10". */
   protected routesLabel(lower = false): string {
-    const routes = this.chosenRoutes();
-    if (!routes.length) return t(lower ? 'history.allLinesLower' : 'history.allLines');
-    if (routes.length === 1)
-      return t(lower ? 'history.lineLower' : 'history.lineX', { route: routes[0] });
-    return t(lower ? 'history.linesLower' : 'history.linesX', { routes: routes.join(', ') });
+    return lower
+      ? this.linesText('history.allLinesLower', 'history.lineLower', 'history.linesLower')
+      : this.linesText('history.allLines', 'history.lineX', 'history.linesX');
   }
 
   /** The dwell card's heading: every line's stops, one line's, or several lines'. */
-  protected readonly dwellTitle = computed(() => {
-    const routes = this.chosenRoutes();
-    if (!routes.length) return t('history.dwellAll');
-    if (routes.length === 1) return t('history.dwellRoute', { route: routes[0] });
-    return t('history.dwellRoutes', { routes: routes.join(', ') });
-  });
+  protected readonly dwellTitle = computed(() =>
+    this.linesText('history.dwellAll', 'history.dwellRoute', 'history.dwellRoutes'),
+  );
 
   protected readonly showTable = signal(false);
 
@@ -219,12 +223,6 @@ export class PositionHistory {
     });
   }
 
-  /** "03:20" in the city's time as the browser shows it. */
-  protected time(iso: string): string {
-    return new Intl.DateTimeFormat(intlLocale(), {
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    }).format(new Date(iso));
-  }
+  /** "03:20": Białystok's clock, wherever the page is opened (the timetable's times are the city's). */
+  protected readonly time = localTime;
 }

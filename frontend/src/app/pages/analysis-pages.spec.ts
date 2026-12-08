@@ -119,9 +119,8 @@ describe('Position history (Home)', () => {
         },
       }),
     );
-    expect(text(el.querySelector('.section-head .today'))).toMatch(
-      /^Today’s service, from \d\d:20$/,
-    );
+    // In Białystok's time, wherever the browser is.
+    expect(text(el.querySelector('.section-head .today'))).toBe('Today’s service, from 03:20');
     expect(el.querySelector('app-time-window')).toBeNull();
     expect(el.querySelector('mat-select')).toBeNull();
   });
@@ -185,8 +184,8 @@ describe('Position history (Home)', () => {
       MatExpansionPanelHarness.with({ selector: '.delays-card mat-expansion-panel' }),
     );
     expect(await panel.isExpanded()).toBe(false);
-    expect(text(el.querySelector('.delays-card .coverage'))).toMatch(
-      /^today from \d\d:20 · line 103 · all operators$/,
+    expect(text(el.querySelector('.delays-card .coverage'))).toBe(
+      'today from 03:20 · line 103 · all operators',
     );
     await panel.expand();
     expect([...el.querySelectorAll('table.bands tbody tr td:first-child')].map(text)).toEqual([

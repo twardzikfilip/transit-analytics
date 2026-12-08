@@ -23,6 +23,9 @@ import java.util.List;
 @RequestMapping("/api/positions")
 public class PositionHistoryController {
 
+    private static final String ROUTES = "Routes, e.g. 103 (repeat for several); all routes when left out";
+    private static final String AGENCIES = "Operators, e.g. BKM (repeat for several); all operators when left out";
+
     private final PositionHistoryService history;
     private final ReportWindows windows;
     private final StopDwellService dwell;
@@ -106,7 +109,4 @@ public class PositionHistoryController {
     public List<String> agencies() {
         return history.agencies();
     }
-
-    private static final String ROUTES = "Routes, e.g. 103 (repeat for several); all routes when left out";
-    private static final String AGENCIES = "Operators, e.g. BKM (repeat for several); all operators when left out";
 }

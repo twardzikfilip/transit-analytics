@@ -1,6 +1,7 @@
 package com.transitanalytics.dto;
 
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.List;
 
 /** Recorded vehicle positions (time series) for the frontend. */
@@ -81,6 +82,6 @@ public final class PositionHistoryDto {
      * @param from when its first bus left
      * @param end  when its last bus is due to arrive (planned; after midnight)
      */
-    public record ServiceToday(java.time.LocalDate day, Instant from, Instant end) {
+    public record ServiceToday(LocalDate day, Instant from, Instant end) {
     }
 }

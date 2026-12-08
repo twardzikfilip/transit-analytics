@@ -27,9 +27,13 @@ public class ServicePeriod {
     /** How long the dates' first and last buses are kept: the timetable changes rarely. */
     static final Duration KEPT_FOR = Duration.ofMinutes(5);
 
+    /** A date's first departure and last arrival, in seconds of its GTFS times. */
+    private record Bounds(long first, long last) {
+    }
+
     private final JdbcTemplate jdbc;
     private final Clock clock;
-    private final RecentCache<LocalDate, Map<LocalDate, long[]>> bounds;
+    private final RecentCache<LocalDate, Map<LocalDate, Bounds>> bounds;
 
     public ServicePeriod(JdbcTemplate jdbc, Clock clock) {
         this.jdbc = jdbc;
@@ -44,13 +48,14 @@ public class ServicePeriod {
     public PositionHistoryDto.ServiceToday today() {
         Instant now = clock.instant();
         LocalDate date = now.atZone(ServiceDay.ZONE).toLocalDate();
-        Map<LocalDate, long[]> known = bounds.get(date, () -> read(date.minusDays(1), date));
+        Map<LocalDate, Bounds> known = bounds.get(date, () -> read(date.minusDays(1), date));
         for (LocalDate day : new LocalDate[] {date, date.minusDays(1)}) {
-            long[] b = known.get(day);
+            Bounds b = known.get(day);
             if (b != null) {
-                Instant first = ServiceDay.gtfsTimeZero(day).plusSeconds(b[0]);
+                Instant zero = ServiceDay.gtfsTimeZero(day);
+                Instant first = zero.plusSeconds(b.first());
                 if (!first.isAfter(now)) {
-                    return new PositionHistoryDto.ServiceToday(day, first, ServiceDay.gtfsTimeZero(day).plusSeconds(b[1]));
+                    return new PositionHistoryDto.ServiceToday(day, first, zero.plusSeconds(b.last()));
                 }
             }
         }
@@ -58,9 +63,9 @@ public class ServicePeriod {
         return new PositionHistoryDto.ServiceToday(day, ServiceDay.start(day), ServiceDay.start(day.plusDays(1)));
     }
 
-    /** Per date: the first departure and the last arrival of its bus trips, in seconds of its GTFS times. */
-    private Map<LocalDate, long[]> read(LocalDate from, LocalDate to) {
-        Map<LocalDate, long[]> byDay = new HashMap<>();
+    /** Per date: the first departure and the last arrival of its bus trips. */
+    private Map<LocalDate, Bounds> read(LocalDate from, LocalDate to) {
+        Map<LocalDate, Bounds> byDay = new HashMap<>();
         jdbc.query("""
                 SELECT cd.date,
                        extract(epoch FROM min(st.departure_time::interval))::bigint AS first,
@@ -72,7 +77,7 @@ public class ServicePeriod {
                 GROUP BY cd.date""",
                 rs -> {
                     if (rs.getObject("first") != null && rs.getObject("last") != null) {
-                        byDay.put(rs.getDate("date").toLocalDate(), new long[] {rs.getLong("first"), rs.getLong("last")});
+                        byDay.put(rs.getDate("date").toLocalDate(), new Bounds(rs.getLong("first"), rs.getLong("last")));
                     }
                 },
                 Date.valueOf(from), Date.valueOf(to), TimetableFeed.RAIL);
