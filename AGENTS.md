@@ -59,9 +59,10 @@ backend/recorder/upgrade.sh                     # the recorder, after the backen
 cd frontend && npm install && npx ng serve      # :4200, proxies /api to :8080 (add --host 0.0.0.0 for the LAN)
 ```
 
-`./gradlew bootRunProd` runs the backend on `transit_prod` instead: a copy of the server's database, loaded from its
-nightly backup by `tools/restore-prod-copy.sh` and replaced each night ([docs/server-setup.md](docs/server-setup.md),
-"The production copy at home"). Logins there are the dev ones too.
+The local `transit` is its own database, but its vehicle positions follow the server's: each night the positions of the
+server's newest backup that it lacks are added (`tools/merge-prod-positions.sh`; [docs/server-setup.md](docs/server-setup.md),
+"The server's positions at home"), so there is the server's history to work with. Nothing else of the server's comes
+over.
 
 Dev users (from `V2__seed_users.sql`; in production `.env` sets their passwords): `guest`/`guest` (GUEST, reads),
 `admin`/`admin` (ADMIN, reads and writes). A fresh database needs a timetable: Settings → Timetable data → Import, as

@@ -67,17 +67,6 @@ tasks.bootJar {
 	archiveFileName = "transit-backend.jar"
 }
 
-// `./gradlew bootRunProd`: the app on transit_prod, the local copy of the server's database (profile prod-copy,
-// tools/restore-prod-copy.sh). `./gradlew bootRun` stays on the local database transit.
-tasks.register<org.springframework.boot.gradle.tasks.run.BootRun>("bootRunProd") {
-	group = "application"
-	description = "Runs the app on transit_prod, the local copy of the server's database."
-	val bootRun = tasks.bootRun.get()
-	mainClass = bootRun.mainClass
-	classpath = bootRun.classpath
-	systemProperty("spring.profiles.active", "prod-copy")
-}
-
 tasks.withType<Test> {
 	useJUnitPlatform()
 }

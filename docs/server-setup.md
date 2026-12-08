@@ -191,11 +191,11 @@ Then run the Release workflow (README, "Grafana"). Read the password with
 
 ```sh
 install -m 755 tools/fetch-backup.sh ~/.local/bin/transit-fetch-backup
-install -m 755 tools/restore-prod-copy.sh ~/.local/bin/transit-restore-prod-copy
+install -m 755 tools/merge-prod-positions.sh ~/.local/bin/transit-merge-prod-positions
 install -m 644 tools/backup-timer/* ~/.config/systemd/user/
 systemctl --user daemon-reload && systemctl --user enable --now transit-backup.timer
 ~/.local/bin/transit-fetch-backup --now          # the first one, into ~/backups/server
-~/.local/bin/transit-restore-prod-copy           # and into transit_prod
+~/.local/bin/transit-merge-prod-positions        # and its positions into transit
 ```
 
 The timer asks every hour whether a backup is due (one a day, from 03:30), so a failure is retried and a computer that
@@ -203,20 +203,21 @@ was off makes up for it. The dump is read through once before it counts. Only th
 fetched with under 8 GB free. A failure shows as a desktop notification, once a day. Installed is a copy: install it
 again after changing the script.
 
-### The production copy at home
+### The server's positions at home
 
-After each fetch the same service loads the newest backup into `transit_prod`, a second database in the local
-`transit-postgres` (`tools/restore-prod-copy.sh`). The local `transit`, where the local recorder stores, isn't touched.
-`cd backend && ./gradlew bootRunProd` runs the backend on the copy (profile `prod-copy`); `./gradlew bootRun` stays on
-`transit`. A built jar: `SPRING_PROFILES_ACTIVE=prod-copy`.
+After each fetch the same service adds the backup's vehicle positions that the local database `transit` lacks
+(`tools/merge-prod-positions.sh`). Only positions, and vehicles not seen at home, come over: `transit` keeps its own
+timetable, users and settings, and the local recorder goes on storing into it.
 
-- It loads into `transit_prod_new` and swaps it in only when whole: no errors in `~/backups/server/restore.log`, and
-  positions up to two days before the dump. A failure keeps the last copy and shows a desktop notification, once a day.
-- `admin` and `guest` get the local passwords (`admin`/`admin`, `guest`/`guest`); other users keep the server's.
-- `.restored` in the backups folder names the backup that is in. Without arguments the script does nothing when that is
-  the newest; `--now` loads it again, a file name loads that one. It needs about 8 times the dump's size free (2 GB of
-  database from a 450 MB dump, in about 90 seconds).
-- The copy is replaced every night: keep nothing in it. A backend running on it loses its connections for a moment.
+- The backup is loaded into a scratch database, `transit_backup`, and dropped after. A failure (errors in
+  `~/backups/server/merge.log`, no positions from the two days before the dump) adds nothing and shows a desktop
+  notification, once a day.
+- Positions are matched by vehicle number and time, as vehicle ids differ between the databases. Compared are those
+  from two days before the newest position of the last merged backup on (`.merged-until` in the backups folder); the
+  first run, or `--all`, compares them all. The continuous aggregates are refreshed over what was added, and the
+  backend drops its stored day summaries of those days that night.
+- `.merged` names the backup merged last. Without arguments the script does nothing when that is the newest; `--now`
+  merges it again, a file name merges that one. It needs about 8 times the dump's size free.
 
 To restore into an empty database (never over a running one; try it in a throwaway container first), use TimescaleDB's
 own two steps around it:
