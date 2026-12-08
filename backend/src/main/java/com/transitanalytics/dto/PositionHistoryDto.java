@@ -72,4 +72,15 @@ public final class PositionHistoryDto {
      */
     public record StopDwell(String stop, double meanSeconds, long visits) {
     }
+
+    /**
+     * Today's service (see {@code ServicePeriod}): a timetable date, from its first bus's departure to its last bus's
+     * arrival.
+     *
+     * @param day  the timetable date
+     * @param from when its first bus left
+     * @param end  when its last bus is due to arrive (planned; after midnight)
+     */
+    public record ServiceToday(java.time.LocalDate day, Instant from, Instant end) {
+    }
 }
