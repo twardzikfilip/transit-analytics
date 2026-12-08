@@ -1,6 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
+  container-type: inline-size;
 }
 
 .header {
@@ -11,8 +12,35 @@
   margin-bottom: 0.75rem;
 }
 
+// The four filters have equal widths: one column on a phone, two by two in between, one row on a wide card (each
+// at most 176 px there).
 .filters {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
   margin-bottom: 0.75rem;
+
+  app-vehicle-brigade-search {
+    display: block;
+    min-width: 0;
+  }
+
+  ::ng-deep .mat-mdc-form-field {
+    width: 100%;
+    min-width: 0;
+  }
+}
+
+@container (min-width: 400px) {
+  .filters {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@container (min-width: 760px) {
+  .filters {
+    grid-template-columns: repeat(4, minmax(0, 176px));
+  }
 }
 
 .map {

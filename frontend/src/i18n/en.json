@@ -277,7 +277,7 @@
     "allDelays": "All vehicles",
     "lateOver": "over {{n}} min late",
     "linesSummary": "lines {{lines}}",
-    "search": "Vehicle or brigade",
+    "search": "Vehicle",
     "searchPlaceholder": "e.g. 230 or 103-05",
     "vehiclesGroup": "Vehicles",
     "brigadesGroup": "Brigades",

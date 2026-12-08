@@ -283,7 +283,7 @@
     "allDelays": "Tous les véhicules",
     "lateOver": "plus de {{n}} min de retard",
     "linesSummary": "lignes {{lines}}",
-    "search": "Véhicule ou service",
+    "search": "Véhicule",
     "searchPlaceholder": "p. ex. 230 ou 103-05",
     "vehiclesGroup": "Véhicules",
     "brigadesGroup": "Services",

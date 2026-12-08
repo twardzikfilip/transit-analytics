@@ -277,7 +277,7 @@
     "allDelays": "Alle Fahrzeuge",
     "lateOver": "über {{n}} Min. verspätet",
     "linesSummary": "Linien {{lines}}",
-    "search": "Fahrzeug oder Umlauf",
+    "search": "Fahrzeug",
     "searchPlaceholder": "z. B. 230 oder 103-05",
     "vehiclesGroup": "Fahrzeuge",
     "brigadesGroup": "Umläufe",

@@ -289,7 +289,7 @@
     "allDelays": "Wszystkie pojazdy",
     "lateOver": "ponad {{n}} min spóźnienia",
     "linesSummary": "linie {{lines}}",
-    "search": "Pojazd lub brygada",
+    "search": "Pojazd",
     "searchPlaceholder": "np. 230 lub 103-05",
     "vehiclesGroup": "Pojazdy",
     "brigadesGroup": "Brygady",
