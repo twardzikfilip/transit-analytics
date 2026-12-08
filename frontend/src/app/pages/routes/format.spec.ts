@@ -23,6 +23,7 @@ describe('route detail formatting', () => {
       geometry,
       capacityClass: null,
       operatingAgency: null,
+      agency: 'BKM',
     });
     const table = routeTable([
       route('1', 'urban', 'diameter'),

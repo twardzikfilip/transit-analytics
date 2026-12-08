@@ -33,7 +33,7 @@ This file and the two below are for agents.
 - `frontend/`: Angular 22 (standalone components, signals), NgRx (`createFeature`, functional effects; each page
   registers its own slice in its `*.routes.ts`), Angular Material for every control (Material 3 theme in
   `src/theme.scss`, tuned to the app's look), Leaflet maps, Vitest through `ng test`, Storybook 11 (Vite).
-  - `src/app/pages/<page>/`, `src/app/store/<slice>/`, `src/app/core/` (API, auth, theme,
+  - `src/app/pages/<page>/` (the Dashboard is `home/`), `src/app/store/<slice>/`, `src/app/core/` (API, auth, theme,
     title, i18n, telemetry, models), `src/app/shared/` (maps, charts, formatting, palette, icons, time window),
     `src/app/shared/ui/` (the building blocks on Material: card, stat tile and grid, table card, legend, tag,
     collapsible, loading, empty state, page header, filter bar), `src/app/layout/shell/` (Material sidenav, toolbar
@@ -59,9 +59,15 @@ backend/recorder/upgrade.sh                     # the recorder, after the backen
 cd frontend && npm install && npx ng serve      # :4200, proxies /api to :8080 (add --host 0.0.0.0 for the LAN)
 ```
 
-`./gradlew bootRunProd` runs the backend on `transit_prod` instead: a copy of the server's database, loaded from its
-nightly backup by `tools/restore-prod-copy.sh` and replaced each night ([docs/server-setup.md](docs/server-setup.md),
-"The production copy at home"). Logins there are the dev ones too.
+Production instead (README, "Run"): `TRANSIT_URL=https://<domain> npm run start:prod` serves the frontend on the
+server's API (`proxy.conf.prod.mjs`, which sends the server's own `Origin`); `./gradlew bootRun -Pdb=prod` runs the
+backend on the server's database through an SSH tunnel (`tools/prod-db-tunnel.sh`, the host `transit` with its key in
+the agent), read-only (`default_transaction_read_only`, `app.read-only`, no Flyway, no writing background work).
+
+The local `transit` is its own database, but its vehicle positions follow the server's: each night the positions of the
+server's newest backup that it lacks are added (`tools/merge-prod-positions.sh`; [docs/server-setup.md](docs/server-setup.md),
+"The server's positions at home"), so there is the server's history to work with. Nothing else of the server's comes
+over.
 
 Dev users (from `V2__seed_users.sql`; in production `.env` sets their passwords): `guest`/`guest` (GUEST, reads),
 `admin`/`admin` (ADMIN, reads and writes). A fresh database needs a timetable: Settings → Timetable data → Import, as
@@ -84,7 +90,8 @@ recorder 1.0.0 on). Never `docker compose down -v`: it deletes the database volu
 - Frontend: `cd frontend && npx ng test --watch=false`, `npx ng build`, `npx prettier --check src`.
   A run whose tests all pass can still exit 1 for unhandled errors: read the log, not only the counts.
   `npm run test:stories` runs every story in Chromium (errors, accessibility); `npm run test:visual` compares their
-  pictures in the pinned Playwright image (Docker; `-- --update` after an intended change of look).
+  pictures in the pinned Playwright image (Docker; `-- --update` after an intended change of look). Paused for now
+  (off in CI too) while the look changes a lot: don't run it or update its pictures until it is turned back on.
   Storybook: `npm run storybook` (:6006).
 - UI changes: look at the page in a browser (log in as guest), with no console errors. Styles in `angular.json`
   need the dev server restarted.
@@ -105,8 +112,9 @@ recorder 1.0.0 on). Never `docker compose down -v`: it deletes the database volu
   (`src/theme.scss`); colours set from code are in `shared/palette.ts`, kept in step with the tokens. Text keeps
   4.5:1 contrast (the stories' tests check it; white on the teal and on line colours is the known exception).
   Light theme by default, dark via `data-theme` (`core/theme/theme.ts`).
-- **URL state:** filters, time windows and selections live in query parameters. The live map on Home has its own
-  (`mapAgency`, `mapLineType`, `mapMinDelay`) so the history's time window never changes it.
+- **URL state:** filters, time windows and selections live in query parameters. The live map on the Dashboard has
+  its own (`mapAgency`, `mapRoute`, `mapMinDelay`, `mapVehicle`, `mapBrigade`) so the history's time window never
+  changes it.
 - **Page titles** come from the route's `title` (shown in the header; `core/title/page-title.ts`); a title can be a
   function of the path ("Brigade 103-05") or a resolver ("Vehicle 230", `fleet.routes.ts`).
 - **One thing's page** has its own route under its list (`/brigades/:brigade`, `/vehicles/:id`,

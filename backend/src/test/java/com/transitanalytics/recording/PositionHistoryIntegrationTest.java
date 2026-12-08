@@ -47,7 +47,7 @@ class PositionHistoryIntegrationTest {
                 position(c, "10:01:20", "IT-10", 600L));
         poll("10:05:00", position(c, "10:05:05", "IT-10", -30L));
 
-        PositionHistoryDto.FleetSeries all = history.fleet(FROM, TO, null, "BKM");
+        PositionHistoryDto.FleetSeries all = history.fleet(FROM, TO, PositionFilter.of(null, "BKM"));
         assertThat(all.stepSeconds()).as("one poll per point in an hour's window").isEqualTo(10);
         assertThat(all.points()).extracting(PositionHistoryDto.FleetPoint::vehicles).containsExactly(2.0, 3.0, 1.0);
         assertThat(all.points().get(2).time()).as("polls 10:02–10:04 are missing, not zero")
@@ -62,9 +62,9 @@ class PositionHistoryIntegrationTest {
         assertThat(summary.latestPoll()).isEqualTo(Instant.parse("2099-01-01T10:05:00Z"));
         assertThat(summary.samples()).isEqualTo(6);
 
-        assertThat(history.fleet(FROM, TO, "IT-N1", "BKM").points()).hasSize(1);
+        assertThat(history.fleet(FROM, TO, PositionFilter.of("IT-N1", "BKM")).points()).hasSize(1);
         // Each route's mean delay, of its reports with one: IT-10 (60 + 120 + 90 + 600 - 30) / 5.
-        assertThat(history.routes(FROM, TO, "BKM"))
+        assertThat(history.routes(FROM, TO, List.of("BKM")))
                 .extracting(r -> r.route() + " " + r.meanDelaySeconds() + " " + r.delaySamples())
                 .containsExactly("IT-10 168 5", "IT-N1 null 0");
 
@@ -83,7 +83,7 @@ class PositionHistoryIntegrationTest {
         poll("10:01:00", position(b, "10:01:00", "IT-10", 0L));
         poll("10:01:20", position(b, "10:01:20", "IT-10", 0L));
 
-        PositionHistoryDto.FleetSeries fleet = history.fleet(FROM, TO, null, "BKM");
+        PositionHistoryDto.FleetSeries fleet = history.fleet(FROM, TO, PositionFilter.of(null, "BKM"));
         assertThat(fleet.points()).extracting(PositionHistoryDto.FleetPoint::vehicles)
                 .containsExactly(2.0, 2.0, 2.0, 2.0, 1.0);
         assertThat(fleet.summary().samples()).as("reports before the window are left out").isEqualTo(5);
@@ -100,14 +100,14 @@ class PositionHistoryIntegrationTest {
         poll("10:02:00", position(a, "10:02:01", "IT-10", 599L), position(b, "10:02:02", "IT-10", 600L));
         poll("10:03:00", position(a, "10:03:01", "IT-10", 3600L), position(b, "10:03:02", "IT-10", null));
 
-        List<PositionHistoryDto.DelayBand> bands = history.delays(FROM, TO, null, "BKM");
+        List<PositionHistoryDto.DelayBand> bands = history.delays(FROM, TO, PositionFilter.of(null, "BKM"));
 
         assertThat(bands).containsExactly(
                 new PositionHistoryDto.DelayBand(null, 2, 2, 2),  // -45 s and 119 s: on time
                 new PositionHistoryDto.DelayBand(2, 5, 2, 2),     // 120 s and 299 s
                 new PositionHistoryDto.DelayBand(5, 10, 1, 1),    // 599 s
                 new PositionHistoryDto.DelayBand(10, null, 2, 2)); // 600 s and 1 h
-        assertThat(history.delays(FROM, TO, "other line", "BKM")).allSatisfy(band -> assertThat(band.reports()).isZero());
+        assertThat(history.delays(FROM, TO, PositionFilter.of("other line", "BKM"))).allSatisfy(band -> assertThat(band.reports()).isZero());
     }
 
     @Test
@@ -118,22 +118,32 @@ class PositionHistoryIntegrationTest {
         poll("10:00:00", position(city, "10:00:10", "IT-10", 60L), position(regional, "10:00:20", "IT-453", 3000L),
                 position(unknown, "10:00:30", "IT-X", 0L));
 
-        PositionHistoryDto.FleetSeries fleet = history.fleet(FROM, TO, null, "BKM");
+        PositionHistoryDto.FleetSeries fleet = history.fleet(FROM, TO, PositionFilter.of(null, "BKM"));
         assertThat(fleet.summary().vehicles()).isEqualTo(1);
         assertThat(fleet.points()).extracting(PositionHistoryDto.FleetPoint::vehicles).containsExactly(1.0);
-        assertThat(history.routes(FROM, TO, "BKM")).extracting(PositionHistoryDto.RouteActivity::route).containsExactly("IT-10");
-        assertThat(history.delays(FROM, TO, null, "BKM").stream().mapToLong(PositionHistoryDto.DelayBand::reports).sum())
+        assertThat(history.routes(FROM, TO, List.of("BKM"))).extracting(PositionHistoryDto.RouteActivity::route).containsExactly("IT-10");
+        assertThat(history.delays(FROM, TO, PositionFilter.of(null, "BKM")).stream().mapToLong(PositionHistoryDto.DelayBand::reports).sum())
                 .isEqualTo(1);
-        assertThat(history.fleet(FROM, TO, "IT-453", "BKM").points()).as("a regional line, even when asked for").isEmpty();
+        assertThat(history.fleet(FROM, TO, PositionFilter.of("IT-453", "BKM")).points()).as("a regional line, even when asked for").isEmpty();
 
         // Another operator, or all of them.
-        assertThat(history.fleet(FROM, TO, null, "WSCHODEXPRESS").summary().vehicles()).isEqualTo(1);
-        assertThat(history.routes(FROM, TO, "WSCHODEXPRESS")).extracting(PositionHistoryDto.RouteActivity::route)
+        assertThat(history.fleet(FROM, TO, PositionFilter.of(null, "WSCHODEXPRESS")).summary().vehicles()).isEqualTo(1);
+        assertThat(history.routes(FROM, TO, List.of("WSCHODEXPRESS"))).extracting(PositionHistoryDto.RouteActivity::route)
                 .containsExactly("IT-453");
-        assertThat(history.fleet(FROM, TO, null, null).summary().vehicles()).isEqualTo(3);
-        assertThat(history.delays(FROM, TO, null, null).stream().mapToLong(PositionHistoryDto.DelayBand::reports).sum())
+        assertThat(history.fleet(FROM, TO, PositionFilter.of(null, null)).summary().vehicles()).isEqualTo(3);
+        assertThat(history.delays(FROM, TO, PositionFilter.of(null, null)).stream().mapToLong(PositionHistoryDto.DelayBand::reports).sum())
                 .isEqualTo(3);
         assertThat(history.agencies()).startsWith("BKM").contains("WSCHODEXPRESS");
+
+        // Several operators, or several routes.
+        PositionFilter two = new PositionFilter(List.of(), List.of("BKM", "WSCHODEXPRESS"));
+        assertThat(history.fleet(FROM, TO, two).summary().vehicles()).isEqualTo(2);
+        assertThat(history.routes(FROM, TO, two.agencies())).extracting(PositionHistoryDto.RouteActivity::route)
+                .containsExactly("IT-10", "IT-453");
+        PositionFilter routes = new PositionFilter(List.of("IT-10", "IT-X"), List.of());
+        assertThat(history.fleet(FROM, TO, routes).summary().vehicles()).isEqualTo(2);
+        assertThat(history.delays(FROM, TO, routes).stream().mapToLong(PositionHistoryDto.DelayBand::reports).sum())
+                .isEqualTo(2);
     }
 
     private void poll(String time, FeedPosition... positions) {

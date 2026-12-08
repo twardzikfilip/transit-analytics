@@ -8,8 +8,9 @@ all) in the same change as the code.
 
 | Setting | Env var | Default |
 |---|---|---|
-| JDBC URL | `DB_URL` | `jdbc:postgresql://localhost:5432/transit`; `…/transit_prod` with profile `prod-copy` (`./gradlew bootRunProd`, the local copy of the server's database) |
+| JDBC URL | `DB_URL` | `jdbc:postgresql://localhost:5432/transit` |
 | DB user / password | `DB_USER` / `DB_PASSWORD` | `transit` / `transit` |
+| No background writes (assumed timetable days, vehicle classes), for the server's database from home (`bootRun -Pdb=prod`, which also connects read-only and turns off Flyway, warm-up, day summaries and the refresh crons) | `app.read-only` | `false` |
 | JWT signing secret (≥ 32 bytes) | `JWT_SECRET` | dev-only value |
 | JWT lifetime | `JWT_EXPIRATION_MINUTES` | `480` |
 | CORS origins | `CORS_ALLOWED_ORIGINS` | `http://localhost:4200` |
@@ -41,23 +42,27 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   `GET /api/stop-times?tripId=&stopId=` (a trip's calls in order, a stop's by departure). The timetable can't be
   edited through the API: the next import would replace it anyway.
 - Position history (recorded time series), each with a window `from`/`to` (ISO-8601, `to` exclusive, at most a year;
-  see *Time windows* below), an optional `route` (line) and an optional `agency` (operator, e.g. `BKM`; all operators
-  when left out — the Home page asks for BKM unless another operator is chosen):
+  see *Time windows* below), optional `route`s (lines) and `agency`s (operators, e.g. `BKM`), each repeatable (all
+  when left out; `PositionFilter`). The Dashboard asks for today's service with the live map's operators and lines:
   - `GET /api/positions/fleet` — per bucket of polls: vehicles running (average per poll), the most at once,
-    reports and mean delay. Buckets are 1 minute (one poll) for windows up to 24 h and coarser beyond, keeping
-    ≤ 1,500 points. The totals separate *running now* (latest poll) and *most at once* (peak poll) from *different
+    reports and mean delay. Buckets are 10 s (one poll) for windows up to an hour, 1 minute up to 24 h, and
+    coarser beyond, keeping ≤ 1,500 points. The totals separate *running now* (latest poll) and *most at once* (peak poll) from *different
     vehicles seen*. The last is always larger, because vehicles start and end their runs during the window.
   - `GET /api/positions/delays` — vehicles and reports per delay band: on time (under 2 min late, or early), 2–5,
     5–10, and 10 min or more. A vehicle counts in every band it was in.
   - `GET /api/positions/routes` — routes recorded in the window, each with its reports' mean delay
     (`meanDelaySeconds`, outliers over 30 min left out) and how many reports that is over (`delaySamples`).
-  - `GET /api/positions/dwell?route=&agency=` — the 5 stops with the longest mean dwell in the window, of at least 20
+  - `GET /api/positions/dwell` — the 5 stops with the longest mean dwell in the window, of at least 20
     visits (`{stop, meanSeconds, visits}`). A visit is a bus's consecutive report pairs (`Reports.pairs`) within
     50 m of a stop along its route (the route's first and last stops left out): measured as a trip's stop is in its
     detail (`trips/Dwell`), passing without halting counts 0, halts over 10 min are breaks and left out. One route's
-    stops, or each stop's visits on all routes (an operator's, when chosen). Per hour, route and stop, worked out
+    stops; for several, each stop's visits on them pooled (all routes, or the chosen operators', when none is chosen). Per hour, route and stop, worked out
     per service day and stored (`stop-dwell`); the last week at startup.
   - `GET /api/positions/agencies` — the operators on the feed, BKM first, for the operator filter.
+  - `GET /api/positions/today` — today's service (`ServicePeriod`): `{day, from, end}`, the timetable date running
+    now, from its first bus's departure to its last bus's planned arrival (trains left out). Weekend night buses
+    are on their date's timetable from 00:10, so they start it; the day turns over when the next date's first bus
+    leaves. Without a timetable for yesterday or today, 03:00 to 03:00. Other reports keep the fixed 03:00 day.
 - `GET /api/routes/stats` — per route, from the regular weekday timetable: length (main route, km), average speed,
   interval, regularity (coefficient of variation of the gaps between
   departures, graded A–F as in TCQSM) and vehicles in peak (06:30–08:30, 15:00–17:00) and off-peak
@@ -91,6 +96,8 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
     *Vehicle and line classes*): the timetable's, and the routes only seen on the live feed (other operators' regional
     routes, 400–499 and 700), which have no `id` and no classes. Pages colour route labels by the subtype. The routes
     only seen live come from the hourly delay aggregate (`route_delay_hourly`), far quicker to read than the positions.
+    `agency`: the operator the route's buses have on the live feed, from its timetable's feed settings (`BKM`,
+    `WSCHODEXPRESS`, `TUROSN`); null for trains and for routes only seen live. The live map's line filter uses it.
   - `GET /api/routes/{route}/detail` — the route's `id` (for its trips), its `geometry` and `capacityClass`, and `url` (its timetable on the operator's
     website); from the weekday timetable: every variant (direction and shape, with its route
     shape, stops, length, trips and scheduled travel times; the most frequent one per direction is the base route,
@@ -520,10 +527,6 @@ SELECT * FROM hypertable_columnstore_stats('position_sample');
 
 For projections and modelling, connect pandas or a notebook to the same database. For heavy offline work, export a
 period to Parquet and use DuckDB.
-
-**Switching from the old `postgres:17` container.** The TimescaleDB image uses a new volume (`tsdata`), so it starts
-empty. Flyway recreates the schema and users; vehicles re-register from the feed; re-import the timetable from
-Settings. The old data stays in the `pgdata` volume until you remove it with `docker volume rm transit-analytics_pgdata`.
 
 ## Tests
 

@@ -1,7 +1,10 @@
 import { HttpErrorResponse } from '@angular/common/http';
 import { Actions } from '@ngrx/effects';
 import { Observable, Subject, of, throwError } from 'rxjs';
-import { FleetApi, PositionHistoryApi } from '../core/api/api.services';
+import { FleetApi, PositionHistoryApi, RouteDetailApi } from '../core/api/api.services';
+import { LivePositionsActions } from './live-positions/live-positions.actions';
+import * as liveEffects from './live-positions/live-positions.effects';
+import { livePositionsFeature } from './live-positions/live-positions.reducer';
 import { PositionHistoryActions } from './position-history/position-history.actions';
 import * as historyEffects from './position-history/position-history.effects';
 import { FleetActions } from './fleet/fleet.actions';
@@ -88,16 +91,16 @@ describe('position history effects', () => {
   const query = {
     from: '2026-11-16T11:00:00Z',
     to: '2026-11-16T12:00:00Z',
-    route: '103',
-    agency: 'BKM',
+    routes: ['103'],
+    agencies: ['BKM'],
   };
 
-  it('loads the fleet, delays and lines of a window, line and operator', () => {
+  it('loads the fleet, delays and lines of a window, lines and operators, and today', () => {
     const api = {
       fleet: vi.fn(() => of({ stepSeconds: 60, points: [] })),
       delays: () => of([]),
       routes: vi.fn(() => of([])),
-      agencies: () => of(['BKM', 'TUROSN']),
+      today: () => of({ day: '2026-11-16', from: query.from, end: query.to }),
     } as unknown as PositionHistoryApi;
     const load = PositionHistoryActions.load({ query });
 
@@ -111,9 +114,11 @@ describe('position history effects', () => {
     expect(run(historyEffects.loadRoutes, api, load)).toEqual([
       PositionHistoryActions.routesLoaded({ routes: [] }),
     ]);
-    expect(api.routes).toHaveBeenCalledWith(query, 'BKM');
-    expect(run(historyEffects.loadAgencies, api, PositionHistoryActions.loadAgencies())).toEqual([
-      PositionHistoryActions.agenciesLoaded({ agencies: ['BKM', 'TUROSN'] }),
+    expect(api.routes).toHaveBeenCalledWith(query, ['BKM']);
+    expect(run(historyEffects.loadToday, api, PositionHistoryActions.loadToday())).toEqual([
+      PositionHistoryActions.todayLoaded({
+        today: { day: '2026-11-16', from: query.from, end: query.to },
+      }),
     ]);
   });
 
@@ -122,5 +127,45 @@ describe('position history effects', () => {
     expect(run(historyEffects.loadFleet, api, PositionHistoryActions.load({ query }))).toEqual([
       PositionHistoryActions.failure({ error: 'Database down' }),
     ]);
+  });
+});
+
+describe('live map choices', () => {
+  const routes = [
+    {
+      id: 1,
+      route: '700',
+      name: '700',
+      subtype: 'regional' as const,
+      geometry: null,
+      capacityClass: null,
+      operatingAgency: null,
+      agency: 'TUROSN',
+    },
+  ];
+
+  it('loads every recorded operator and every route, each on its own', () => {
+    const history = { agencies: () => of(['BKM', 'TUROSN']) } as unknown as PositionHistoryApi;
+    const routeApi = { routes: () => of(routes) } as unknown as RouteDetailApi;
+    const load = LivePositionsActions.loadChoices();
+    const loaded = [
+      ...run(liveEffects.loadLiveAgencies, history, load),
+      ...run(liveEffects.loadLiveRoutes, routeApi, load),
+    ];
+    expect(loaded).toEqual([
+      LivePositionsActions.agenciesLoaded({ agencies: ['BKM', 'TUROSN'] }),
+      LivePositionsActions.routesLoaded({ routes }),
+    ]);
+    const state = loaded.reduce<ReturnType<typeof livePositionsFeature.reducer>>(
+      (s, a) => livePositionsFeature.reducer(s, a as never),
+      livePositionsFeature.reducer(undefined, { type: 'init' }),
+    );
+    expect(state.agencies).toEqual(['BKM', 'TUROSN']);
+    expect(state.routes).toEqual(routes);
+
+    // One failing leaves the other.
+    expect(
+      run(liveEffects.loadLiveAgencies, { agencies: fail } as unknown as PositionHistoryApi, load),
+    ).toEqual([LivePositionsActions.failure({ error: 'Database down' })]);
   });
 });

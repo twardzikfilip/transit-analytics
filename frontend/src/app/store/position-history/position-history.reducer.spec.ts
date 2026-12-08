@@ -7,8 +7,8 @@ describe('position history reducer', () => {
   const query = {
     from: '2026-11-16T10:00:00Z',
     to: '2026-11-16T11:00:00Z',
-    route: '103',
-    agency: 'BKM',
+    routes: ['103'],
+    agencies: ['BKM'],
   };
   const series: FleetSeries = {
     from: query.from,
@@ -35,14 +35,26 @@ describe('position history reducer', () => {
 
     state = reduce(
       state,
-      PositionHistoryActions.load({ query: { ...query, route: null, agency: null } }),
+      PositionHistoryActions.load({ query: { ...query, routes: [], agencies: [] } }),
     );
     expect(state.loadingSeries).toBe(true);
     expect(state.series).toBe(series);
-    expect(state.query?.route).toBeNull();
+    expect(state.query?.routes).toEqual([]);
   });
 
-  it('stores lines, delays and operators, and stops loading on failure', () => {
+  it('shows loading until the first day is known, then keeps the figures while it is read again', () => {
+    let state = reduce(undefined, PositionHistoryActions.loadToday());
+    expect(state.loadingSeries).toBe(true);
+    const today = { day: '2026-11-16', from: query.from, end: query.to };
+    state = reduce(state, PositionHistoryActions.todayLoaded({ today }));
+    state = reduce(state, PositionHistoryActions.load({ query }));
+    state = reduce(state, PositionHistoryActions.fleetLoaded({ series }));
+    state = reduce(state, PositionHistoryActions.loadToday());
+    expect(state.today).toBe(today);
+    expect(state.loadingSeries).toBe(false);
+  });
+
+  it('stores lines and delays, and stops loading on failure', () => {
     let state = reduce(
       undefined,
       PositionHistoryActions.routesLoaded({
@@ -57,8 +69,6 @@ describe('position history reducer', () => {
       }),
     );
     expect(state.delays[0].vehicles).toBe(3);
-    state = reduce(state, PositionHistoryActions.agenciesLoaded({ agencies: ['BKM'] }));
-    expect(state.agencies).toEqual(['BKM']);
     state = reduce(state, PositionHistoryActions.load({ query }));
     state = reduce(
       state,

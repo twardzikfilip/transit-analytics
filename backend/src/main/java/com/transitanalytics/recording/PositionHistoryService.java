@@ -53,17 +53,15 @@ public class PositionHistoryService {
     /**
      * Rows of polls made in [from, to). A poll is identified by {@code fetched_at}; imported files without one use the
      * report's own time. The extra condition on {@code observed_at} (the hypertable's time column, with slack for
-     * clock differences) lets TimescaleDB skip chunks outside the window. Takes the arguments of {@link #window}.
-     *
-     * @param agency whether to keep one operator's vehicles only (its name is then an argument)
+     * clock differences) lets TimescaleDB skip chunks outside the window. Then the filter's conditions. Takes the
+     * arguments of {@link #window}.
      */
-    private static String windowCondition(String alias, boolean agency) {
+    private static String windowCondition(String alias, PositionFilter filter) {
         String p = alias.isEmpty() ? "" : alias + ".";
         return "%1$sobserved_at >= ? AND %1$sobserved_at < ?".formatted(p)
                 + " AND coalesce(%1$sfetched_at, %1$sobserved_at) >= ? AND coalesce(%1$sfetched_at, %1$sobserved_at) < ?"
                 .formatted(p)
-                // Every route in the feed is run by a single operator, so the vehicle's operator picks its routes.
-                + (agency ? " AND %svehicle_id IN (SELECT id FROM vehicle WHERE agency = ?)".formatted(p) : "");
+                + filter.sql(alias);
     }
 
     private static final Duration SLACK = Duration.ofMinutes(15);
@@ -91,25 +89,22 @@ public class PositionHistoryService {
     public void warmUp() {
         Instant now = clock.instant();
         WarmUp.inBackground("position history", PositionHistoryService.class,
-                () -> fleet(now.minus(Duration.ofDays(7)), now, null, BialystokFeed.CITY_AGENCY));
+                () -> fleet(now.minus(Duration.ofDays(7)), now, PositionFilter.ALL));
     }
 
     /** How far before the window reports are read, so vehicles running at its start are counted. */
     private static final Duration RUNNING_LOOKBACK = FleetPolls.REPORT_COVERS;
-    /** Routes whose polls are kept (all routes, and the routes looked at most recently), per operator choice. */
+    /** Route choices whose polls are kept (all routes, and the ones looked at most recently), per operator choice. */
     private static final int CACHED_ROUTES = 16;
 
     /**
      * Vehicles running and mean delay per bucket, plus totals, for polls in {@code [from, to)}. Worked out per service
      * day; days that are over are kept, so only today is read again (see {@link FleetPolls} for what "running" is).
-     *
-     * @param route  a route, or null for all
-     * @param agency an operator, or null for all
      */
-    public PositionHistoryDto.FleetSeries fleet(Instant from, Instant to, String route, String agency) {
+    public PositionHistoryDto.FleetSeries fleet(Instant from, Instant to, PositionFilter filter) {
         validate(from, to);
         Duration step = stepFor(from, to);
-        List<FleetPolls.Part> parts = days(route, agency).get(from, to);
+        List<FleetPolls.Part> parts = days(filter).get(from, to);
         List<FleetPolls.Poll> polls = FleetPolls.between(parts, from, to);
 
         // Per poll first, then per bucket: vehicles = average per poll, delay = mean of reports. Buckets are aligned
@@ -151,24 +146,24 @@ public class PositionHistoryService {
                         .orElse(null),
                 parts.stream().map(FleetPolls.Part::last).filter(Objects::nonNull).max(Instant::compareTo)
                         .orElse(null));
-        return new PositionHistoryDto.FleetSeries(from, to, step.toSeconds(), route, points, summary);
+        return new PositionHistoryDto.FleetSeries(from, to, step.toSeconds(),
+                filter.routes().size() == 1 ? filter.routes().get(0) : null, points, summary);
     }
 
-    /** The polls of a route (or all routes, null) of an operator (or all, null), by service day. */
-    private ServiceDayCache<FleetPolls.Part> days(String route, String agency) {
-        String key = (agency == null ? "*" : agency) + "|" + (route == null ? "" : route);
+    /** The polls of the filter's routes and operators, by service day. */
+    private ServiceDayCache<FleetPolls.Part> days(PositionFilter filter) {
+        String key = filter.key();
         synchronized (fleetDays) {
             if (!fleetDays.containsKey(key) && fleetDays.size() >= CACHED_ROUTES) {
                 fleetDays.keySet().removeIf(k -> !k.endsWith("|"));
             }
             return fleetDays.computeIfAbsent(key,
-                    k -> new ServiceDayCache<>(clock, (from, to) -> List.of(readPolls(from, to, route, agency))));
+                    k -> new ServiceDayCache<>(clock, (from, to) -> List.of(readPolls(from, to, filter))));
         }
     }
 
     /** The polls in {@code [from, to)}, from the reports since a minute before (read in one pass, streamed). */
-    FleetPolls.Part readPolls(Instant from, Instant to, String route, String agency) {
-        String routeFilter = route == null ? "" : " AND route_name = ?";
+    FleetPolls.Part readPolls(Instant from, Instant to, PositionFilter filter) {
         List<FleetPolls.Report> reports = new ArrayList<>();
         transaction.executeWithoutResult(status -> {
             JdbcTemplate streaming = new JdbcTemplate(jdbc.getDataSource());
@@ -176,11 +171,11 @@ public class PositionHistoryService {
             streaming.query("""
                     SELECT coalesce(fetched_at, observed_at) AS poll, observed_at, vehicle_id, delay_seconds
                     FROM position_sample
-                    WHERE %s%s""".formatted(windowCondition("", agency != null), routeFilter),
+                    WHERE %s""".formatted(windowCondition("", filter)),
                     (org.springframework.jdbc.core.RowCallbackHandler) rs -> reports.add(new FleetPolls.Report(
                             rs.getTimestamp("poll").getTime(), rs.getTimestamp("observed_at").getTime(),
                             rs.getLong("vehicle_id"), (Integer) rs.getObject("delay_seconds", Integer.class))),
-                    window(from.minus(RUNNING_LOOKBACK), to, agency, route).toArray());
+                    window(from.minus(RUNNING_LOOKBACK), to, filter).toArray());
         });
         return FleetPolls.polls(reports, from);
     }
@@ -188,13 +183,10 @@ public class PositionHistoryService {
     /**
      * How many vehicles and reports fall in each delay band (see {@link #DELAY_BAND_MINUTES}): on time (under 2
      * minutes late, or early), 2–5, 5–10, and 10 minutes or more. Reports without a delay are left out.
-     *
-     * @param route  a route, or null for all
-     * @param agency an operator, or null for all
      */
-    public List<PositionHistoryDto.DelayBand> delays(Instant from, Instant to, String route, String agency) {
+    public List<PositionHistoryDto.DelayBand> delays(Instant from, Instant to, PositionFilter filter) {
         validate(from, to);
-        return delays.get(from + "|" + to + "|" + route + "|" + agency, () -> countDelays(from, to, route, agency));
+        return delays.get(from + "|" + to + "|" + filter.key(), () -> countDelays(from, to, filter));
     }
 
     /** Forgets the kept route and delay counts (for tests, which record new reports in the same window). */
@@ -203,8 +195,7 @@ public class PositionHistoryService {
         delays.clear();
     }
 
-    private List<PositionHistoryDto.DelayBand> countDelays(Instant from, Instant to, String route, String agency) {
-        String routeFilter = route == null ? "" : " AND route_name = ?";
+    private List<PositionHistoryDto.DelayBand> countDelays(Instant from, Instant to, PositionFilter filter) {
         List<Integer> starts = DELAY_BAND_MINUTES;
         StringBuilder band = new StringBuilder("CASE");
         for (int i = starts.size() - 1; i >= 0; i--) {
@@ -215,14 +206,14 @@ public class PositionHistoryService {
         jdbc.query("""
                 SELECT %s AS band, count(DISTINCT vehicle_id) AS vehicles, count(*) AS reports
                 FROM position_sample
-                WHERE %s AND delay_seconds IS NOT NULL%s
-                GROUP BY band""".formatted(band, windowCondition("", agency != null), routeFilter),
+                WHERE %s AND delay_seconds IS NOT NULL
+                GROUP BY band""".formatted(band, windowCondition("", filter)),
                 rs -> {
                     int i = rs.getInt("band");
                     counts[i][0] = rs.getLong("vehicles");
                     counts[i][1] = rs.getLong("reports");
                 },
-                window(from, to, agency, route).toArray());
+                window(from, to, filter).toArray());
         List<PositionHistoryDto.DelayBand> bands = new ArrayList<>();
         for (int i = 0; i <= starts.size(); i++) {
             bands.add(new PositionHistoryDto.DelayBand(i == 0 ? null : starts.get(i - 1),
@@ -239,13 +230,17 @@ public class PositionHistoryService {
                         .thenComparing(Comparator.naturalOrder())).toList();
     }
 
-    /** Routes of an operator (or all, null) recorded in the window, in natural route order (2, 10, 100, N1). */
-    public List<PositionHistoryDto.RouteActivity> routes(Instant from, Instant to, String agency) {
+    /**
+     * Routes of some operators (all, when the list is empty) recorded in the window, in natural route order (2, 10,
+     * 100, N1).
+     */
+    public List<PositionHistoryDto.RouteActivity> routes(Instant from, Instant to, List<String> agencies) {
         validate(from, to);
-        return routes.get(from + "|" + to + "|" + agency, () -> countRoutes(from, to, agency));
+        PositionFilter filter = new PositionFilter(List.of(), agencies);
+        return routes.get(from + "|" + to + "|" + filter.key(), () -> countRoutes(from, to, filter));
     }
 
-    private List<PositionHistoryDto.RouteActivity> countRoutes(Instant from, Instant to, String agency) {
+    private List<PositionHistoryDto.RouteActivity> countRoutes(Instant from, Instant to, PositionFilter filter) {
         // The mean delay leaves out outliers (feed errors), as the route pages do.
         List<PositionHistoryDto.RouteActivity> routes = jdbc.query("""
                 SELECT route_name, count(*) AS samples,
@@ -253,23 +248,18 @@ public class PositionHistoryService {
                        count(delay_seconds) FILTER (WHERE abs(delay_seconds) <= %2$d) AS delay_samples
                 FROM position_sample
                 WHERE %1$s AND route_name IS NOT NULL
-                GROUP BY route_name""".formatted(windowCondition("", agency != null), DelayOutliers.THRESHOLD_SECONDS),
+                GROUP BY route_name""".formatted(windowCondition("", filter), DelayOutliers.THRESHOLD_SECONDS),
                 (rs, i) -> new PositionHistoryDto.RouteActivity(rs.getString("route_name"), rs.getLong("samples"),
                         rs.getObject("mean_delay") == null ? null : Math.round(rs.getDouble("mean_delay")),
                         rs.getLong("delay_samples")),
-                window(from, to, agency, null).toArray());
+                window(from, to, filter).toArray());
         return routes.stream().sorted(Comparator.comparing(PositionHistoryDto.RouteActivity::route, TimetableMath.ROUTE_ORDER)).toList();
     }
 
-    /** Arguments for the window condition, then the operator and the route when filtering by them. */
-    private static List<Object> window(Instant from, Instant to, String agency, String route) {
+    /** Arguments for the window condition, then the filter's. */
+    private static List<Object> window(Instant from, Instant to, PositionFilter filter) {
         List<Object> args = new ArrayList<>(List.of(ts(from.minus(SLACK)), ts(to.plus(SLACK)), ts(from), ts(to)));
-        if (agency != null) {
-            args.add(agency);
-        }
-        if (route != null) {
-            args.add(route);
-        }
+        args.addAll(filter.args());
         return args;
     }
 

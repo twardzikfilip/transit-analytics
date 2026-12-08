@@ -57,7 +57,7 @@ describe('store effects', () => {
     });
 
     expect(auth.saveSession).toHaveBeenCalledWith(session);
-    expect(router.navigateByUrl).toHaveBeenCalledWith('/home');
+    expect(router.navigateByUrl).toHaveBeenCalledWith('/dashboard');
     expect(auth.clearSession).toHaveBeenCalled();
     expect(router.navigateByUrl).toHaveBeenCalledWith('/login');
   });

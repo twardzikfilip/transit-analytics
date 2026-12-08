@@ -76,11 +76,11 @@ describe('Shell', () => {
     expect(await trigger.isOpen()).toBe(false);
   });
 
-  it('puts Home first, then groups the pages into Operation and Network, each with an icon, and shows the page title in the header', () => {
+  it('puts the Dashboard first, then groups the pages into Operation and Network, each with an icon, and shows the page title in the header', () => {
     const { el, render } = renderPage(Shell, signedIn());
     expect([...el.querySelectorAll('aside nav h2')].map(text)).toEqual(['Operation', 'Network']);
     const [home, operation, network] = [...el.querySelectorAll('aside nav mat-nav-list')];
-    expect([...home.querySelectorAll('a')].map(text)).toEqual(['Home']);
+    expect([...home.querySelectorAll('a')].map(text)).toEqual(['Dashboard']);
     expect([...operation.querySelectorAll('a')].map(text)).toEqual([
       'Brigades',
       'Fleet',
@@ -195,7 +195,7 @@ describe('Shell', () => {
     expect(text(toggle)).toBe('');
     // Only the icons show; the names are still read by screen readers.
     const home = el.querySelector('aside nav a')!;
-    expect(text(home.querySelector('.label'))).toBe('Home');
+    expect(text(home.querySelector('.label'))).toBe('Dashboard');
     expect(localStorage.getItem('sidebar-collapsed')).toBe('true');
 
     // Opened again later: still narrowed.

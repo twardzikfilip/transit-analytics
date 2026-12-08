@@ -1,6 +1,6 @@
 {
   "nav": {
-    "home": "Home",
+    "dashboard": "Dashboard",
     "operation": "Operation",
     "network": "Network",
     "brigades": "Brigades",
@@ -36,7 +36,7 @@
     "subpages": "{{name}}: pages"
   },
   "titles": {
-    "home": "Home",
+    "dashboard": "Dashboard",
     "brigades": "Brigades",
     "brigade": "Brigade {{value}}",
     "fleetOverview": "Fleet Overview",
@@ -244,38 +244,19 @@
   },
   "live": {
     "title": "Live map",
-    "now": "now",
     "someVehicles": "{{shown}} of {{total}} vehicles ({{filters}})",
     "vehicles": {
       "one": "{{count}} vehicle",
       "other": "{{count}} vehicles"
     },
     "updated": "· updated {{time}}",
-    "operator": "Operator",
     "allOperators": "All operators",
     "lines": "Lines",
     "allLines": "All lines",
-    "delayOver": "Delay over",
-    "any": "any",
-    "delayInput": "Show only vehicles delayed more than this many minutes",
     "min": "min",
-    "over": "> {{n}} min",
-    "reset": "Reset filters",
     "mapLegend": "Map legend",
     "linesOnMap": "Lines on the map",
     "liveData": "Live data:",
-    "typeLines": "{{type}} lines",
-    "delayedOver": "delayed over {{n}} min",
-    "types": {
-      "urban": "Urban",
-      "suburban": "Suburban",
-      "regional": "Regional (4xx)"
-    },
-    "typesLower": {
-      "urban": "urban",
-      "suburban": "suburban",
-      "regional": "regional"
-    },
     "next": "Next: {{stop}}",
     "asOf": "as of {{time}}",
     "delayUnknown": "Delay unknown",
@@ -290,22 +271,38 @@
       "night_urban": "Night"
     },
     "delayRing": "Delay (ring)",
-    "noRing": "No ring: on time, up to a minute late, or not known"
+    "noRing": "No ring: on time, up to a minute late, or not known",
+    "operators": "Operators",
+    "delay": "Delay",
+    "allDelays": "All vehicles",
+    "lateOver": "over {{n}} min late",
+    "linesSummary": "lines {{lines}}",
+    "search": "Vehicle",
+    "searchPlaceholder": "e.g. 230 or 103-05",
+    "vehiclesGroup": "Vehicles",
+    "brigadesGroup": "Brigades",
+    "vehicle": "vehicle {{id}}",
+    "brigade": "brigade {{id}}",
+    "line": "line {{line}}",
+    "clearSearch": "Show all vehicles again",
+    "groups": {
+      "urban": "Urban",
+      "suburban": "Suburban",
+      "regional": "Regional"
+    },
+    "over": "> {{n}} min"
   },
   "history": {
     "title": "Recorded positions",
     "lastRecorded": "Last recorded {{when}}",
-    "operator": "Operator",
-    "allOperators": "All operators",
-    "line": "Line",
     "allLines": "All lines",
     "runningNow": "Running now",
     "inPoll": "in the poll at {{time}}",
-    "noPoll": "no poll in this window",
+    "noPoll": "no poll yet today",
     "mostAtOnce": "Most at once",
     "largestPoll": "largest single poll",
     "differentVehicles": "Different vehicles seen",
-    "wholeWindow": "over the whole window, as vehicles start and end their runs",
+    "wholeWindow": "today so far, as vehicles start and end their runs",
     "meanDelay": "Mean delay",
     "overReports": "min:s, over {{count}} reports",
     "loadingRecorded": "Loading the recorded positions",
@@ -317,14 +314,14 @@
     "from": "From",
     "vehiclesRunning": "Vehicles running",
     "reports": "Reports",
-    "nothing": "Nothing was recorded in this time range.",
+    "nothing": "Nothing has been recorded today yet.",
     "vehiclesUnit": "vehicles",
     "vehiclesOverTime": "Vehicles running over time",
     "belowZero": "(below zero: early)",
     "delayOverTime": "Mean delay over time, in minutes",
     "loadingCharts": "Loading the charts",
     "distribution": "Delay distribution",
-    "distributionIntro": "How late vehicles were in the selected time window, line and operator; it changes with the filters above. <em>Vehicles</em> counts each vehicle in every band it was in at some point, so the column doesn't add up to the vehicles seen. <em>Share of time</em> is the share of all reports.",
+    "distributionIntro": "How late vehicles were today, on the lines and operators chosen on the map above. <em>Vehicles</em> counts each vehicle in every band it was in at some point, so the column doesn't add up to the vehicles seen. <em>Share of time</em> is the share of all reports.",
     "delay": "Delay",
     "vehicles": "Vehicles",
     "shareOfTime": "Share of time",
@@ -333,7 +330,6 @@
       "over": "More than {{from}} min",
       "between": "More than {{from}} min ({{from}}–{{to}})"
     },
-    "until": "until {{when}}",
     "coverage": "{{window}} · {{routes}} · {{operators}}",
     "lineLower": "line {{route}}",
     "allLinesLower": "all lines",
@@ -350,12 +346,20 @@
     "dwellAll": "Longest dwell at stops",
     "dwellRoute": "Longest dwell at stops of line {{route}}",
     "dwellIntro": "Mean halt per bus at a stop along the way (passing without halting counts 0; halts over 10 minutes are breaks, left out). Stops with at least 20 visits.",
-    "dwellNone": "Not enough visits to stops in this window.",
+    "dwellNone": "Not enough visits to stops today yet.",
     "loadingDwell": "Loading the stops with the longest dwell",
     "visits": {
       "one": "{{count}} visit",
       "other": "{{count}} visits"
-    }
+    },
+    "today": "Today’s service, from {{time}}",
+    "linesX": "Lines {{routes}}",
+    "linesLower": "lines {{routes}}",
+    "dwellRoutes": "Longest dwell at stops of lines {{routes}}",
+    "ranking": "Lines by mean delay",
+    "rankingIntro": "Today, lines with at least {{n}} reports with a delay.",
+    "rankingOrder": "Order",
+    "todayLower": "today from {{time}}"
   },
   "brigades": {
     "brigade": "Brigade",

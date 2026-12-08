@@ -1,6 +1,6 @@
 import { createEntityAdapter, EntityState } from '@ngrx/entity';
 import { createFeature, createReducer, on } from '@ngrx/store';
-import { LivePosition } from '../../core/models/models';
+import { LivePosition, RouteRef } from '../../core/models/models';
 import { LivePositionsActions } from './live-positions.actions';
 
 export interface LivePositionsState extends EntityState<LivePosition> {
@@ -8,6 +8,10 @@ export interface LivePositionsState extends EntityState<LivePosition> {
   error: string | null;
   /** ISO time of the last successful load. */
   lastUpdated: string | null;
+  /** Every operator ever recorded (live feed codes), for the operator filter, even with none of its buses out now. */
+  agencies: string[];
+  /** Every route, for the line filter. */
+  routes: RouteRef[];
 }
 
 const adapter = createEntityAdapter<LivePosition>({ selectId: (p) => p.vehicleNumber });
@@ -16,6 +20,8 @@ const initialState: LivePositionsState = adapter.getInitialState({
   loading: false,
   error: null,
   lastUpdated: null,
+  agencies: [],
+  routes: [],
 });
 
 export const livePositionsFeature = createFeature({
@@ -27,6 +33,8 @@ export const livePositionsFeature = createFeature({
     on(LivePositionsActions.loadSuccess, (state, { positions, loadedAt }) =>
       adapter.setAll(positions, { ...state, loading: false, error: null, lastUpdated: loadedAt }),
     ),
+    on(LivePositionsActions.agenciesLoaded, (state, { agencies }) => ({ ...state, agencies })),
+    on(LivePositionsActions.routesLoaded, (state, { routes }) => ({ ...state, routes })),
     // Keep the last known positions on screen; the next poll may succeed.
     on(LivePositionsActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
   ),

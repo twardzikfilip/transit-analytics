@@ -1,8 +1,12 @@
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
+import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
+import { MatButtonToggleHarness } from '@angular/material/button-toggle/testing';
+import { MatExpansionPanelHarness } from '@angular/material/expansion/testing';
 import { TestBed } from '@angular/core/testing';
 import { Router } from '@angular/router';
 import { of } from 'rxjs';
+import { Action } from '@ngrx/store';
 import { BrigadeApi } from '../core/api/api.services';
 import {
   CorridorReport,
@@ -11,6 +15,7 @@ import {
   RouteStats,
   RouteStatsReport,
   LivePosition,
+  RouteRef,
 } from '../core/models/models';
 import { CorridorsActions } from '../store/corridors/corridors.actions';
 import { corridorsFeature } from '../store/corridors/corridors.reducer';
@@ -90,136 +95,80 @@ describe('Important corridors page', () => {
 });
 
 describe('Position history (Home)', () => {
-  it('loads the window, line and operator in the URL, and the operators once', () => {
+  const today = { day: '2026-11-16', from: '2026-11-16T02:20:00Z', end: '2026-11-16T23:14:00Z' };
+  const withToday = (...actions: Action[]) =>
+    stateAfter(positionHistoryFeature, PositionHistoryActions.todayLoaded({ today }), ...actions);
+
+  it("loads today's service, then its figures for the map's lines and operators until now", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-11-16T12:00:30Z'));
-    const { store } = renderPage(PositionHistory, stateAfter(positionHistoryFeature), {
-      range: '1h',
-      route: '103',
-      agency: 'TUROSN',
+    const { store, el } = renderPage(PositionHistory, withToday(), {
+      mapRoute: ['10', '2'],
+      mapAgency: 'BKM',
+      mapMinDelay: '5',
     });
 
+    expect(store.dispatch).toHaveBeenCalledWith(PositionHistoryActions.loadToday());
     expect(store.dispatch).toHaveBeenCalledWith(
       PositionHistoryActions.load({
         query: {
-          from: '2026-11-16T11:00:40.000Z',
-          to: '2026-11-16T12:00:40.000Z',
-          route: '103',
-          agency: 'TUROSN',
+          from: today.from,
+          to: '2026-11-16T12:01:00.000Z',
+          routes: ['10', '2'],
+          agencies: ['BKM'],
         },
       }),
     );
-    expect(store.dispatch).toHaveBeenCalledWith(PositionHistoryActions.loadAgencies());
+    // In Białystok's time, wherever the browser is.
+    expect(text(el.querySelector('.section-head .today'))).toBe('Today’s service, from 03:20');
+    expect(el.querySelector('app-time-window')).toBeNull();
+    expect(el.querySelector('mat-select')).toBeNull();
   });
 
-  it('shows the city operator unless another one, or all, is chosen', () => {
+  it('waits for the day before loading figures, and reads it again each minute', () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-11-16T12:00:30Z'));
-    const city = renderPage(PositionHistory, stateAfter(positionHistoryFeature), { range: '1h' });
-    expect(city.store.dispatch).toHaveBeenCalledWith(
-      PositionHistoryActions.load({
-        query: {
-          from: '2026-11-16T11:00:40.000Z',
-          to: '2026-11-16T12:00:40.000Z',
-          route: null,
-          agency: 'BKM',
-        },
-      }),
-    );
+    const { store } = renderPage(PositionHistory, stateAfter(positionHistoryFeature));
+    const loads = () =>
+      vi
+        .mocked(store.dispatch)
+        .mock.calls.filter(
+          ([a]) => (a as unknown as Action).type === PositionHistoryActions.load.type,
+        ).length;
+    const todays = () =>
+      vi
+        .mocked(store.dispatch)
+        .mock.calls.filter(
+          ([a]) => (a as unknown as Action).type === PositionHistoryActions.loadToday.type,
+        ).length;
+    expect(loads()).toBe(0);
+    expect(todays()).toBe(1);
+    vi.advanceTimersByTime(60_000);
+    expect(todays()).toBe(2);
   });
 
-  it('shows every operator when all are chosen', () => {
+  it("loads again when the map's lines or operators change, not for its other filters", () => {
     vi.useFakeTimers();
     vi.setSystemTime(new Date('2026-11-16T12:00:30Z'));
-    const all = renderPage(PositionHistory, stateAfter(positionHistoryFeature), {
-      range: '1h',
-      agency: 'all',
-    });
-    expect(all.store.dispatch).toHaveBeenCalledWith(
-      PositionHistoryActions.load({
-        query: {
-          from: '2026-11-16T11:00:40.000Z',
-          to: '2026-11-16T12:00:40.000Z',
-          route: null,
-          agency: null,
-        },
-      }),
-    );
+    const { store, setQuery } = renderPage(PositionHistory, withToday(), { mapAgency: 'BKM' });
+    const loads = () =>
+      vi
+        .mocked(store.dispatch)
+        .mock.calls.filter(
+          ([a]) => (a as unknown as Action).type === PositionHistoryActions.load.type,
+        );
+    expect(loads()).toHaveLength(1);
+    setQuery({ mapAgency: 'BKM', mapMinDelay: '5', mapVehicle: '230' });
+    expect(loads()).toHaveLength(1);
+    setQuery({ mapAgency: ['BKM', 'TUROSN'], mapMinDelay: '5' });
+    expect(loads()).toHaveLength(2);
+    expect(loads()[1][0]).toMatchObject({ query: { agencies: ['BKM', 'TUROSN'], routes: [] } });
   });
 
-  it('refreshes a short preset window each poll', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-11-16T12:00:30Z'));
-    const { store } = renderPage(PositionHistory, stateAfter(positionHistoryFeature), {
-      range: '5m',
-    });
-    expect(store.dispatch).toHaveBeenCalledWith(
-      PositionHistoryActions.load({
-        query: {
-          from: '2026-11-16T11:55:40.000Z',
-          to: '2026-11-16T12:00:40.000Z',
-          route: null,
-          agency: 'BKM',
-        },
-      }),
-    );
-    const before = vi.mocked(store.dispatch).mock.calls.length;
-    vi.advanceTimersByTime(10_000);
-    expect(vi.mocked(store.dispatch).mock.calls.length).toBe(before + 1);
-  });
-
-  it('refreshes a long preset window every minute', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-11-16T12:00:30Z'));
-    const preset = renderPage(PositionHistory, stateAfter(positionHistoryFeature), { range: '6h' });
-    const before = vi.mocked(preset.store.dispatch).mock.calls.length;
-    vi.advanceTimersByTime(10_000);
-    expect(vi.mocked(preset.store.dispatch).mock.calls.length).toBe(before);
-    vi.advanceTimersByTime(50_000);
-    expect(vi.mocked(preset.store.dispatch).mock.calls.length).toBe(before + 1);
-  });
-
-  it('loads a window chosen after the first refresh at once', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-11-16T12:00:30Z'));
-    const { store, setQuery } = renderPage(PositionHistory, stateAfter(positionHistoryFeature), {
-      range: '6h',
-    });
-    vi.advanceTimersByTime(25_000);
-    setQuery({ from: '2026-11-16T08:00', to: '2026-11-16T10:00' });
-    expect(store.dispatch).toHaveBeenLastCalledWith(
-      PositionHistoryActions.load({
-        query: {
-          from: new Date('2026-11-16T08:00').toISOString(),
-          to: new Date('2026-11-16T10:00').toISOString(),
-          route: null,
-          agency: 'BKM',
-        },
-      }),
-    );
-    setQuery({ range: '12h' });
-    expect(vi.mocked(store.dispatch).mock.lastCall![0]).toMatchObject({
-      query: { to: '2026-11-16T12:01:00.000Z', from: '2026-11-16T00:01:00.000Z' },
-    });
-  });
-
-  it('never reloads a custom window', () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date('2026-11-16T12:00:30Z'));
-    const custom = renderPage(PositionHistory, stateAfter(positionHistoryFeature), {
-      from: '2026-11-16T08:00',
-      to: '2026-11-16T10:00',
-    });
-    const loads = vi.mocked(custom.store.dispatch).mock.calls.length;
-    vi.advanceTimersByTime(120_000);
-    expect(vi.mocked(custom.store.dispatch).mock.calls.length).toBe(loads);
-  });
-
-  it('shows four delay bands', () => {
-    const { el } = renderPage(
+  it('shows four delay bands in a collapsed section', async () => {
+    const { el, fixture } = renderPage(
       PositionHistory,
-      stateAfter(
-        positionHistoryFeature,
+      withToday(
         PositionHistoryActions.delaysLoaded({
           delays: [
             { fromMinutes: null, toMinutes: 2, vehicles: 90, reports: 900 },
@@ -229,8 +178,16 @@ describe('Position history (Home)', () => {
           ],
         }),
       ),
-      { range: '1h' },
+      { mapRoute: '103' },
     );
+    const panel = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatExpansionPanelHarness.with({ selector: '.delays-card mat-expansion-panel' }),
+    );
+    expect(await panel.isExpanded()).toBe(false);
+    expect(text(el.querySelector('.delays-card .coverage'))).toBe(
+      'today from 03:20 · line 103 · all operators',
+    );
+    await panel.expand();
     expect([...el.querySelectorAll('table.bands tbody tr td:first-child')].map(text)).toEqual([
       'On time (under 2 min late, or early)',
       'More than 2 min (2–5)',
@@ -275,8 +232,8 @@ describe('Position history charts', () => {
     const query = {
       from: '2026-11-17T10:00:00.000Z',
       to: '2026-11-17T14:00:00.000Z',
-      route: null,
-      agency: 'BKM',
+      routes: [],
+      agencies: ['BKM'],
     };
     const { fixture } = renderPage(
       PositionHistory,
@@ -286,14 +243,13 @@ describe('Position history charts', () => {
           query: {
             from: '2026-11-17T08:00:00.000Z',
             to: '2026-11-17T12:00:00.000Z',
-            route: null,
-            agency: 'BKM',
+            routes: [],
+            agencies: ['BKM'],
           },
         }),
         PositionHistoryActions.fleetLoaded({ series: old }),
         PositionHistoryActions.load({ query }),
       ),
-      { from: '2026-11-17T10:00:00Z', to: '2026-11-17T14:00:00Z' },
     );
     const charts = (
       fixture.componentInstance as unknown as {
@@ -334,12 +290,12 @@ describe('Position history rankings and dwell', () => {
     PositionHistoryActions.routesLoaded({ routes }),
     PositionHistoryActions.dwellLoaded({ dwell }),
   );
-  const ranked = (el: HTMLElement, which: string) =>
-    [...el.querySelectorAll(`.ranking.${which} li`)].map(
+  const ranked = (el: HTMLElement) =>
+    [...el.querySelectorAll('.ranking li')].map(
       (li) => `${text(li.querySelector('.route-badge'))} ${text(li.querySelector('strong'))}`,
     );
 
-  it('lists the 10 routes with the most and the least delay side by side, of enough reports', () => {
+  it('lists the 10 lines with the most delay, or the least, of enough reports', async () => {
     expect(delayRankings(routes).most.map((r) => r.route)).toEqual([
       '12',
       '11',
@@ -352,27 +308,37 @@ describe('Position history rankings and dwell', () => {
       '4',
       '3',
     ]);
-    const { el } = renderPage(PositionHistory, state, { range: '24h' });
-    expect(text(el.querySelector('.ranking.most h3'))).toBe('Most delay');
-    expect(ranked(el, 'most')[0]).toBe('12 6:00');
-    expect(ranked(el, 'least').slice(0, 3)).toEqual(['0 −0:45', '1 0:30', '2 1:00']);
-    expect(ranked(el, 'least')).toHaveLength(10);
-    expect([...ranked(el, 'most'), ...ranked(el, 'least')].some((r) => r.startsWith('X'))).toBe(
-      false,
+    const { el, fixture } = renderPage(PositionHistory, state);
+    expect(text(el.querySelector('.ranking h3'))).toBe('Lines by mean delay');
+    expect(ranked(el)[0]).toBe('12 6:00');
+    expect(ranked(el)).toHaveLength(10);
+
+    const toggle = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+      MatButtonToggleHarness.with({ text: 'Least delay' }),
     );
+    await toggle.check();
+    expect(ranked(el).slice(0, 3)).toEqual(['0 −0:45', '1 0:30', '2 1:00']);
+    expect(ranked(el)).toHaveLength(10);
+    expect(ranked(el).some((r) => r.startsWith('X'))).toBe(false);
   });
 
-  it('hides the rankings for one route, and lists its stops with the longest dwell', () => {
-    const all = renderPage(PositionHistory, state, { range: '24h' });
+  it("ranks only the map's lines when some are chosen, and titles their dwell", () => {
+    expect(delayRankings(routes, ['3', '7', 'X']).most.map((r) => r.route)).toEqual(['7', '3']);
+    const all = renderPage(PositionHistory, state);
     expect(text(all.el.querySelector('.dwell h3'))).toBe('Longest dwell at stops');
     expect(
       [...all.el.querySelectorAll('.dwell li')].map((li) => [...li.children].map(text).join(' ')),
     ).toEqual(['Rynek Kościuszki 0:52 310 visits', 'Lipowa 0:41 120 visits']);
     TestBed.resetTestingModule();
 
-    const one = renderPage(PositionHistory, state, { range: '24h', route: '103' });
-    expect(one.el.querySelector('.rankings')).toBeNull();
-    expect(text(one.el.querySelector('.dwell h3'))).toBe('Longest dwell at stops of line 103');
+    const one = renderPage(PositionHistory, state, { mapRoute: '3' });
+    expect(ranked(one.el)).toEqual(['3 1:30']);
+    expect(text(one.el.querySelector('.dwell h3'))).toBe('Longest dwell at stops of line 3');
+    TestBed.resetTestingModule();
+
+    const two = renderPage(PositionHistory, state, { mapRoute: ['3', '7'] });
+    expect(ranked(two.el)).toEqual(['7 3:30', '3 1:30']);
+    expect(text(two.el.querySelector('.dwell h3'))).toBe('Longest dwell at stops of lines 3, 7');
   });
 
   it('shows loading bars, not text, while they load', () => {
@@ -381,69 +347,13 @@ describe('Position history rankings and dwell', () => {
       stateAfter(
         positionHistoryFeature,
         PositionHistoryActions.load({
-          query: { from: null, to: '2026-11-17T12:00:00Z', route: null, agency: null },
+          query: { from: null, to: '2026-11-17T12:00:00Z', routes: [], agencies: [] },
         }),
       ),
-      { range: '24h' },
     );
     expect(el.querySelectorAll('app-loading').length).toBeGreaterThanOrEqual(2);
-    expect(el.querySelector('.rankings')).toBeNull();
+    expect(el.querySelector('.ranking')).toBeNull();
     expect(el.querySelector('.dwell')).toBeNull();
-  });
-});
-
-describe('Position history controls', () => {
-  it('put the time range, a custom window, the line and the operator in the URL', async () => {
-    vi.useFakeTimers();
-    vi.setSystemTime(new Date(2026, 10, 16, 12, 0, 30));
-    const { el, fixture } = renderPage(
-      PositionHistory,
-      stateAfter(
-        positionHistoryFeature,
-        PositionHistoryActions.agenciesLoaded({ agencies: ['BKM', 'TUROSN'] }),
-      ),
-      { range: '1h', route: '103' },
-    );
-    const navigate = vi
-      .spyOn(fixture.debugElement.injector.get(Router), 'navigate')
-      .mockResolvedValue(true);
-    const merge = (queryParams: Record<string, unknown>) => [
-      [],
-      { queryParams, queryParamsHandling: 'merge' },
-    ];
-
-    const presets = [
-      ...el.querySelectorAll('app-time-window .presets button'),
-    ] as HTMLButtonElement[];
-    presets.find((b) => text(b) === '30 min')!.click();
-    expect(navigate).toHaveBeenLastCalledWith(...merge({ range: '30m', from: null, to: null }));
-
-    const [from] = [...el.querySelectorAll('input[type=datetime-local]')] as HTMLInputElement[];
-    from.value = '2026-11-16T08:00';
-    from.dispatchEvent(new Event('change'));
-    expect(navigate).toHaveBeenLastCalledWith(
-      ...merge({ range: null, from: '2026-11-16T08:00', to: '2026-11-16T12:00' }),
-    );
-
-    const loader = TestbedHarnessEnvironment.loader(fixture);
-    const agency = await loader.getHarness(
-      MatSelectHarness.with({ selector: 'mat-select.agency' }),
-    );
-    expect(await agency.getValueText()).toBe('BKM');
-    await agency.open();
-    expect(await Promise.all((await agency.getOptions()).map((o) => o.getText()))).toEqual([
-      'All operators',
-      'BKM',
-      'TUROSN',
-    ]);
-    await agency.clickOptions({ text: 'TUROSN' });
-    expect(navigate).toHaveBeenLastCalledWith(...merge({ agency: 'TUROSN', route: null }));
-    await agency.clickOptions({ text: 'All operators' });
-    expect(navigate).toHaveBeenLastCalledWith(...merge({ agency: 'all', route: null }));
-
-    const route = await loader.getHarness(MatSelectHarness.with({ selector: 'mat-select.route' }));
-    await route.clickOptions({ text: 'All lines' });
-    expect(navigate).toHaveBeenLastCalledWith(...merge({ route: null }));
   });
 });
 
@@ -477,85 +387,171 @@ describe('Live map (Home)', () => {
     ],
     subtype: 'suburban',
   });
+  const routeRef = (name: string, subtype: RouteRef['subtype'], agency: string | null) =>
+    ({
+      id: 1,
+      route: name,
+      name,
+      subtype,
+      geometry: null,
+      capacityClass: null,
+      operatingAgency: null,
+      agency,
+    }) as RouteRef;
   const live = (...positions: LivePosition[]) =>
     stateAfter(
       livePositionsFeature,
       LivePositionsActions.loadSuccess({ positions, loadedAt: '2026-11-16T12:00:00Z' }),
+      // Turośń's buses aren't out now, but it has been recorded: it is offered all the same.
+      LivePositionsActions.agenciesLoaded({ agencies: ['BKM', 'TUROSN', 'WSCHODEXPRESS'] }),
+      LivePositionsActions.routesLoaded({
+        routes: [
+          routeRef('2', 'urban', 'BKM'),
+          routeRef('N1', 'night_urban', 'BKM'),
+          routeRef('103', 'suburban', 'BKM'),
+          routeRef('400', 'regional', 'WSCHODEXPRESS'),
+          routeRef('700', 'regional', 'TUROSN'),
+          routeRef('IC', 'urban', null),
+        ],
+      }),
     );
   const noSchedules = {
     provide: BrigadeApi,
     useValue: { schedule: () => of({ brigade: '', serviceDay: '', runs: [] }) },
   };
 
-  it('polls the live positions and filters them by delay and operator from the URL', async () => {
+  it('polls the live positions and filters them by operators, lines and delay from the URL', async () => {
     vi.useFakeTimers();
     const { el, store, render, fixture } = renderPage(
       LiveMap,
-      live(
-        position('230', 600),
-        position('009', 30),
-        position('512', null),
-        position('1051', 900, 'WSCHODEXPRESS'),
-      ),
+      live(position('230', 600), position('009', 30), position('512', null), {
+        ...position('1051', 900, 'WSCHODEXPRESS'),
+        routeName: '400',
+      }),
       // The recorded positions' filters (window, operator) are other parameters: they don't change the map.
-      { mapMinDelay: '5', mapAgency: 'BKM', range: '1h', agency: 'WSCHODEXPRESS' },
+      {
+        mapMinDelay: '5',
+        mapAgency: ['BKM', 'WSCHODEXPRESS'],
+        mapRoute: ['103', '400'],
+        range: '1h',
+        agency: 'TUROSN',
+      },
       [noSchedules],
     );
     vi.advanceTimersByTime(0);
     expect(store.dispatch).toHaveBeenCalledWith(LivePositionsActions.load());
+    expect(store.dispatch).toHaveBeenCalledWith(LivePositionsActions.loadChoices());
     render();
+    // No title: the map speaks for itself.
+    expect(el.querySelector('h2')).toBeNull();
     expect(text(el.querySelector('.header .status'))).toContain(
-      '1 of 4 vehicles (BKM, delayed over 5 min)',
+      '2 of 4 vehicles (BKM, Wschód Express, lines 103, 400, over 5 min late)',
     );
     // Material's harness waits on real timers.
     vi.useRealTimers();
-    const agency = await TestbedHarnessEnvironment.loader(fixture).getHarness(
+    const loader = TestbedHarnessEnvironment.loader(fixture);
+    const agency = await loader.getHarness(
       MatSelectHarness.with({ selector: 'mat-select.agency' }),
     );
+    expect(await agency.isMultiple()).toBe(true);
     await agency.open();
     expect(await Promise.all((await agency.getOptions()).map((o) => o.getText()))).toEqual([
-      'All operators',
       'BKM',
-      'WSCHODEXPRESS',
+      'Turośń Kościelna',
+      'Wschód Express',
+    ]);
+    const delay = await loader.getHarness(MatSelectHarness.with({ selector: 'mat-select.delay' }));
+    await delay.open();
+    expect(await Promise.all((await delay.getOptions()).map((o) => o.getText()))).toEqual([
+      'All vehicles',
+      '> 1 min',
+      '> 2 min',
+      '> 5 min',
+      '> 10 min',
     ]);
   });
 
-  it('puts the operator and the kind of line in the URL, and resets every filter', async () => {
-    const { el, fixture } = renderPage(LiveMap, live(position('230', 600)), { mapMinDelay: '5' }, [
+  it("offers the chosen operators' lines by kind, and puts every filter in the URL", async () => {
+    const { fixture, setQuery } = renderPage(LiveMap, live(position('230', 600)), {}, [
       noSchedules,
     ]);
     const router = fixture.debugElement.injector.get(Router);
     const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
-
+    const merge = (queryParams: Record<string, unknown>) => [
+      [],
+      { queryParams, queryParamsHandling: 'merge' },
+    ];
     const loader = TestbedHarnessEnvironment.loader(fixture);
-    const select = await loader.getHarness(
+
+    // Every bus line, by kind (night lines with the urban ones); trains aren't on the live map.
+    const routes = await loader.getHarness(MatSelectHarness.with({ selector: 'mat-select.route' }));
+    expect(await routes.isMultiple()).toBe(true);
+    await routes.open();
+    expect(
+      await Promise.all((await routes.getOptionGroups()).map((g) => g.getLabelText())),
+    ).toEqual(['Urban', 'Suburban', 'Regional']);
+    expect(await Promise.all((await routes.getOptions()).map((o) => o.getText()))).toEqual([
+      '2',
+      'N1',
+      '103',
+      '400',
+      '700',
+    ]);
+    await routes.clickOptions({ text: '103' });
+    expect(navigate).toHaveBeenLastCalledWith(...merge({ mapRoute: ['103'] }));
+    await routes.close();
+
+    // Choosing operators drops chosen lines they don't run.
+    setQuery({ mapRoute: ['103', '700'] });
+    const agency = await loader.getHarness(
       MatSelectHarness.with({ selector: 'mat-select.agency' }),
     );
-    await select.clickOptions({ text: 'BKM' });
-    expect(navigate).toHaveBeenLastCalledWith([], {
-      queryParams: { mapAgency: 'BKM' },
-      queryParamsHandling: 'merge',
-    });
-
-    const routes = await loader.getHarness(
-      MatSelectHarness.with({ selector: 'mat-select.line-type' }),
+    await agency.clickOptions({ text: 'Turośń Kościelna' });
+    expect(navigate).toHaveBeenLastCalledWith(
+      ...merge({ mapAgency: ['TUROSN'], mapRoute: ['700'] }),
     );
+    await agency.close();
+    setQuery({ mapAgency: ['TUROSN'] });
     await routes.open();
-    expect(await Promise.all((await routes.getOptions()).map((o) => o.getText()))).toEqual([
-      'All lines',
-      'Urban',
-      'Suburban',
-      'Regional (4xx)',
-    ]);
-    await routes.clickOptions({ text: 'Suburban' });
+    expect(await Promise.all((await routes.getOptions()).map((o) => o.getText()))).toEqual(['700']);
+    await routes.close();
+
+    const delay = await loader.getHarness(MatSelectHarness.with({ selector: 'mat-select.delay' }));
+    await delay.clickOptions({ text: '> 2 min' });
+    expect(navigate).toHaveBeenLastCalledWith(...merge({ mapMinDelay: 2 }));
+  });
+
+  it('finds one bus by its number or brigade, shows only it, and clears the choice', async () => {
+    const { el, fixture, setQuery } = renderPage(
+      LiveMap,
+      live(position('230', 600, 'BKM', '103-05'), position('231', 0, 'BKM', '104-01')),
+      {},
+      [noSchedules],
+    );
+    const router = fixture.debugElement.injector.get(Router);
+    const navigate = vi.spyOn(router, 'navigate').mockResolvedValue(true);
+    const search =
+      await TestbedHarnessEnvironment.loader(fixture).getHarness(MatAutocompleteHarness);
+    await search.enterText('103');
+    // Only the brigade holds "103"; it shows its line and its bus.
+    const options = await search.getOptions();
+    expect(options).toHaveLength(1);
+    expect(await options[0].getText()).toMatch(/^103-05\s*line 103 · 230$/);
+    await search.selectOption({ text: /103-05/ });
     expect(navigate).toHaveBeenLastCalledWith([], {
-      queryParams: { mapRouteType: 'suburban' },
+      queryParams: { mapVehicle: null, mapBrigade: '103-05' },
       queryParamsHandling: 'merge',
     });
 
-    (el.querySelector('button.reset') as HTMLButtonElement).click();
+    setQuery({ mapBrigade: '103-05' });
+    const chosen = el.querySelector<HTMLInputElement>('app-vehicle-brigade-search input')!;
+    expect(chosen.value).toBe('brigade 103-05');
+    expect(chosen.readOnly).toBe(true);
+    expect(text(el.querySelector('.header .status'))).toContain('1 of 2 vehicles (brigade 103-05)');
+
+    el.querySelector<HTMLButtonElement>('app-vehicle-brigade-search button.clear')!.click();
     expect(navigate).toHaveBeenLastCalledWith([], {
-      queryParams: { mapMinDelay: null, mapAgency: null, mapRouteType: null },
+      queryParams: { mapVehicle: null, mapBrigade: null },
       queryParamsHandling: 'merge',
     });
   });
@@ -642,6 +638,7 @@ describe('Routes page', () => {
       geometry: 'arcantial' as const,
       capacityClass: 'main' as const,
       operatingAgency: 'KPKM',
+      agency: 'BKM',
     },
     {
       id: 2,
@@ -651,6 +648,7 @@ describe('Routes page', () => {
       geometry: 'arcantial' as const,
       capacityClass: 'secondary' as const,
       operatingAgency: 'KZK',
+      agency: 'BKM',
     },
   ];
 
@@ -986,6 +984,7 @@ describe('Routes page', () => {
         geometry: null,
         capacityClass: null,
         operatingAgency: null,
+        agency: null,
       },
     ];
     const detail = {

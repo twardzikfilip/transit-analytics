@@ -1,6 +1,6 @@
 {
   "nav": {
-    "home": "Accueil",
+    "dashboard": "Tableau de bord",
     "operation": "Exploitation",
     "network": "Réseau",
     "brigades": "Services",
@@ -36,7 +36,7 @@
     "subpages": "{{name}} : pages"
   },
   "titles": {
-    "home": "Accueil",
+    "dashboard": "Tableau de bord",
     "brigades": "Services",
     "brigade": "Service {{value}}",
     "fleetOverview": "Vue d'ensemble de la flotte",
@@ -249,7 +249,6 @@
   },
   "live": {
     "title": "Carte en direct",
-    "now": "maintenant",
     "someVehicles": "{{shown}} véhicules sur {{total}} ({{filters}})",
     "vehicles": {
       "one": "{{count}} véhicule",
@@ -257,31 +256,13 @@
       "many": "{{count}} véhicules"
     },
     "updated": "· mis à jour à {{time}}",
-    "operator": "Exploitant",
     "allOperators": "Tous les exploitants",
     "lines": "Lignes",
     "allLines": "Toutes les lignes",
-    "delayOver": "Retard supérieur à",
-    "any": "tout",
-    "delayInput": "Afficher seulement les véhicules en retard de plus de ce nombre de minutes",
     "min": "min",
-    "over": "> {{n}} min",
-    "reset": "Réinitialiser les filtres",
     "mapLegend": "Légende de la carte",
     "linesOnMap": "Lignes sur la carte",
     "liveData": "Données en direct :",
-    "typeLines": "lignes {{type}}",
-    "delayedOver": "en retard de plus de {{n}} min",
-    "types": {
-      "urban": "Urbaines",
-      "suburban": "Suburbaines",
-      "regional": "Régionales (4xx)"
-    },
-    "typesLower": {
-      "urban": "urbaines",
-      "suburban": "suburbaines",
-      "regional": "régionales"
-    },
     "next": "Prochain : {{stop}}",
     "asOf": "à {{time}}",
     "delayUnknown": "Retard inconnu",
@@ -296,22 +277,38 @@
       "night_urban": "Nocturne"
     },
     "delayRing": "Retard (contour)",
-    "noRing": "Sans contour : à l'heure, jusqu'à une minute de retard, ou inconnu"
+    "noRing": "Sans contour : à l'heure, jusqu'à une minute de retard, ou inconnu",
+    "operators": "Exploitants",
+    "delay": "Retard",
+    "allDelays": "Tous les véhicules",
+    "lateOver": "plus de {{n}} min de retard",
+    "linesSummary": "lignes {{lines}}",
+    "search": "Véhicule",
+    "searchPlaceholder": "p. ex. 230 ou 103-05",
+    "vehiclesGroup": "Véhicules",
+    "brigadesGroup": "Services",
+    "vehicle": "véhicule {{id}}",
+    "brigade": "service {{id}}",
+    "line": "ligne {{line}}",
+    "clearSearch": "Afficher à nouveau tous les véhicules",
+    "groups": {
+      "urban": "Urbaines",
+      "suburban": "Suburbaines",
+      "regional": "Régionales"
+    },
+    "over": "> {{n}} min"
   },
   "history": {
     "title": "Positions enregistrées",
     "lastRecorded": "Dernier enregistrement {{when}}",
-    "operator": "Exploitant",
-    "allOperators": "Tous les exploitants",
-    "line": "Ligne",
     "allLines": "Toutes les lignes",
     "runningNow": "En circulation",
     "inPoll": "au relevé de {{time}}",
-    "noPoll": "aucun relevé sur cette période",
+    "noPoll": "pas encore de relevé aujourd'hui",
     "mostAtOnce": "Maximum simultané",
     "largestPoll": "plus grand relevé unique",
     "differentVehicles": "Véhicules différents vus",
-    "wholeWindow": "sur toute la période, les véhicules commençant et finissant leurs courses",
+    "wholeWindow": "aujourd'hui jusqu'ici, les véhicules commençant et finissant leurs courses",
     "meanDelay": "Retard moyen",
     "overReports": "min:s, sur {{count}} relevés",
     "loadingRecorded": "Chargement des positions enregistrées",
@@ -323,14 +320,14 @@
     "from": "Début",
     "vehiclesRunning": "Véhicules en circulation",
     "reports": "Relevés",
-    "nothing": "Rien n'a été enregistré sur cette période.",
+    "nothing": "Rien n'a encore été enregistré aujourd'hui.",
     "vehiclesUnit": "véhicules",
     "vehiclesOverTime": "Véhicules en circulation dans le temps",
     "belowZero": "(sous zéro : en avance)",
     "delayOverTime": "Retard moyen dans le temps, en minutes",
     "loadingCharts": "Chargement des graphiques",
     "distribution": "Répartition des retards",
-    "distributionIntro": "Le retard des véhicules sur la période, la ligne et l'exploitant choisis ; il change avec les filtres ci-dessus. <em>Véhicules</em> compte chaque véhicule dans chaque tranche où il a été à un moment, donc la colonne ne correspond pas au total des véhicules vus. <em>Part du temps</em> est la part de tous les relevés.",
+    "distributionIntro": "Le retard des véhicules aujourd'hui, sur les lignes et les exploitants choisis sur la carte ci-dessus. <em>Véhicules</em> compte chaque véhicule dans chaque tranche où il a été à un moment, donc la colonne ne correspond pas au total des véhicules vus. <em>Part du temps</em> est la part de tous les relevés.",
     "delay": "Retard",
     "vehicles": "Véhicules",
     "shareOfTime": "Part du temps",
@@ -339,7 +336,6 @@
       "over": "Plus de {{from}} min",
       "between": "Plus de {{from}} min ({{from}}–{{to}})"
     },
-    "until": "jusqu'au {{when}}",
     "coverage": "{{window}} · {{routes}} · {{operators}}",
     "lineLower": "ligne {{route}}",
     "allLinesLower": "toutes les lignes",
@@ -356,13 +352,21 @@
     "dwellAll": "Arrêts aux plus longs stationnements",
     "dwellRoute": "Arrêts aux plus longs stationnements de la ligne {{route}}",
     "dwellIntro": "Arrêt moyen d'un bus à un arrêt en route (passer sans s'arrêter compte 0 ; les arrêts de plus de 10 minutes sont des pauses, exclues). Arrêts d'au moins 20 passages.",
-    "dwellNone": "Pas assez de passages aux arrêts sur cette période.",
+    "dwellNone": "Pas encore assez de passages aux arrêts aujourd'hui.",
     "loadingDwell": "Chargement des arrêts aux plus longs stationnements",
     "visits": {
       "one": "{{count}} passage",
       "other": "{{count}} passages",
       "many": "{{count}} passages"
-    }
+    },
+    "today": "Service du jour, depuis {{time}}",
+    "linesX": "Lignes {{routes}}",
+    "linesLower": "lignes {{routes}}",
+    "dwellRoutes": "Arrêts aux plus longs stationnements des lignes {{routes}}",
+    "ranking": "Lignes par retard moyen",
+    "rankingIntro": "Aujourd'hui, lignes avec au moins {{n}} relevés avec un retard.",
+    "rankingOrder": "Ordre",
+    "todayLower": "aujourd'hui depuis {{time}}"
   },
   "brigades": {
     "brigade": "Service",

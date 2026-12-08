@@ -61,3 +61,15 @@ export interface StopDwell {
   meanSeconds: number;
   visits: number;
 }
+
+/**
+ * Today's service: the timetable date running now, from its first bus's departure to its last bus's planned arrival.
+ * Weekend night buses start their date's service after midnight; the day turns over when the next date's first bus
+ * leaves.
+ */
+export interface ServiceToday {
+  /** The timetable date, yyyy-MM-dd. */
+  day: string;
+  from: string;
+  end: string;
+}

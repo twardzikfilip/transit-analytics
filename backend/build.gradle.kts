@@ -67,15 +67,29 @@ tasks.bootJar {
 	archiveFileName = "transit-backend.jar"
 }
 
-// `./gradlew bootRunProd`: the app on transit_prod, the local copy of the server's database (profile prod-copy,
-// tools/restore-prod-copy.sh). `./gradlew bootRun` stays on the local database transit.
-tasks.register<org.springframework.boot.gradle.tasks.run.BootRun>("bootRunProd") {
-	group = "application"
-	description = "Runs the app on transit_prod, the local copy of the server's database."
-	val bootRun = tasks.bootRun.get()
-	mainClass = bootRun.mainClass
-	classpath = bootRun.classpath
-	systemProperty("spring.profiles.active", "prod-copy")
+// `./gradlew bootRun` runs on the local database transit. `./gradlew bootRun -Pdb=prod` runs on the server's: through
+// an SSH tunnel (tools/prod-db-tunnel.sh, localhost:5433) and read-only, so a branch can't change its data or schema.
+// No migrations, and the background work that writes (app.read-only: assumed timetable days, vehicle classes; day
+// summaries, warm-up, timetable and class refreshes) is off.
+tasks.bootRun {
+	if (findProperty("db") == "prod") {
+		doFirst {
+			val tunnel = ProcessBuilder(rootDir.resolve("../tools/prod-db-tunnel.sh").path).start()
+			val password = tunnel.inputStream.bufferedReader().readText().trim()
+			val problem = tunnel.errorStream.bufferedReader().readText().trim()
+			if (tunnel.waitFor() != 0 || password.isEmpty()) {
+				throw GradleException("Couldn't open the tunnel to the server's database: $problem")
+			}
+			environment("DB_PASSWORD", password)
+			systemProperty("DB_URL", "jdbc:postgresql://localhost:5433/transit?options=-c%20default_transaction_read_only=on")
+			systemProperty("spring.flyway.enabled", "false")
+			systemProperty("app.read-only", "true")
+			systemProperty("WARM_UP_ENABLED", "false")
+			systemProperty("DAY_SUMMARIES_ENABLED", "false")
+			listOf("gtfs.extra-refresh-cron", "route-classes.refresh-cron", "recorded-brigades.refresh-cron",
+				"bus-lanes.refresh-cron", "day-summaries.check-cron").forEach { systemProperty("app.$it", "-") }
+		}
+	}
 }
 
 tasks.withType<Test> {

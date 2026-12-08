@@ -1,11 +1,11 @@
 [Unit]
-Description=Fetch the Transit Analytics server's nightly backup and load it into transit_prod
+Description=Fetch the Transit Analytics server's nightly backup and add its new positions to transit
 
 [Service]
 Type=oneshot
 ExecStart=%h/.local/bin/transit-fetch-backup
 # Only after a fetch that went well; does nothing when the newest backup is already in.
-ExecStartPost=%h/.local/bin/transit-restore-prod-copy
+ExecStartPost=%h/.local/bin/transit-merge-prod-positions
 Nice=19
 IOSchedulingClass=idle
 CPUQuota=50%

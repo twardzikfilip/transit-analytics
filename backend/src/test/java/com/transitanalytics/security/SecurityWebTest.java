@@ -81,6 +81,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
+import static org.mockito.ArgumentMatchers.isNull;
 import static org.mockito.BDDMockito.given;
 import static org.mockito.BDDMockito.then;
 import static org.mockito.Mockito.mock;
@@ -197,6 +198,9 @@ class SecurityWebTest {
 
     @MockitoBean
     com.transitanalytics.dwell.StopDwellService stopDwellService;
+
+    @MockitoBean
+    com.transitanalytics.timetable.ServicePeriod servicePeriod;
 
     @MockitoBean
     PasswordEncoder passwordEncoder;
@@ -386,14 +390,16 @@ class SecurityWebTest {
     void guestCanReadPositionHistory() throws Exception {
         Instant from = Instant.parse("2026-11-16T10:00:00Z");
         Instant to = Instant.parse("2026-11-16T11:00:00Z");
-        given(positionHistoryService.fleet(from, to, "103", "BKM")).willReturn(new PositionHistoryDto.FleetSeries(from, to, 60,
+        given(positionHistoryService.fleet(from, to,
+                new com.transitanalytics.recording.PositionFilter(List.of("103", "N1"), List.of("BKM")))).willReturn(new PositionHistoryDto.FleetSeries(from, to, 60,
                 "103", List.of(new PositionHistoryDto.FleetPoint(from, 7.0, 7, 7, 30.0)),
                 new PositionHistoryDto.Summary(7, 8, 7, 7, from, 30.0, from, from)));
-        given(positionHistoryService.delays(from, to, null, null)).willReturn(List.of(
+        given(positionHistoryService.delays(from, to, com.transitanalytics.recording.PositionFilter.ALL)).willReturn(List.of(
                 new PositionHistoryDto.DelayBand(null, 2, 5, 40), new PositionHistoryDto.DelayBand(10, null, 1, 2)));
 
         mvc.perform(get("/api/positions/fleet").param("from", from.toString()).param("to", to.toString())
-                        .param("route", "103").param("agency", "BKM").header("Authorization", bearer("guest", "GUEST")))
+                        .param("route", "103").param("route", "N1").param("agency", "BKM")
+                        .header("Authorization", bearer("guest", "GUEST")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.points[0].vehicles").value(7))
                 .andExpect(jsonPath("$.stepSeconds").value(60))
@@ -405,11 +411,37 @@ class SecurityWebTest {
                 .andExpect(jsonPath("$[1].fromMinutes").value(10));
         mvc.perform(get("/api/positions/fleet").param("from", from.toString()).param("to", to.toString()))
                 .andExpect(status().isUnauthorized());
+
+        given(servicePeriod.today()).willReturn(new PositionHistoryDto.ServiceToday(java.time.LocalDate.of(2026, 11, 16),
+                Instant.parse("2026-11-16T02:20:00Z"), Instant.parse("2026-11-16T23:14:00Z")));
+        mvc.perform(get("/api/positions/today").header("Authorization", bearer("guest", "GUEST")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.day").value("2026-11-16"))
+                .andExpect(jsonPath("$.from").value("2026-11-16T02:20:00Z"));
+        mvc.perform(get("/api/positions/today")).andExpect(status().isUnauthorized());
+
+        // Dwell: one route's own stops; several routes pooled; an operator's routes.
+        given(stopDwellService.top(any(), any(), any())).willReturn(List.of(new PositionHistoryDto.StopDwell("Rynek", 40, 25)));
+        given(positionHistoryService.routes(from, to, List.of("BKM"))).willReturn(List.of(
+                new PositionHistoryDto.RouteActivity("2", 10, 30L, 10)));
+        for (String[] params : List.of(new String[] {"route", "103"}, new String[] {"route", "103,N1"},
+                new String[] {"agency", "BKM"})) {
+            mvc.perform(get("/api/positions/dwell").param("from", from.toString()).param("to", to.toString())
+                            .param(params[0], params[1].split(",")).header("Authorization", bearer("guest", "GUEST")))
+                    .andExpect(status().isOk())
+                    .andExpect(jsonPath("$[0].stop").value("Rynek"));
+        }
+        then(stopDwellService).should().top(any(), eq("103"),
+                isNull());
+        then(stopDwellService).should().top(any(), isNull(),
+                eq(List.of("103", "N1")));
+        then(stopDwellService).should().top(any(), isNull(),
+                eq(List.of("2")));
     }
 
     @Test
     void positionHistoryRejectsBadWindows() throws Exception {
-        given(positionHistoryService.fleet(any(), any(), any(), any()))
+        given(positionHistoryService.fleet(any(), any(), any()))
                 .willThrow(new IllegalArgumentException("from must be before to"));
 
         mvc.perform(get("/api/positions/fleet").param("from", "2026-11-16T11:00:00Z").param("to", "2026-11-16T10:00:00Z")
