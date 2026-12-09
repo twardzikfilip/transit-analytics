@@ -128,6 +128,17 @@ class RecordedTripsIntegrationTest {
                 // The test bus jumps 2.6 km between reports: GPS jumps, no way driven.
                 .containsEntry("measured", true);
 
+        // An import drops the cancelled trip from the timetable: built again, the day keeps it as it was kept.
+        jdbc.update("DELETE FROM trip WHERE gtfs_id = 'ITR-02_IT_RT_1'");
+        over.trips().build(DAY);
+        assertThat(store.keys(DAY)).contains("IT-RT|ITR-02_IT_RT_1", "IT-RT|ITR-01_IT_RT_3");
+        assertThat(store.day(DAY)).hasValueSatisfying(d -> {
+            assertThat(d.trips()).isEqualTo(4);
+            assertThat(d.complete()).isTrue();
+        });
+        assertThat(store.outcomes(DAY).orElseThrow()).usingRecursiveComparison().ignoringCollectionOrder()
+                .isEqualTo(judged);
+
         // Kept with older rules: worked out live again.
         jdbc.update("UPDATE recorded_trip SET logic = 0 WHERE trip_id = 'ITR-01_IT_RT_1'");
         assertThat(store.runs(DAY, List.of("IT-RT|ITR-01_IT_RT_1"))).isEmpty();

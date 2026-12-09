@@ -103,9 +103,10 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   - A day that is over is built whole 3 hours into the next (`app.recorded-trips.build-cron`, hourly; also at
     startup, newest day first, back to the first recording), and again when its positions change (checked every night,
     `app.recorded-trips.check-cron`) or its rules do (`TripBuilder.LOGIC`, kept per trip and per day: raise it when a
-    rule changes; trips kept with older rules are worked out live). A weekday takes about 30 s. Past days the current
-    timetable lacks some trips of (an import drops past trips) are built from what it has, and their outcomes still
-    come from `day_summary` (`complete = false`).
+    rule changes; trips kept with older rules are worked out live). A weekday takes about 30 s. An import drops past
+    trips from the timetable: building a day again replaces only the trips the timetable still has, so kept trips stay
+    kept. A day with trips judged before but never kept (from before recorded trips) takes its outcomes from
+    `day_summary` (`complete = false`).
   - The running day's trips are kept once they are due to have ended an hour ago (`app.recorded-trips.settled-every`,
     every 5 min), from the reports in memory; the whole day is built again once it is over.
   - Answers read kept trips first and work out only the rest: `/api/trip-runs` (list and detail), a brigade's day and

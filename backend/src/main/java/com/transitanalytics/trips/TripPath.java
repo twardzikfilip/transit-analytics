@@ -46,12 +46,16 @@ public final class TripPath {
         Map<Bus, Integer> busIndex = new HashMap<>();
         List<Names> names = new ArrayList<>();
         Map<Names, Integer> namesIndex = new HashMap<>();
-        for (Report r : reports) {
-            busIndex.computeIfAbsent(new Bus(r.vehicleId(), r.vehicle()), b -> {
+        // Each report's bus and names, as indexes into the header's lists.
+        int[] busOf = new int[reports.size()];
+        int[] namesOf = new int[reports.size()];
+        for (int i = 0; i < reports.size(); i++) {
+            Report r = reports.get(i);
+            busOf[i] = busIndex.computeIfAbsent(new Bus(r.vehicleId(), r.vehicle()), b -> {
                 buses.add(b);
                 return buses.size() - 1;
             });
-            namesIndex.computeIfAbsent(new Names(r.route(), r.brigade(), r.headsign()), n -> {
+            namesOf[i] = namesIndex.computeIfAbsent(new Names(r.route(), r.brigade(), r.headsign()), n -> {
                 names.add(n);
                 return names.size() - 1;
             });
@@ -81,9 +85,10 @@ public final class TripPath {
         long seq = 0;
         int bus = 0;
         int name = 0;
-        for (Report r : reports) {
-            int b = busIndex.get(new Bus(r.vehicleId(), r.vehicle()));
-            int n = namesIndex.get(new Names(r.route(), r.brigade(), r.headsign()));
+        for (int i = 0; i < reports.size(); i++) {
+            Report r = reports.get(i);
+            int b = busOf[i];
+            int n = namesOf[i];
             int flags = (r.delay() == null ? NO_DELAY : 0) | (r.nextSeq() == null ? NO_SEQ : 0)
                     | (b != bus ? OTHER_BUS : 0) | (n != name ? OTHER_NAMES : 0);
             out.unsigned(flags);

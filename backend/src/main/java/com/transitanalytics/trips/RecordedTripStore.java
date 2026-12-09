@@ -7,6 +7,7 @@ import com.transitanalytics.trips.TripAnomalies.Outcome;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.jdbc.core.BatchPreparedStatementSetter;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 import org.springframework.transaction.PlatformTransactionManager;
 import org.springframework.transaction.support.TransactionTemplate;
@@ -70,6 +71,12 @@ public class RecordedTripStore {
      * @param complete  whether its trips are all the day's: false while it ran, or when an import dropped trips judged
      *                  before (their outcomes stay in {@code day_summary})
      */
+    /** A kept trip's key in SQL, spelt as {@link TripAnomalies#key}. */
+    private static final String KEY = "route || '|' || trip_id";
+    private static final String DAY_COLUMNS = "service_day, logic, positions, trips, complete";
+    private static final RowMapper<DayState> DAY = (rs, i) -> new DayState(rs.getObject(1, LocalDate.class),
+            rs.getInt(2), rs.getLong(3), rs.getInt(4), rs.getBoolean(5));
+
     public record DayState(LocalDate day, int logic, long positions, int trips, boolean complete) {
 
         /** Built over, with the current rules, from all its positions. */
@@ -84,12 +91,8 @@ public class RecordedTripStore {
             return Map.of();
         }
         Map<LocalDate, DayState> days = new LinkedHashMap<>();
-        jdbc.query("SELECT service_day, logic, positions, trips, complete FROM recorded_trip_day ORDER BY service_day",
-                rs -> {
-                    DayState d = new DayState(rs.getObject(1, LocalDate.class), rs.getInt(2), rs.getLong(3),
-                            rs.getInt(4), rs.getBoolean(5));
-                    days.put(d.day(), d);
-                });
+        jdbc.query("SELECT " + DAY_COLUMNS + " FROM recorded_trip_day ORDER BY service_day", DAY)
+                .forEach(d -> days.put(d.day(), d));
         return days;
     }
 
@@ -97,21 +100,26 @@ public class RecordedTripStore {
         if (!enabled) {
             return Optional.empty();
         }
-        return jdbc.query("""
-                        SELECT service_day, logic, positions, trips, complete FROM recorded_trip_day
-                        WHERE service_day = ?""",
-                (rs, i) -> new DayState(rs.getObject(1, LocalDate.class), rs.getInt(2), rs.getLong(3), rs.getInt(4),
-                        rs.getBoolean(5)), Date.valueOf(day)).stream().findFirst();
+        return jdbc.query("SELECT " + DAY_COLUMNS + " FROM recorded_trip_day WHERE service_day = ?", DAY,
+                Date.valueOf(day)).stream().findFirst();
     }
 
-    /** The keys ({@link TripAnomalies#key}) of a day's kept trips. */
+    /** The keys ({@link TripAnomalies#key}) of a day's trips kept with the current rules. */
     public Set<String> keys(LocalDate day) {
         if (!enabled) {
             return Set.of();
         }
-        return Set.copyOf(jdbc.queryForList(
-                "SELECT route || '|' || trip_id FROM recorded_trip WHERE service_day = ? AND logic = ?",
+        return Set.copyOf(jdbc.queryForList("SELECT " + KEY + " FROM recorded_trip WHERE service_day = ? AND logic = ?",
                 String.class, Date.valueOf(day), TripBuilder.LOGIC));
+    }
+
+    /** The keys of all a day's kept trips, whatever rules they were kept with. */
+    public Set<String> allKeys(LocalDate day) {
+        if (!enabled) {
+            return Set.of();
+        }
+        return Set.copyOf(jdbc.queryForList("SELECT " + KEY + " FROM recorded_trip WHERE service_day = ?",
+                String.class, Date.valueOf(day)));
     }
 
     /** Some of a day's kept trips (by key) as Trips lists them; those not kept are left out. */
@@ -121,8 +129,8 @@ public class RecordedTripStore {
         }
         Map<String, TripRunDto.Trip> runs = new HashMap<>();
         jdbc.query("""
-                        SELECT route || '|' || trip_id AS key, run FROM recorded_trip
-                        WHERE service_day = ? AND logic = ? AND route || '|' || trip_id = ANY (?)""",
+                        SELECT %1$s AS key, run FROM recorded_trip
+                        WHERE service_day = ? AND logic = ? AND %1$s = ANY (?)""".formatted(KEY),
                 rs -> {
                     runs.put(rs.getString(1), json.readValue(rs.getString(2), TripRunDto.Trip.class));
                 }, Date.valueOf(day), TripBuilder.LOGIC, keys.toArray(String[]::new));
@@ -159,15 +167,22 @@ public class RecordedTripStore {
             return;
         }
         transaction.executeWithoutResult(status -> {
-            jdbc.update("DELETE FROM recorded_trip WHERE service_day = ?", Date.valueOf(day));
+            // Only the trips built again: those kept before that the timetable lacks now (an import dropped them)
+            // stay as they were kept.
+            delete(day, trips);
             insert(trips);
             jdbc.update("""
                     INSERT INTO recorded_trip_day (service_day, logic, positions, trips, complete, built_at)
-                    VALUES (?, ?, ?, ?, ?, now())
+                    VALUES (?, ?, ?, (SELECT count(*) FROM recorded_trip WHERE service_day = ?), ?, now())
                     ON CONFLICT (service_day) DO UPDATE SET logic = excluded.logic, positions = excluded.positions,
                         trips = excluded.trips, complete = excluded.complete, built_at = excluded.built_at""",
-                    Date.valueOf(day), TripBuilder.LOGIC, positions, trips.size(), complete);
+                    Date.valueOf(day), TripBuilder.LOGIC, positions, Date.valueOf(day), complete);
         });
+    }
+
+    private void delete(LocalDate day, List<RecordedTrip> trips) {
+        jdbc.batchUpdate("DELETE FROM recorded_trip WHERE service_day = ? AND route = ? AND trip_id = ?",
+                trips.stream().map(t -> new Object[] {Date.valueOf(day), t.route(), t.tripId()}).toList());
     }
 
     /** Adds (or replaces) some settled trips of a day that still runs. */
@@ -180,8 +195,7 @@ public class RecordedTripStore {
                     INSERT INTO recorded_trip_day (service_day, logic, positions, trips, complete, built_at)
                     VALUES (?, ?, ?, 0, false, now())
                     ON CONFLICT (service_day) DO NOTHING""", Date.valueOf(day), TripBuilder.LOGIC, RUNNING);
-            jdbc.batchUpdate("DELETE FROM recorded_trip WHERE service_day = ? AND route = ? AND trip_id = ?",
-                    trips.stream().map(t -> new Object[] {Date.valueOf(day), t.route(), t.tripId()}).toList());
+            delete(day, trips);
             insert(trips);
             jdbc.update("""
                     UPDATE recorded_trip_day SET trips = (SELECT count(*) FROM recorded_trip WHERE service_day = ?)

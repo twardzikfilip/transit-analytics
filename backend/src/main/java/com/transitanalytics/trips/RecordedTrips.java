@@ -24,6 +24,7 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -204,8 +205,10 @@ public class RecordedTrips {
             TripBuilder.Day matched = new TripBuilder.Day(day, trips, read, outcomes);
             Map<String, List<double[]>> byShape = busShapes();
             List<RecordedTrip> built = trips.stream().map(t -> matched.record(t, byShape.get(t.shapeId()))).toList();
-            // Trips judged before that the timetable lacks now (an import dropped them): their outcomes stay the day's.
-            Set<String> keys = built.stream().map(RecordedTrip::key).collect(Collectors.toSet());
+            // Trips judged before that the timetable lacks now (an import dropped them): kept trips stay kept (see
+            // RecordedTripStore.replace); outcomes judged but never kept still come from the day's stored outcomes.
+            Set<String> keys = new HashSet<>(store.allKeys(day));
+            built.forEach(t -> keys.add(t.key()));
             boolean complete = keys.containsAll(anomalies.storedOutcomeKeys(day));
             store.replace(day, built, positions, complete);
             log.info("Trips of {} built: {} from {} positions{} in {} ms", day, built.size(), positions,
