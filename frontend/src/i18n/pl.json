@@ -1,5 +1,6 @@
 {
   "nav": {
+    "backToBrigadeDay": "Wróć do dnia brygady",
     "dashboard": "Pulpit",
     "operation": "Eksploatacja",
     "network": "Sieć",
@@ -36,6 +37,7 @@
     "subpages": "{{name}}: strony"
   },
   "titles": {
+    "trip": "Kurs brygady {{value}}",
     "dashboard": "Pulpit",
     "brigades": "Brygady",
     "brigade": "Brygada {{value}}",
@@ -1568,6 +1570,8 @@
     }
   },
   "trips": {
+    "loadingTrip": "Wczytywanie kursu",
+    "ownPage": "Kurs na osobnej stronie",
     "scheduledWindow": "Kursy zaplanowane {{from}} – {{to}}",
     "search": "Szukaj",
     "searchExample": "Autobus, brygada, linia lub kierunek",

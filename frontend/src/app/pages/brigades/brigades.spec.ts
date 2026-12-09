@@ -278,7 +278,7 @@ describe('Brigade page', () => {
     const open = withTrips({ trip: `${third}@2026-11-18` }).el;
     expect(open.querySelectorAll('app-trip-detail')).toHaveLength(1);
     expect(text(open.querySelector('.facts'))).toContain('Not run: stops 9–20');
-    expect(open.querySelector('.facts a'), 'no link to this very page').toBeNull();
+    expect(open.querySelector('.facts a.brigade-link'), 'no link to this very page').toBeNull();
     expect(open.querySelectorAll('app-brigade-day-chart .trip.chosen')).toHaveLength(1);
   });
 

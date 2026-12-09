@@ -1,7 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { operatorLogo } from '../../shared/format/operator-logo';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { tripPage } from '../trips/trip-facts';
 import { Store } from '@ngrx/store';
 import { combineLatest, distinctUntilChanged, map } from 'rxjs';
 import { VehicleIncident } from '../../core/models/models';
@@ -33,6 +34,7 @@ import { RouteBadge } from '../../shared/route-kind/route-kinds';
 @Component({
   selector: 'app-fleet-vehicle',
   imports: [
+    RouterLink,
     RouteBadge,
     Loading,
     LocalDatePipe,
@@ -97,6 +99,7 @@ export class VehiclePage {
   protected readonly dayLabel = dayLabel;
   protected readonly hoursAxis = hoursAxis;
   protected readonly time = localTime;
+  protected readonly tripPage = tripPage;
   /** Bus changes whose time line is folded away (all are open at first). */
   private readonly folded = signal<ReadonlySet<string>>(new Set());
 

@@ -1,6 +1,8 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { serviceDayOf } from '../../shared/brigade/brigade-schedules';
+import { tripPage } from '../trips/trip-facts';
 import { Store } from '@ngrx/store';
 import { concat, distinctUntilChanged, interval, map, of, switchMap } from 'rxjs';
 import { AbnormalTrip, TripAnomalyKind } from '../../core/models/models';
@@ -69,6 +71,7 @@ export function refreshes(w: TimeWindow): boolean {
 @Component({
   selector: 'app-trip-anomalies',
   imports: [
+    RouterLink,
     AssumedTimetable,
     RouteBadge,
     Loading,
@@ -98,6 +101,11 @@ export function refreshes(w: TimeWindow): boolean {
 })
 export class TripAnomalies {
   protected readonly t = t;
+  protected readonly tripPage = tripPage;
+  /** The service day a trip belongs to, from its scheduled departure. */
+  protected serviceDay(trip: AbnormalTrip): string {
+    return serviceDayOf(new Date(trip.scheduledDeparture));
+  }
   protected readonly phrasesText = phrasesText;
   protected readonly tn = tn;
   private readonly store = inject(Store);

@@ -19,9 +19,10 @@ This file and the two below are for agents.
   No JPA: every read and write is SQL through JdbcTemplate. Packages under `com.transitanalytics`, one per feature:
   `web` (controllers), `dto`, `domain` (shared records and enums), `common` (report windows, caches, stored days),
   `data` (shared readers, so features don't write their own SQL for the same data: `Timetables` (trips of a day),
-  `Reports` (recorded positions, and pairs of consecutive ones with one rule for all features), `Shapes`,
+  `Reports` (recorded positions, and pairs of consecutive ones with one rule for all features), `StopPasses`
+  (when a bus passed each stop), `Shapes`,
   `RailTrains`),
-  `timetable` (service days, routes, stops), `routes`, `trips` (abnormal trips, trip runs), `brigades`, `fleet`,
+  `timetable` (service days, routes, stops), `routes`, `trips` (abnormal trips, trip runs, recorded trips), `brigades`, `fleet`,
   `corridors`, `delays`, `dwell` (stops' dwell), `hotspots`, `buslanes`, `coverage`, `rail` (with `rail.proposal`),
   `recording` (position history), `gtfs` (import), `zbiorkom` (live feed), `geo`, `classification`, `security`
   (sign-in, users), `telemetry`. A transit line is a *route* in code and API (`/api/routes`, `route` fields); UI

@@ -1,0 +1,233 @@
+package com.transitanalytics.trips;
+
+import com.transitanalytics.common.DaySummaries;
+import com.transitanalytics.common.ReportWindows;
+import com.transitanalytics.common.WarmUp;
+import com.transitanalytics.data.Report;
+import com.transitanalytics.data.Reports;
+import com.transitanalytics.data.ScheduledTrip;
+import com.transitanalytics.data.Shapes;
+import com.transitanalytics.data.Timetables;
+import com.transitanalytics.domain.CityTime;
+import com.transitanalytics.timetable.ServiceDay;
+import com.transitanalytics.trips.RecordedTripStore.DayState;
+import com.transitanalytics.trips.TripAnomalies.Outcome;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.context.event.ApplicationReadyEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+
+import java.time.Clock;
+import java.time.Duration;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.locks.ReentrantLock;
+import java.util.stream.Collectors;
+
+/**
+ * Builds the recorded trips: each service day once it is over (all its trips, from all its positions), and the
+ * running day's trips once they are settled. Days are built again when their positions change (a spool or archive
+ * replay) or the rules do ({@link TripBuilder#LOGIC}).
+ */
+@Service
+public class RecordedTrips {
+
+    private static final Logger log = LoggerFactory.getLogger(RecordedTrips.class);
+    /** A running day's trip is kept once it was due to arrive this long ago: its outcome hardly changes after. */
+    static final Duration SETTLED_AFTER = Duration.ofMinutes(60);
+    /**
+     * A day is built whole this long after the next one starts: the night routes run to about 04:10, late buses get 20
+     * minutes more, outcomes settle in 30, and an hour is left for late positions.
+     */
+    static final Duration DAY_OVER_AFTER = Duration.ofHours(3);
+
+    private final Timetables timetables;
+    private final Reports reports;
+    private final Shapes shapes;
+    private final TripAnomalyService anomalies;
+    private final RecordedTripStore store;
+    private final DaySummaries summaries;
+    private final ReportWindows windows;
+    private final Clock clock;
+    private final boolean readOnly;
+    /** One build at a time: the hourly one, the nightly check and the one at startup may overlap. */
+    private final ReentrantLock building = new ReentrantLock();
+    private volatile BusShapes busShapes;
+
+    /** Bus route shapes, for the timetable they were read from. */
+    private record BusShapes(String version, Map<String, List<double[]>> byId) {
+    }
+
+    public RecordedTrips(Timetables timetables, Reports reports, Shapes shapes, TripAnomalyService anomalies,
+                         RecordedTripStore store, DaySummaries summaries, ReportWindows windows, Clock clock,
+                         @Value("${app.read-only:false}") boolean readOnly) {
+        this.timetables = timetables;
+        this.reports = reports;
+        this.shapes = shapes;
+        this.anomalies = anomalies;
+        this.store = store;
+        this.summaries = summaries;
+        this.windows = windows;
+        this.clock = clock;
+        this.readOnly = readOnly;
+    }
+
+    /** Whether trips are built here: not when kept off, nor on the server's database from home (read-only). */
+    boolean active() {
+        return store.enabled() && !readOnly;
+    }
+
+    /** At startup, in the background: the days not built yet (all of them, the first time). */
+    @EventListener(value = ApplicationReadyEvent.class, condition = WarmUp.ENABLED)
+    public void buildAtStartup() {
+        if (active()) {
+            WarmUp.inBackground("recorded-trips", RecordedTrips.class, this::buildOverDays);
+        }
+    }
+
+    /**
+     * Every hour: builds each day that is over and not built with the current rules, newest first.
+     *
+     * @return how many days were built
+     */
+    @Scheduled(cron = "${app.recorded-trips.build-cron:0 20 * * * *}", zone = CityTime.ZONE_ID)
+    public int buildOverDays() {
+        if (!active() || !building.tryLock()) {
+            return 0;
+        }
+        try {
+            Instant first = windows.firstRecording();
+            if (first == null) {
+                return 0;
+            }
+            Instant now = clock.instant();
+            Map<LocalDate, DayState> built = store.days();
+            int count = 0;
+            for (LocalDate day = ServiceDay.serviceDay(now); !day.isBefore(ServiceDay.serviceDay(first));
+                 day = day.minusDays(1)) {
+                DayState state = built.get(day);
+                if (over(day, now) && (state == null || !state.built())) {
+                    build(day);
+                    count++;
+                }
+            }
+            return count;
+        } finally {
+            building.unlock();
+        }
+    }
+
+    /** Every night: days whose positions changed since they were built are built again. */
+    @Scheduled(cron = "${app.recorded-trips.check-cron:0 45 6 * * *}", zone = CityTime.ZONE_ID)
+    public void check() {
+        if (!active()) {
+            return;
+        }
+        store.days().values().stream().filter(DayState::built).forEach(d -> {
+            if (store.positions(d.day()) != d.positions()) {
+                log.info("Positions of {} changed: its trips are built again", d.day());
+                store.forget(d.day());
+            }
+        });
+        buildOverDays();
+    }
+
+    /** Every few minutes: keeps the running day's trips (and the day before's, until it is built) once settled. */
+    @Scheduled(fixedDelayString = "${app.recorded-trips.settled-every:PT5M}",
+            initialDelayString = "${app.recorded-trips.settled-delay:PT3M}")
+    public void storeSettled() {
+        if (!active()) {
+            return;
+        }
+        Instant now = clock.instant();
+        LocalDate today = ServiceDay.serviceDay(now);
+        for (LocalDate day : List.of(today.minusDays(1), today)) {
+            if (store.day(day).filter(DayState::built).isEmpty()) {
+                try {
+                    storeSettled(day, now);
+                } catch (RuntimeException ex) {
+                    log.warn("Settled trips of {} not kept: {}", day, ex.toString());
+                }
+            }
+        }
+    }
+
+    /**
+     * Keeps a running day's trips that were due to arrive {@link #SETTLED_AFTER} ago and aren't kept yet, matched and
+     * judged as Trips does it.
+     *
+     * @return how many were kept
+     */
+    int storeSettled(LocalDate day, Instant now) {
+        List<ScheduledTrip> trips = timetables.trips(day, null);
+        Set<String> kept = store.keys(day);
+        List<ScheduledTrip> settled = trips.stream()
+                .filter(t -> t.arrival().plus(SETTLED_AFTER).isBefore(now) && !kept.contains(TripAnomalies.key(t)))
+                .toList();
+        if (settled.isEmpty()) {
+            return 0;
+        }
+        Set<String> brigades = settled.stream().map(ScheduledTrip::brigade).collect(Collectors.toSet());
+        List<ScheduledTrip> theirs = trips.stream().filter(t -> brigades.contains(t.brigade())).toList();
+        Instant start = ServiceDay.start(day);
+        Instant end = TripAnomalyService.reportsEnd(day, theirs);
+        if (end.isAfter(now)) {
+            end = now;
+        }
+        List<Report> read = start.isBefore(end) ? reports.ofBrigades(start, end, brigades) : List.of();
+        List<Outcome> outcomes = anomalies.currentOutcomes(day)
+                .orElseGet(() -> anomalies.judge(theirs, read, day, now));
+        TripBuilder.Day matched = new TripBuilder.Day(day, theirs, read, outcomes);
+        Map<String, List<double[]>> byShape = busShapes();
+        store.add(day, settled.stream().map(t -> matched.record(t, byShape.get(t.shapeId()))).toList());
+        return settled.size();
+    }
+
+    /**
+     * Builds a day's trips from all its positions, judged as Abnormal trips judges a day that is over, and keeps them
+     * in place of what was kept of it.
+     */
+    void build(LocalDate day) {
+        summaries.compute(() -> {
+            long started = System.nanoTime();
+            long positions = store.positions(day);
+            List<ScheduledTrip> trips = timetables.trips(day, null);
+            List<Report> read = trips.isEmpty() ? List.of()
+                    : reports.of(ServiceDay.start(day), TripAnomalyService.reportsEnd(day, trips));
+            List<Outcome> outcomes = anomalies.judgeDay(trips, read, clock.instant());
+            TripBuilder.Day matched = new TripBuilder.Day(day, trips, read, outcomes);
+            Map<String, List<double[]>> byShape = busShapes();
+            List<RecordedTrip> built = trips.stream().map(t -> matched.record(t, byShape.get(t.shapeId()))).toList();
+            // Trips judged before that the timetable lacks now (an import dropped them): their outcomes stay the day's.
+            Set<String> keys = built.stream().map(RecordedTrip::key).collect(Collectors.toSet());
+            boolean complete = keys.containsAll(anomalies.storedOutcomeKeys(day));
+            store.replace(day, built, positions, complete);
+            log.info("Trips of {} built: {} from {} positions{} in {} ms", day, built.size(), positions,
+                    complete ? "" : " (some trips judged before are missing from the timetable)",
+                    (System.nanoTime() - started) / 1_000_000);
+            return null;
+        });
+        WarmUp.pauseNow();
+    }
+
+    /** Whether a day is over long enough to build it whole ({@link #DAY_OVER_AFTER}). */
+    static boolean over(LocalDate day, Instant now) {
+        return ServiceDay.start(day.plusDays(1)).plus(DAY_OVER_AFTER).isBefore(now);
+    }
+
+    private Map<String, List<double[]>> busShapes() {
+        String version = shapes.busesVersion();
+        BusShapes current = busShapes;
+        if (current == null || !current.version().equals(version)) {
+            current = new BusShapes(version, shapes.buses());
+            busShapes = current;
+        }
+        return current.byId();
+    }
+}

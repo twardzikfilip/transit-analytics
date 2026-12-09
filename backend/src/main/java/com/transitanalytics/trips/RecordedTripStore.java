@@ -1,0 +1,299 @@
+package com.transitanalytics.trips;
+
+import com.transitanalytics.common.ServiceDayCache;
+import com.transitanalytics.dto.TripRunDto;
+import com.transitanalytics.timetable.ServiceDay;
+import com.transitanalytics.trips.TripAnomalies.Outcome;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.jdbc.core.BatchPreparedStatementSetter;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import tools.jackson.core.type.TypeReference;
+import tools.jackson.databind.json.JsonMapper;
+
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
+import java.sql.Date;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.Timestamp;
+import java.sql.Types;
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.HexFormat;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/** Recorded trips ({@code recorded_trip}, {@code recorded_trip_shape}, {@code recorded_trip_day}): read and written. */
+@Repository
+public class RecordedTripStore {
+
+    /** A day's row of trips worked out while it ran: only its settled trips, built again once it is over. */
+    static final long RUNNING = -1;
+
+    private final JdbcTemplate jdbc;
+    private final TransactionTemplate transaction;
+    private final boolean enabled;
+    private final JsonMapper json = JsonMapper.builder().build();
+
+    public RecordedTripStore(JdbcTemplate jdbc, PlatformTransactionManager transactions,
+                             @Value("${app.recorded-trips.enabled:true}") boolean enabled) {
+        this.jdbc = jdbc;
+        this.transaction = transactions == null ? null : new TransactionTemplate(transactions);
+        this.enabled = enabled;
+    }
+
+    /** Keeps nothing: every trip is worked out live. */
+    public static RecordedTripStore none() {
+        return new RecordedTripStore(null, null, false);
+    }
+
+    /** Whether trips are kept at all ({@code app.recorded-trips.enabled}); when not, every trip is worked out live. */
+    public boolean enabled() {
+        return enabled;
+    }
+
+    /**
+     * A built day.
+     *
+     * @param positions the positions it was built from; {@link #RUNNING} while it ran
+     * @param complete  whether its trips are all the day's: false while it ran, or when an import dropped trips judged
+     *                  before (their outcomes stay in {@code day_summary})
+     */
+    public record DayState(LocalDate day, int logic, long positions, int trips, boolean complete) {
+
+        /** Built over, with the current rules, from all its positions. */
+        public boolean built() {
+            return logic == TripBuilder.LOGIC && positions != RUNNING;
+        }
+    }
+
+    /** Every built day, by day. */
+    public Map<LocalDate, DayState> days() {
+        if (!enabled) {
+            return Map.of();
+        }
+        Map<LocalDate, DayState> days = new LinkedHashMap<>();
+        jdbc.query("SELECT service_day, logic, positions, trips, complete FROM recorded_trip_day ORDER BY service_day",
+                rs -> {
+                    DayState d = new DayState(rs.getObject(1, LocalDate.class), rs.getInt(2), rs.getLong(3),
+                            rs.getInt(4), rs.getBoolean(5));
+                    days.put(d.day(), d);
+                });
+        return days;
+    }
+
+    public Optional<DayState> day(LocalDate day) {
+        if (!enabled) {
+            return Optional.empty();
+        }
+        return jdbc.query("""
+                        SELECT service_day, logic, positions, trips, complete FROM recorded_trip_day
+                        WHERE service_day = ?""",
+                (rs, i) -> new DayState(rs.getObject(1, LocalDate.class), rs.getInt(2), rs.getLong(3), rs.getInt(4),
+                        rs.getBoolean(5)), Date.valueOf(day)).stream().findFirst();
+    }
+
+    /** The keys ({@link TripAnomalies#key}) of a day's kept trips. */
+    public Set<String> keys(LocalDate day) {
+        if (!enabled) {
+            return Set.of();
+        }
+        return Set.copyOf(jdbc.queryForList(
+                "SELECT route || '|' || trip_id FROM recorded_trip WHERE service_day = ? AND logic = ?",
+                String.class, Date.valueOf(day), TripBuilder.LOGIC));
+    }
+
+    /** Some of a day's kept trips (by key) as Trips lists them; those not kept are left out. */
+    public Map<String, TripRunDto.Trip> runs(LocalDate day, Collection<String> keys) {
+        if (!enabled || keys.isEmpty()) {
+            return Map.of();
+        }
+        Map<String, TripRunDto.Trip> runs = new HashMap<>();
+        jdbc.query("""
+                        SELECT route || '|' || trip_id AS key, run FROM recorded_trip
+                        WHERE service_day = ? AND logic = ? AND route || '|' || trip_id = ANY (?)""",
+                rs -> {
+                    runs.put(rs.getString(1), json.readValue(rs.getString(2), TripRunDto.Trip.class));
+                }, Date.valueOf(day), TripBuilder.LOGIC, keys.toArray(String[]::new));
+        return runs;
+    }
+
+    /** A brigade's kept trip of a day, whole. */
+    public Optional<RecordedTrip> trip(LocalDate day, String brigade, String tripId) {
+        if (!enabled) {
+            return Optional.empty();
+        }
+        return jdbc.query("""
+                        SELECT t.*, s.points FROM recorded_trip t LEFT JOIN recorded_trip_shape s ON s.hash = t.shape_hash
+                        WHERE t.service_day = ? AND t.brigade = ? AND t.trip_id = ? AND t.logic = ?""",
+                (rs, i) -> read(rs), Date.valueOf(day), brigade, tripId, TripBuilder.LOGIC).stream().findFirst();
+    }
+
+    /**
+     * A day's outcomes, when the day is built over with the current rules and has all its trips; else empty (the
+     * outcomes come from elsewhere then).
+     */
+    public Optional<List<Outcome>> outcomes(LocalDate day) {
+        if (!enabled || day(day).filter(d -> d.built() && d.complete()).isEmpty()) {
+            return Optional.empty();
+        }
+        return Optional.of(jdbc.query(
+                "SELECT outcome FROM recorded_trip WHERE service_day = ? AND outcome IS NOT NULL ORDER BY departure",
+                (rs, i) -> json.readValue(rs.getString(1), Outcome.class), Date.valueOf(day)));
+    }
+
+    /** Replaces a day's trips with these, built from {@code positions} positions. */
+    public void replace(LocalDate day, List<RecordedTrip> trips, long positions, boolean complete) {
+        if (!enabled) {
+            return;
+        }
+        transaction.executeWithoutResult(status -> {
+            jdbc.update("DELETE FROM recorded_trip WHERE service_day = ?", Date.valueOf(day));
+            insert(trips);
+            jdbc.update("""
+                    INSERT INTO recorded_trip_day (service_day, logic, positions, trips, complete, built_at)
+                    VALUES (?, ?, ?, ?, ?, now())
+                    ON CONFLICT (service_day) DO UPDATE SET logic = excluded.logic, positions = excluded.positions,
+                        trips = excluded.trips, complete = excluded.complete, built_at = excluded.built_at""",
+                    Date.valueOf(day), TripBuilder.LOGIC, positions, trips.size(), complete);
+        });
+    }
+
+    /** Adds (or replaces) some settled trips of a day that still runs. */
+    public void add(LocalDate day, List<RecordedTrip> trips) {
+        if (!enabled || trips.isEmpty()) {
+            return;
+        }
+        transaction.executeWithoutResult(status -> {
+            jdbc.update("""
+                    INSERT INTO recorded_trip_day (service_day, logic, positions, trips, complete, built_at)
+                    VALUES (?, ?, ?, 0, false, now())
+                    ON CONFLICT (service_day) DO NOTHING""", Date.valueOf(day), TripBuilder.LOGIC, RUNNING);
+            jdbc.batchUpdate("DELETE FROM recorded_trip WHERE service_day = ? AND route = ? AND trip_id = ?",
+                    trips.stream().map(t -> new Object[] {Date.valueOf(day), t.route(), t.tripId()}).toList());
+            insert(trips);
+            jdbc.update("""
+                    UPDATE recorded_trip_day SET trips = (SELECT count(*) FROM recorded_trip WHERE service_day = ?)
+                    WHERE service_day = ?""", Date.valueOf(day), Date.valueOf(day));
+        });
+    }
+
+    /** The positions recorded on a service day now. */
+    public long positions(LocalDate day) {
+        return ServiceDayCache.positionCount(jdbc).apply(ServiceDay.start(day), ServiceDay.start(day.plusDays(1)));
+    }
+
+    /** Forgets that a day is built, so it is built again; its trips stay until then. */
+    public void forget(LocalDate day) {
+        if (enabled) {
+            jdbc.update("DELETE FROM recorded_trip_day WHERE service_day = ?", Date.valueOf(day));
+        }
+    }
+
+    private void insert(List<RecordedTrip> trips) {
+        Map<String, List<double[]>> shapes = new LinkedHashMap<>();
+        List<String> hashes = trips.stream().map(t -> {
+            if (t.shape().isEmpty()) {
+                return null;
+            }
+            String hash = hash(t.shape());
+            shapes.putIfAbsent(hash, t.shape());
+            return hash;
+        }).toList();
+        jdbc.batchUpdate("INSERT INTO recorded_trip_shape (hash, points) VALUES (?, ?::jsonb) ON CONFLICT DO NOTHING",
+                shapes.entrySet().stream()
+                        .map(e -> new Object[] {e.getKey(), json.writeValueAsString(e.getValue())}).toList());
+        jdbc.batchUpdate("""
+                INSERT INTO recorded_trip (service_day, route, trip_id, brigade, headsign, departure, arrival, kind,
+                    vehicles, first_seen, last_seen, start_delay, end_delay, max_delay, average_kmh, distance_m,
+                    reports, run, outcome, stops, shape_hash, path, logic)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, ?::jsonb, ?, ?, ?)""",
+                new BatchPreparedStatementSetter() {
+                    @Override
+                    public void setValues(PreparedStatement ps, int i) throws SQLException {
+                        RecordedTrip t = trips.get(i);
+                        ps.setDate(1, Date.valueOf(t.day()));
+                        ps.setString(2, t.route());
+                        ps.setString(3, t.tripId());
+                        ps.setString(4, t.brigade());
+                        ps.setString(5, t.headsign());
+                        ps.setTimestamp(6, Timestamp.from(t.departure()));
+                        ps.setTimestamp(7, Timestamp.from(t.arrival()));
+                        ps.setString(8, t.kind());
+                        ps.setArray(9, ps.getConnection().createArrayOf("text", t.vehicles().toArray()));
+                        ps.setTimestamp(10, timestamp(t.firstSeen()));
+                        ps.setTimestamp(11, timestamp(t.lastSeen()));
+                        ps.setObject(12, t.startDelay(), Types.INTEGER);
+                        ps.setObject(13, t.endDelay(), Types.INTEGER);
+                        ps.setObject(14, t.maxDelay(), Types.INTEGER);
+                        ps.setObject(15, t.averageKmh(), Types.INTEGER);
+                        ps.setObject(16, t.distanceM(), Types.INTEGER);
+                        ps.setInt(17, t.reports().size());
+                        ps.setString(18, json.writeValueAsString(t.run()));
+                        ps.setString(19, t.outcome() == null ? null : json.writeValueAsString(t.outcome()));
+                        ps.setString(20, json.writeValueAsString(t.stops()));
+                        ps.setString(21, hashes.get(i));
+                        ps.setBytes(22, TripPath.encode(t.reports()));
+                        ps.setInt(23, TripBuilder.LOGIC);
+                    }
+
+                    @Override
+                    public int getBatchSize() {
+                        return trips.size();
+                    }
+                });
+    }
+
+    private RecordedTrip read(ResultSet rs) throws SQLException {
+        String outcome = rs.getString("outcome");
+        String points = rs.getString("points");
+        String[] vehicles = (String[]) rs.getArray("vehicles").getArray();
+        return new RecordedTrip(rs.getObject("service_day", LocalDate.class), rs.getString("route"),
+                rs.getString("trip_id"), rs.getString("brigade"), rs.getString("headsign"),
+                instant(rs, "departure"), instant(rs, "arrival"), rs.getString("kind"), List.of(vehicles),
+                instant(rs, "first_seen"), instant(rs, "last_seen"), integer(rs, "start_delay"),
+                integer(rs, "end_delay"), integer(rs, "max_delay"), integer(rs, "average_kmh"),
+                integer(rs, "distance_m"), json.readValue(rs.getString("run"), TripRunDto.Trip.class),
+                outcome == null ? null : json.readValue(outcome, Outcome.class),
+                json.readValue(rs.getString("stops"), new TypeReference<List<TripRunDto.DetailStop>>() { }),
+                points == null ? List.of() : json.readValue(points, new TypeReference<List<double[]>>() { }),
+                TripPath.decode(rs.getBytes("path")));
+    }
+
+    /** A shape's key: the SHA-1 of its points. */
+    static String hash(List<double[]> points) {
+        try {
+            MessageDigest sha = MessageDigest.getInstance("SHA-1");
+            sha.update(points.stream().map(p -> p[0] + "," + p[1]).collect(Collectors.joining(";"))
+                    .getBytes(StandardCharsets.UTF_8));
+            return HexFormat.of().formatHex(sha.digest());
+        } catch (NoSuchAlgorithmException ex) {
+            throw new IllegalStateException(ex);
+        }
+    }
+
+    private static Timestamp timestamp(Instant at) {
+        return at == null ? null : Timestamp.from(at);
+    }
+
+    private static Instant instant(ResultSet rs, String column) throws SQLException {
+        Timestamp at = rs.getTimestamp(column);
+        return at == null ? null : at.toInstant();
+    }
+
+    private static Integer integer(ResultSet rs, String column) throws SQLException {
+        int value = rs.getInt(column);
+        return rs.wasNull() ? null : value;
+    }
+}

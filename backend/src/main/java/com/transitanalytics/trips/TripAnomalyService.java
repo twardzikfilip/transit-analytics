@@ -37,6 +37,7 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Collectors;
 
 /** Abnormal trips: scheduled trips not run, run only partly, lost, or off their route. */
 @Service
@@ -67,15 +68,17 @@ public class TripAnomalyService {
     private static final String LOGIC = "1";
     private final DaySummaries summaries;
     private final DaySummaries.Store<Outcome> stored;
+    private final RecordedTripStore recorded;
 
     public TripAnomalyService(Timetables timetables, Reports reports, Shapes shapes, Clock clock,
-                              DaySummaries summaries) {
+                              DaySummaries summaries, RecordedTripStore recorded) {
         this.timetables = timetables;
         this.reports = reports;
         this.shapeReader = shapes;
         this.clock = clock;
         this.windows = new RecentCache<>(clock, CACHE_FOR, 16);
         this.summaries = summaries;
+        this.recorded = recorded;
         this.stored = summaries.keeping("trip-outcomes", () -> LOGIC, Outcome.class, TripAnomalies::key)
                 .upgrading(AnomalyNotes::upgrade);
         summaries.onOutdated("trip-outcomes", days::remove);
@@ -156,11 +159,36 @@ public class TripAnomalyService {
         if (!ServiceDay.start(day.plusDays(1)).plus(ServiceDayCache.DAY_SETTLES).isBefore(clock.instant())) {
             return judgeAndKeep(day, now);
         }
-        // The day is over: stored, or judged (one day at a time, as it takes seconds), as of now whatever the window.
-        List<Outcome> outcomes = load(day).orElseGet(() -> summaries.compute(
+        // The day is over: its recorded trips, stored outcomes, or judged (one day at a time, as it takes seconds), as
+        // of now whatever the window.
+        List<Outcome> outcomes = loadRecorded(day).or(() -> load(day)).orElseGet(() -> summaries.compute(
                 () -> load(day).orElseGet(() -> judgeAndKeep(day, clock.instant()))));
         WarmUp.pauseNow();
         return outcomes;
+    }
+
+    /** A day's outcomes from its recorded trips ({@link RecordedTripStore#outcomes}), kept in memory from now on. */
+    private Optional<List<Outcome>> loadRecorded(LocalDate day) {
+        long readIn = generation.get();
+        Optional<List<Outcome>> outcomes = recorded.outcomes(day);
+        outcomes.filter(o -> generation.get() == readIn)
+                .ifPresent(o -> days.put(day, new DayOutcomes(clock.instant(), o)));
+        return outcomes;
+    }
+
+    /** The keys ({@link TripAnomalies#key}) of a day's stored outcomes; none when none are stored. */
+    Set<String> storedOutcomeKeys(LocalDate day) {
+        return stored.load(day).map(o -> o.stream().map(TripAnomalies::key).collect(Collectors.toSet()))
+                .orElse(Set.of());
+    }
+
+    /**
+     * A whole day's trips judged against all its reports, with recording gaps from them, as of now: as a day that is
+     * over is judged here.
+     */
+    List<Outcome> judgeDay(List<ScheduledTrip> trips, List<Report> reports, Instant now) {
+        return trips.isEmpty() ? List.of()
+                : TripAnomalies.judge(trips, reports, TripAnomalies.Recording.of(reports), shapes().byId(), now);
     }
 
     /** A day's stored outcomes, kept in memory from now on. */

@@ -11,6 +11,7 @@ import com.transitanalytics.dto.TripRunDto;
 import com.transitanalytics.gtfs.GtfsProperties;
 import com.transitanalytics.recording.PositionSampleWriter;
 import com.transitanalytics.timetable.ServiceDay;
+import com.transitanalytics.trips.RecordedTripStore;
 import com.transitanalytics.trips.TripAnomalyService;
 import com.transitanalytics.trips.TripRunService;
 import com.transitanalytics.zbiorkom.FeedPosition;
@@ -93,7 +94,8 @@ class RecordedBrigadesIntegrationTest {
         var timetables = new Timetables(jdbc, feeds);
         var reports = new Reports(jdbc, tuesday);
         var shapes = new Shapes(jdbc);
-        var anomalies = new TripAnomalyService(timetables, reports, shapes, tuesday, DaySummaries.none());
+        var anomalies = new TripAnomalyService(timetables, reports, shapes, tuesday, DaySummaries.none(),
+                RecordedTripStore.none());
         new RecordedBrigades(jdbc, transaction, timetables, reports, anomalies, feeds, tuesday).learn("it");
 
         assertThat(jdbc.queryForList("""
@@ -106,7 +108,7 @@ class RecordedBrigadesIntegrationTest {
                 .as("the 09:00 trip never ran").containsExactly("101=IT-R1-1", "102=IT-R1-2", "201=IT-R1-1");
 
         var service = new BrigadeDayService(jdbc);
-        var runs = new TripRunService(timetables, reports, shapes, anomalies, tuesday);
+        var runs = new TripRunService(timetables, reports, shapes, anomalies, RecordedTripStore.none(), tuesday);
         assertThat(service.brigades("it").brigades()).extracting(BrigadeDto.BrigadeRef::brigade)
                 .containsExactly("IT-R1-1", "IT-R1-2");
         assertThat(service.brigades("it").brigades().get(0).routes()).containsExactly("IT-R1", "IT-R2");

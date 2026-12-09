@@ -510,7 +510,7 @@ class SecurityWebTest {
                 List.of("103"), NOW, List.of(new FleetDto.Day(LocalDate.of(2026, 11, 16), from, 1.5,
                 List.of(new FleetDto.Run(18000, 21000, "103", "103-05", "Choroszcz")), List.of())),
                 List.of(new FleetDto.Incident("missed", LocalDate.of(2026, 11, 16), "103", "103-05", "Choroszcz",
-                        from, List.of(TripAnomalyDto.Phrase.of("noBus")), List.of(), List.of())));
+                        "t1", from, List.of(TripAnomalyDto.Phrase.of("noBus")), List.of(), List.of())));
         given(fleetService.vehicle(7L, new ReportWindow(from, NOW))).willReturn(detail);
 
         mvc.perform(get("/api/fleet/vehicles/7").param("from", from.toString())
@@ -600,7 +600,7 @@ class SecurityWebTest {
                 .andExpect(jsonPath("$.total").value(51));
         mvc.perform(get("/api/trip-runs")).andExpect(status().isUnauthorized());
         given(tripRunService.detail(LocalDate.of(2026, 11, 23), "103-05", "t1")).willReturn(new TripRunDto.Detail(
-                "t1", List.of(new TripRunDto.DetailPoint(from, "230", 53.1, 23.1, 60, 0)),
+                "t1", null, List.of(new TripRunDto.DetailPoint(from, "230", 53.1, 23.1, 60, 0)),
                 List.of(new double[] {53.1, 23.1}), List.of(new TripRunDto.DetailStop(1, "Rynek", 53.1, 23.1, from, from, 0, 35))));
         mvc.perform(get("/api/trip-runs/2026-11-23/103-05/t1").header("Authorization", bearer("guest", "GUEST")))
                 .andExpect(status().isOk())

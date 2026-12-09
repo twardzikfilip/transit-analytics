@@ -102,15 +102,17 @@ public final class FleetDto {
      *
      * @param kind     vehicle-changed (it was replaced and not used again that day) or missed (its brigade's
      *                 trip not run while it ran the brigade's other trips)
+     * @param tripId   the timetable's trip, for its own page
      * @param timeline on a bus change, what each bus (it and its replacement) did when
      * @param paths    on a bus change, where each of those buses went over the time line, for a map
      */
-    public record Incident(String kind, LocalDate day, String route, String brigade, String headsign,
+    public record Incident(String kind, LocalDate day, String route, String brigade, String headsign, String tripId,
                            Instant scheduledDeparture, List<TripAnomalyDto.Phrase> note,
                            List<TripAnomalyDto.Span> timeline, List<Path> paths) {
 
         public Incident withPaths(List<Path> paths) {
-            return new Incident(kind, day, route, brigade, headsign, scheduledDeparture, note, timeline, paths);
+            return new Incident(kind, day, route, brigade, headsign, tripId, scheduledDeparture, note, timeline,
+                    paths);
         }
     }
 

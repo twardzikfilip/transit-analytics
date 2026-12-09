@@ -1,6 +1,7 @@
 package com.transitanalytics.routes;
 
 import com.transitanalytics.data.Reports;
+import com.transitanalytics.data.StopPasses;
 import com.transitanalytics.dto.RouteDetailDto.HourStat;
 import com.transitanalytics.dto.RouteDetailDto.StopPoint;
 import com.transitanalytics.dto.RouteDetailDto.Variant;
@@ -237,19 +238,7 @@ public final class RunTracker {
 
     /** Places stops [from, to) between t0 and t1: one at the midpoint, several spread by distance. */
     static void spread(double[] times, double[] km, int from, int to, double t0, double t1) {
-        int count = to - from;
-        double span = km[to - 1] - km[from];
-        if (count == 1 || span <= 0) {
-            for (int j = from; j < to; j++) {
-                times[j] = t0 + (t1 - t0) * (j - from + 0.5) / count;
-            }
-            return;
-        }
-        // Half the average stop spacing before the first and after the last stop, so the stops sit inside the gap.
-        double pad = span / (count - 1);
-        for (int j = from; j < to; j++) {
-            times[j] = t0 + (t1 - t0) * (km[j] - km[from] + pad / 2) / (span + pad);
-        }
+        StopPasses.spread(times, km, from, to, t0, t1);
     }
 
     /** Min, max, mean and median of the values, rounded to the decimals. */
