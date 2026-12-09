@@ -104,6 +104,8 @@ export interface VehicleIncident {
   route: string;
   brigade: string;
   headsign: string | null;
+  /** The timetable's trip, for its own page. */
+  tripId: string;
   scheduledDeparture: string;
   note: Phrase[];
   /** On a bus change: what each bus (it and its replacement) did when. */

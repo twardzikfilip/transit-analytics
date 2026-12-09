@@ -1,5 +1,6 @@
 {
   "nav": {
+    "backToBrigadeDay": "Back to the brigade's day",
     "dashboard": "Dashboard",
     "operation": "Operation",
     "network": "Network",
@@ -36,6 +37,7 @@
     "subpages": "{{name}}: pages"
   },
   "titles": {
+    "trip": "Trip of brigade {{value}}",
     "dashboard": "Dashboard",
     "brigades": "Brigades",
     "brigade": "Brigade {{value}}",
@@ -1530,6 +1532,8 @@
     }
   },
   "trips": {
+    "loadingTrip": "Loading the trip",
+    "ownPage": "The trip on its own page",
     "scheduledWindow": "Trips scheduled {{from}} – {{to}}",
     "search": "Search",
     "searchExample": "Bus, brigade, line or destination",

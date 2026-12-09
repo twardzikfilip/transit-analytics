@@ -56,7 +56,11 @@
         </ng-container>
         <ng-container matColumnDef="departure">
           <th mat-header-cell *matHeaderCellDef>{{ t('fleet.col.departure') }}</th>
-          <td mat-cell *matCellDef="let i">{{ time(i.scheduledDeparture) }}</td>
+          <td mat-cell *matCellDef="let i">
+            <a [routerLink]="tripPage(i.day, i.brigade, i.tripId)">{{
+              time(i.scheduledDeparture)
+            }}</a>
+          </td>
         </ng-container>
         <ng-container matColumnDef="line">
           <th mat-header-cell *matHeaderCellDef>{{ t('fleet.col.line') }}</th>

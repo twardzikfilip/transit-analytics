@@ -1,21 +1,20 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { MatRipple } from '@angular/material/core';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute } from '@angular/router';
 import { Card, EmptyState, Legend, LegendItem, Tag } from '../../shared/ui';
 import { catchError, of, startWith, switchMap } from 'rxjs';
 import { TripRunApi } from '../../core/api/api.services';
 import { TripRun, TripRunDetail } from '../../core/models/models';
 import { RouteBadge } from '../../shared/route-kind/route-kinds';
-import { phrasesText } from '../../shared/i18n/phrases';
-import { formatDelay, localTime } from '../../shared/format/time';
+import { localTime } from '../../shared/format/time';
 import { CHANGE_COLOR, DELAY_STOPS, NOT_RUN_COLOR, NOT_SEEN_COLOR } from '../../shared/palette';
 import { injectSetQuery } from '../../shared/url-query';
 import { busesText, departureDelayText, kindLabel, PROBLEMS } from '../brigades/brigade-format';
 import { TripDetail } from './trip-detail';
 import { TripMap } from './trip-map';
+import { TripFacts } from './trip-facts';
 import { TripAxis, TripLane, TripLanePatterns } from './trip-lane';
-import { delaySummary, longestHalts, tripEvents } from './trip-layout';
 import { t } from '../../core/i18n/t';
 
 /** How often a list that still changes is loaded again. */
@@ -34,13 +33,13 @@ export function tripKey(r: TripRun): string {
 @Component({
   selector: 'app-trip-list',
   imports: [
-    RouterLink,
     RouteBadge,
     TripLane,
     TripAxis,
     TripLanePatterns,
     TripDetail,
     TripMap,
+    TripFacts,
     Card,
     EmptyState,
     Legend,
@@ -105,11 +104,6 @@ export class TripList {
   protected readonly kindLabel = kindLabel;
   protected readonly busesText = busesText;
   protected readonly delayText = departureDelayText;
-  protected readonly delaySummary = delaySummary;
-  protected readonly events = tripEvents;
-  protected readonly halts = longestHalts;
-  protected readonly minutes = formatDelay;
-  protected readonly phrasesText = phrasesText;
 
   /** Opens a trip's details, or closes them when open. */
   protected toggle(r: TripRun): void {

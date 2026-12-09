@@ -84,7 +84,8 @@ public class Timetables {
                     zero.plusSeconds(first.departure()), zero.plusSeconds(last.arrival()),
                     stops.stream().mapToInt(Row::seq).toArray(), stops.stream().map(Row::stop).toArray(String[]::new),
                     stops.stream().mapToInt(row -> row.departure() - first.departure()).toArray(), first.shapeId(),
-                    new double[] {last.lat(), last.lon()}));
+                    new double[] {last.lat(), last.lon()},
+                    stops.stream().map(row -> new double[] {row.lat(), row.lon()}).toArray(double[][]::new)));
         }
         return trips;
     }

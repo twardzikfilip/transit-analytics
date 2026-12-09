@@ -142,6 +142,7 @@ function detail(to = '2026-11-17T11:00:00Z'): VehicleDetail {
         route: '11',
         brigade: '011-02',
         headsign: 'Dworzec',
+        tripId: 't7',
         scheduledDeparture: '2026-11-16T07:00:00Z',
         note: [{ key: 'notUsedAgain', params: { bus: '230' } }],
         timeline: [

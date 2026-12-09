@@ -1,0 +1,65 @@
+@let r = run();
+<div class="facts">
+  @let d = delaySummary(r);
+  <p>
+    {{
+      t('trips.delays', {
+        start: delayText(d.start),
+        end: delayText(d.end),
+        max: delayText(d.max),
+      })
+    }}
+  </p>
+  @if (r.averageKmh !== null) {
+    <p class="stat">
+      {{ t('trips.averageSpeed') }} <strong>{{ r.averageKmh }} km/h</strong>{{ ' '
+      }}<span class="muted">{{ t('trips.averageSpeedNote') }}</span>
+    </p>
+  }
+  @if (detail(); as d) {
+    @if (halts(d.stops); as longest) {
+      @if (longest.length) {
+        <p class="halts">
+          {{ t('trips.halts') }}
+          @for (h of longest; track h.index; let last = $last) {
+            <strong>{{ h.name }}</strong> {{ minutes(h.dwellSeconds) }}{{ last ? '' : ' · ' }}
+          }
+        </p>
+      }
+    }
+  }
+  @if (phrasesText(r.trip.note); as note) {
+    <p>{{ note }}</p>
+  }
+  @for (m of r.trip.missing; track $index) {
+    <p class="missing">
+      {{
+        t(m.why === 'not-run' ? 'brigades.notRunPart' : 'brigades.notSeenPart', {
+          from: m.fromStop,
+          to: m.toStop,
+          when: time(m.from) + '–' + time(m.to),
+        })
+      }}
+    </p>
+  }
+  @if (events(r); as list) {
+    @if (list.length) {
+      <ul class="events">
+        @for (e of list; track $index) {
+          <li>{{ e.text }}</li>
+        }
+      </ul>
+    }
+  }
+  @if (pageLink()) {
+    <a class="page-link" [routerLink]="tripLink(r)">{{ t('trips.ownPage') }}</a>
+  }
+  @if (brigadeLink()) {
+    <a
+      class="brigade-link"
+      [routerLink]="['/brigades', r.brigade]"
+      [queryParams]="{ date: r.serviceDay }"
+      >{{ t('trips.brigadeDay', { brigade: r.brigade }) }}</a
+    >
+  }
+</div>

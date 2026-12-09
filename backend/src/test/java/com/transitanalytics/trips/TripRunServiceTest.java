@@ -108,22 +108,24 @@ class TripRunServiceTest {
     }
 
     @Test
-    void tellsWhenTheBusPassedEachStop() {
+    void tellsWhenTheBusPassedEachStopBetweenItsReports() {
         // Heading to B from 06:00:30, to C from 06:03 (3 min late), then gone before D.
         List<Report> reports = List.of(report(30, 53.1, 2, 0), report(180, 53.103, 3, 180),
                 report(200, 53.103, 3, 180));
         var run = new com.transitanalytics.dto.BrigadeDto.ActualRun("230", 1, 3, "A", "C", T0, T0.plusSeconds(300),
                 0, 180);
-        List<TripRunService.StopTime> stops = TripRunService.stopTimes(TRIP, reports, List.of(run));
+        List<TripRunDto.DetailStop> stops = TripBuilder.stops(TRIP, reports, reports, TripRunService.segments(reports),
+                List.of(run));
         assertThat(stops).hasSize(5);
         assertThat(stops.get(1).scheduled()).isEqualTo(T0.plusSeconds(150));
-        assertThat(stops).extracting(TripRunService.StopTime::passed)
-                .containsExactly(T0.plusSeconds(30), T0.plusSeconds(180), null, null, null);
-        assertThat(stops.get(1).delay()).isEqualTo(180);
+        // B was passed between the reports at 06:00:30 and 06:03, half way; A before the first report: not seen.
+        assertThat(stops).extracting(TripRunDto.DetailStop::passed)
+                .containsExactly(null, T0.plusSeconds(105), null, null, null);
+        assertThat(stops.get(1).delay()).as("the reports' delays in proportion").isEqualTo(90);
         // A run to the last stop: it got there on arrival.
         var full = new com.transitanalytics.dto.BrigadeDto.ActualRun("230", 1, 5, "A", "Kościelna", T0,
                 T0.plusSeconds(700), 0, 100);
-        assertThat(TripRunService.stopTimes(TRIP, reports, List.of(full)).get(4))
+        assertThat(TripBuilder.stops(TRIP, reports, reports, TripRunService.segments(reports), List.of(full)).get(4))
                 .satisfies(s -> {
                     assertThat(s.passed()).isEqualTo(T0.plusSeconds(700));
                     assertThat(s.delay()).isEqualTo(100);
