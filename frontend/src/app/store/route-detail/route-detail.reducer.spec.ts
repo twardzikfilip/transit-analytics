@@ -10,9 +10,12 @@ describe('routeDetail reducer', () => {
     let state = reducer(undefined, RouteDetailActions.select({ route: '103' }));
     state = reducer(
       state,
-      RouteDetailActions.detailLoaded({ detail: { route: '103' } as RouteDetail }),
+      RouteDetailActions.loadDetailSuccess({ detail: { route: '103' } as RouteDetail }),
     );
-    state = reducer(state, RouteDetailActions.performanceLoaded({ route: '103', performance }));
+    state = reducer(
+      state,
+      RouteDetailActions.loadPerformanceSuccess({ route: '103', performance }),
+    );
     expect(state.performance).toBe(performance);
 
     state = reducer(state, RouteDetailActions.select({ route: '5' }));
@@ -24,7 +27,10 @@ describe('routeDetail reducer', () => {
 
   it("ignores another line's late performance", () => {
     let state = reducer(undefined, RouteDetailActions.select({ route: '5' }));
-    state = reducer(state, RouteDetailActions.performanceLoaded({ route: '103', performance }));
+    state = reducer(
+      state,
+      RouteDetailActions.loadPerformanceSuccess({ route: '103', performance }),
+    );
     expect(state.performance).toBeNull();
     expect(state.loadingPerformance).toBe(true);
   });

@@ -13,6 +13,7 @@ import com.transitanalytics.rail.proposal.ProposalStore.Meta;
 import com.transitanalytics.rail.proposal.ProposalStore.Stored;
 import com.transitanalytics.data.RailTrains.Train;
 import com.transitanalytics.rail.proposal.TrainPaths.Stretch;
+import com.transitanalytics.timetable.TimetableMath;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -187,7 +188,7 @@ public class CityRailProposal {
 
     private static CityRailProposalDto.Rules rules(int newDwell, int trains) {
         return new CityRailProposalDto.Rules(ProposalScheduler.HEADWAY / 60, ProposalScheduler.TURNAROUND / 60,
-                ProposalTimetables.hhmm(ProposalScheduler.FIRST), ProposalTimetables.hhmm(ProposalScheduler.LAST),
+                TimetableMath.hhmm(ProposalScheduler.FIRST), TimetableMath.hhmm(ProposalScheduler.LAST),
                 newDwell, RunTimeModel.HUB_DWELL, trains);
     }
 }

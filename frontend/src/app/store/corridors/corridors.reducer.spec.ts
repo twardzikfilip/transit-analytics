@@ -9,7 +9,7 @@ describe('corridors reducer', () => {
     state = corridorsFeature.reducer(state, CorridorsActions.load());
     expect(state.loading).toBe(true);
     expect(state.error).toBeNull();
-    state = corridorsFeature.reducer(state, CorridorsActions.loaded({ report }));
+    state = corridorsFeature.reducer(state, CorridorsActions.loadSuccess({ report }));
     state = corridorsFeature.reducer(state, CorridorsActions.load());
     expect(state.report).toBe(report);
   });

@@ -13,7 +13,7 @@ export const load = createEffect(
       ofType(TripAnomaliesActions.load),
       switchMap(({ window }) =>
         api.report(window).pipe(
-          map((report) => TripAnomaliesActions.loaded({ report })),
+          map((report) => TripAnomaliesActions.loadSuccess({ report })),
           catchError((err: HttpErrorResponse) =>
             of(TripAnomaliesActions.failure({ error: errorMessage(err) })),
           ),

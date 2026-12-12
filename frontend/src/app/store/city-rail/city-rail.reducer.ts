@@ -37,10 +37,10 @@ const initialState: CityRailState = {
 const reducer: ActionReducer<CityRailState> = createReducer(
   initialState,
   on(CityRailActions.load, (state) => ({ ...state, loading: true, error: null })),
-  on(CityRailActions.loaded, (state, { report }) => ({ ...state, report, loading: false })),
+  on(CityRailActions.loadSuccess, (state, { report }) => ({ ...state, report, loading: false })),
   on(CityRailActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
   on(CityRailActions.loadComparison, (state) => ({ ...state, comparisonLoading: true })),
-  on(CityRailActions.comparisonLoaded, (state, { comparison }) => ({
+  on(CityRailActions.loadComparisonSuccess, (state, { comparison }) => ({
     ...state,
     comparison,
     comparisonLoading: false,
@@ -51,7 +51,7 @@ const reducer: ActionReducer<CityRailState> = createReducer(
     error,
   })),
   on(CityRailActions.loadProposal, (state) => ({ ...state, proposalLoading: true })),
-  on(CityRailActions.proposalLoaded, (state, { proposal }) => ({
+  on(CityRailActions.loadProposalSuccess, (state, { proposal }) => ({
     ...state,
     proposal,
     proposalLoading: false,
@@ -62,7 +62,7 @@ const reducer: ActionReducer<CityRailState> = createReducer(
     error,
   })),
   on(CityRailActions.loadVariant, (state) => ({ ...state, variantLoading: true })),
-  on(CityRailActions.variantLoaded, (state, { solution, variant }) => ({
+  on(CityRailActions.loadVariantSuccess, (state, { solution, variant }) => ({
     ...state,
     variant: { solution, variant },
     variantLoading: false,

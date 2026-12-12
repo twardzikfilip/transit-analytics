@@ -1,6 +1,5 @@
 package com.transitanalytics.trips;
 
-import com.transitanalytics.geo.Geo;
 import com.transitanalytics.data.Report;
 import com.transitanalytics.data.ScheduledTrip;
 
@@ -82,7 +81,7 @@ public final class TripMatching {
             }
             kept.add(r);
             if (r.nextSeq() != null && r.nextSeq() >= last
-                    && Geo.meters(new double[] {r.lat(), r.lon()}, trip.lastStop()) <= AT_TERMINUS_METERS) {
+                    && r.metersTo(trip.lastStop()) <= AT_TERMINUS_METERS) {
                 arrived.add(r.vehicleId());
             }
         }

@@ -17,13 +17,13 @@ const byName = (a: AppUser, b: AppUser) =>
 const reducer: ActionReducer<UsersState> = createReducer(
   initialState,
   on(UsersActions.load, (state) => ({ ...state, loading: true, error: null })),
-  on(UsersActions.loaded, (state, { users }) => ({ ...state, users, loading: false })),
+  on(UsersActions.loadSuccess, (state, { users }) => ({ ...state, users, loading: false })),
   // A user added or removed shows at once, without loading the list again.
-  on(UsersActions.created, (state, { user }) => ({
+  on(UsersActions.createSuccess, (state, { user }) => ({
     ...state,
     users: [...(state.users ?? []), user].sort(byName),
   })),
-  on(UsersActions.deleted, (state, { username }) => ({
+  on(UsersActions.deleteSuccess, (state, { username }) => ({
     ...state,
     users: (state.users ?? []).filter((u) => u.username !== username),
   })),

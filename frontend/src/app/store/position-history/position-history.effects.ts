@@ -16,7 +16,7 @@ export const loadFleet = createEffect(
       ofType(PositionHistoryActions.load),
       switchMap(({ query }) =>
         api.fleet(query, query).pipe(
-          map((series) => PositionHistoryActions.fleetLoaded({ series })),
+          map((series) => PositionHistoryActions.loadFleetSuccess({ series })),
           catchError(toFailure),
         ),
       ),
@@ -30,7 +30,7 @@ export const loadDelays = createEffect(
       ofType(PositionHistoryActions.load),
       switchMap(({ query }) =>
         api.delays(query, query).pipe(
-          map((delays) => PositionHistoryActions.delaysLoaded({ delays })),
+          map((delays) => PositionHistoryActions.loadDelaysSuccess({ delays })),
           catchError(toFailure),
         ),
       ),
@@ -44,7 +44,7 @@ export const loadRoutes = createEffect(
       ofType(PositionHistoryActions.load),
       switchMap(({ query }) =>
         api.routes(query, query.agencies).pipe(
-          map((routes) => PositionHistoryActions.routesLoaded({ routes })),
+          map((routes) => PositionHistoryActions.loadRoutesSuccess({ routes })),
           catchError(toFailure),
         ),
       ),
@@ -59,7 +59,7 @@ export const loadDwell = createEffect(
       ofType(PositionHistoryActions.load),
       switchMap(({ query }) =>
         api.dwell(query, query).pipe(
-          map((dwell) => PositionHistoryActions.dwellLoaded({ dwell })),
+          map((dwell) => PositionHistoryActions.loadDwellSuccess({ dwell })),
           catchError(toFailure),
         ),
       ),
@@ -74,7 +74,7 @@ export const loadToday = createEffect(
       ofType(PositionHistoryActions.loadToday),
       switchMap(() =>
         api.today().pipe(
-          map((today) => PositionHistoryActions.todayLoaded({ today })),
+          map((today) => PositionHistoryActions.loadTodaySuccess({ today })),
           catchError(toFailure),
         ),
       ),

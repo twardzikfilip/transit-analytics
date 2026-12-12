@@ -191,4 +191,35 @@ public class Reports {
                         rs.getDouble("latitude"), rs.getDouble("longitude")),
                 args);
     }
+
+    /** A vehicle's reports in {@code [from, to]} (its reports are in time order). */
+    public static List<Report> between(List<Report> reports, Instant from, Instant to) {
+        if (reports == null) {
+            return List.of();
+        }
+        return reports.stream().filter(r -> !r.time().isBefore(from) && !r.time().isAfter(to)).toList();
+    }
+
+    /** A vehicle's last report before {@code time}, or null. */
+    public static Report before(List<Report> reports, Instant time) {
+        if (reports == null) {
+            return null;
+        }
+        Report found = null;
+        for (Report r : reports) {
+            if (!r.time().isBefore(time)) {
+                break;
+            }
+            found = r;
+        }
+        return found;
+    }
+
+    /** A vehicle's first report after {@code time}, or null. */
+    public static Report after(List<Report> reports, Instant time) {
+        if (reports == null) {
+            return null;
+        }
+        return reports.stream().filter(r -> r.time().isAfter(time)).findFirst().orElse(null);
+    }
 }

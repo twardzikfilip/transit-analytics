@@ -1,5 +1,6 @@
 package com.transitanalytics.timetable;
 
+import com.transitanalytics.geo.Geo;
 import org.junit.jupiter.api.Test;
 
 import java.util.List;
@@ -36,6 +37,6 @@ class StopPlacesTest {
         var far = at("Far", 53.14090, 23.14470);
         assertThat(StopPlaces.places(List.of(st4, near, far), List.of(st1)))
                 .extracting(StopPlaces.Place::name).containsExactly("Centrum st. 4", "Far");
-        assertThat(StopPlaces.meters(53.13370, 23.14470, 53.13775, 23.14470)).isBetween(440.0, 460.0);
+        assertThat(Geo.meters(53.13370, 23.14470, 53.13775, 23.14470)).isBetween(440.0, 460.0);
     }
 }

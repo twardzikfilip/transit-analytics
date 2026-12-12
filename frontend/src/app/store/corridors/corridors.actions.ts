@@ -5,7 +5,7 @@ export const CorridorsActions = createActionGroup({
   source: 'Corridors',
   events: {
     Load: emptyProps(),
-    Loaded: props<{ report: CorridorReport }>(),
+    'Load Success': props<{ report: CorridorReport }>(),
     Failure: props<{ error: string }>(),
   },
 });

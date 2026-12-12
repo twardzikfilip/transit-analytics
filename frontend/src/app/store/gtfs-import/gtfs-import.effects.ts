@@ -12,7 +12,7 @@ export const loadFeeds = createEffect(
       ofType(GtfsImportActions.loadFeeds),
       switchMap(() =>
         api.feeds().pipe(
-          map((feeds) => GtfsImportActions.feedsLoaded({ feeds })),
+          map((feeds) => GtfsImportActions.loadFeedsSuccess({ feeds })),
           catchError((err: HttpErrorResponse) =>
             of(GtfsImportActions.feedsFailure({ error: errorMessage(err) })),
           ),

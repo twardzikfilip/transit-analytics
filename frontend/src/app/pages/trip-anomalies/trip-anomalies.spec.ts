@@ -171,7 +171,7 @@ describe('Abnormal trips page', () => {
     ];
     const { el, store } = renderPage(
       TripAnomalies,
-      stateAfter(tripAnomaliesFeature, TripAnomaliesActions.loaded({ report: report(trips) })),
+      stateAfter(tripAnomaliesFeature, TripAnomaliesActions.loadSuccess({ report: report(trips) })),
       { from: '2026-11-17T09:00', to: '2026-11-17T15:00' },
     );
 
@@ -263,7 +263,7 @@ describe('Abnormal trips page', () => {
     ];
     const { el, fixture, render } = renderPage(
       TripAnomalies,
-      stateAfter(tripAnomaliesFeature, TripAnomaliesActions.loaded({ report: report(trips) })),
+      stateAfter(tripAnomaliesFeature, TripAnomaliesActions.loadSuccess({ report: report(trips) })),
     );
     const rows = () => el.querySelectorAll('table.trips tbody tr:not(.detour-row)');
     expect(rows()).toHaveLength(PAGE_ROWS);
@@ -318,7 +318,7 @@ describe('Abnormal trips page', () => {
       TripAnomalies,
       stateAfter(
         tripAnomaliesFeature,
-        TripAnomaliesActions.loaded({ report: report([changed, trip('lost', '12', 2)]) }),
+        TripAnomaliesActions.loadSuccess({ report: report([changed, trip('lost', '12', 2)]) }),
       ),
     );
     const rows = () => el.querySelectorAll('table.trips tbody tr:not(.detour-row)');
@@ -352,7 +352,7 @@ describe('Abnormal trips page', () => {
       TripAnomalies,
       stateAfter(
         tripAnomaliesFeature,
-        TripAnomaliesActions.loaded({
+        TripAnomaliesActions.loadSuccess({
           report: report([trip('detour', '9', 1), trip('lost', '12', 2)]),
         }),
       ),
@@ -381,7 +381,7 @@ describe('Abnormal trips page', () => {
     vi.setSystemTime(new Date('2026-11-17T12:00:30Z'));
     const { el, store, setQuery } = renderPage(
       TripAnomalies,
-      stateAfter(tripAnomaliesFeature, TripAnomaliesActions.loaded({ report: report() })),
+      stateAfter(tripAnomaliesFeature, TripAnomaliesActions.loadSuccess({ report: report() })),
     );
     vi.advanceTimersByTime(0);
     const loads = () =>
@@ -467,7 +467,7 @@ describe('trip anomalies effect', () => {
   it('loads the report for the window, or reports the failure', () => {
     const r = report();
     const api = { report: vi.fn(() => of(r)) };
-    expect(run(api)).toEqual([TripAnomaliesActions.loaded({ report: r })]);
+    expect(run(api)).toEqual([TripAnomaliesActions.loadSuccess({ report: r })]);
     expect(api.report).toHaveBeenCalledWith({ from: 'A', to: 'B' });
     const failing = {
       report: () =>

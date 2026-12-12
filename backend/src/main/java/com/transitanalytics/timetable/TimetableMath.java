@@ -30,6 +30,11 @@ public final class TimetableMath {
         return Math.round(value * f) / f;
     }
 
+    /** "HH:MM" of seconds after midnight; past midnight from 00:00 again. */
+    public static String hhmm(int seconds) {
+        return "%02d:%02d".formatted(seconds / 3600 % 24, seconds / 60 % 60);
+    }
+
     /** Nearest-rank percentile ({@code p} 0–1) of sorted values; 0 when there are none. */
     public static double percentile(double[] sorted, double p) {
         if (sorted.length == 0) {

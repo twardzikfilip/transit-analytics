@@ -8,6 +8,7 @@ import com.transitanalytics.dto.DelayGenerationDto.ExampleStop;
 import com.transitanalytics.dto.DelayGenerationDto.RouteStretch;
 import com.transitanalytics.dto.DelayGenerationDto.RouteSummary;
 import com.transitanalytics.dto.DelayGenerationDto;
+import com.transitanalytics.geo.Geo;
 import com.transitanalytics.timetable.ServiceDay;
 import com.transitanalytics.timetable.StopPlaces;
 
@@ -129,8 +130,8 @@ public final class DelayGeneration {
         Stop resolve(String name, double lat, double lon) {
             String display = SPACES.matcher(name).replaceAll(" ").strip();
             StopPlaces.StopRef nearest = byKey.getOrDefault(matchKey(name), List.of()).stream()
-                    .min(Comparator.comparingDouble(s -> StopPlaces.meters(lat, lon, s.lat(), s.lon())))
-                    .filter(s -> StopPlaces.meters(lat, lon, s.lat(), s.lon()) <= MATCH_METERS)
+                    .min(Comparator.comparingDouble(s -> Geo.meters(lat, lon, s.lat(), s.lon())))
+                    .filter(s -> Geo.meters(lat, lon, s.lat(), s.lon()) <= MATCH_METERS)
                     .orElse(null);
             Stop stop = nearest == null ? new Stop(display, round(lat, 5), round(lon, 5))
                     : new Stop(display, nearest.lat(), nearest.lon());

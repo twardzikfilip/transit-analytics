@@ -14,6 +14,7 @@ import com.transitanalytics.rail.JourneyPlanner.Journey;
 import com.transitanalytics.rail.JourneyPlanner.Ride;
 import com.transitanalytics.timetable.Periods;
 import com.transitanalytics.timetable.ServiceDay;
+import com.transitanalytics.timetable.TimetableMath;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -341,14 +342,9 @@ public class RailBusComparison {
             return null;
         }
         List<CityRailDto.Leg> legs = journey.legs().stream().map(l -> new CityRailDto.Leg(l.ride().route(),
-                name(network, l.on().stop()), name(network, l.off().stop()), hhmm(l.on().departure()),
-                hhmm(l.off().arrival()))).toList();
-        return new CityRailDto.Journey((int) Math.round(journey.seconds() / 60.0), hhmm(journey.departure()),
-                hhmm(journey.arrival()), legs);
-    }
-
-    /** "HH:MM", past midnight from 00:00 again. */
-    static String hhmm(int seconds) {
-        return "%02d:%02d".formatted(seconds / 3600 % 24, seconds / 60 % 60);
+                name(network, l.on().stop()), name(network, l.off().stop()), TimetableMath.hhmm(l.on().departure()),
+                TimetableMath.hhmm(l.off().arrival()))).toList();
+        return new CityRailDto.Journey((int) Math.round(journey.seconds() / 60.0), TimetableMath.hhmm(journey.departure()),
+                TimetableMath.hhmm(journey.arrival()), legs);
     }
 }

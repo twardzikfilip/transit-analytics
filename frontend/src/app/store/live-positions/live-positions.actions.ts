@@ -9,7 +9,7 @@ export const LivePositionsActions = createActionGroup({
     Failure: props<{ error: string }>(),
     /** What the map's filters offer: every operator ever recorded and every route. */
     'Load Choices': emptyProps(),
-    'Agencies Loaded': props<{ agencies: string[] }>(),
-    'Routes Loaded': props<{ routes: RouteRef[] }>(),
+    'Load Agencies Success': props<{ agencies: string[] }>(),
+    'Load Routes Success': props<{ routes: RouteRef[] }>(),
   },
 });

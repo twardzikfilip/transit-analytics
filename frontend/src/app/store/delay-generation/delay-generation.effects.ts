@@ -13,7 +13,7 @@ export const load = createEffect(
       ofType(DelayGenerationActions.load),
       switchMap(({ window }) =>
         api.report(window).pipe(
-          map((report) => DelayGenerationActions.loaded({ report })),
+          map((report) => DelayGenerationActions.loadSuccess({ report })),
           catchError((err: HttpErrorResponse) =>
             of(DelayGenerationActions.failure({ error: errorMessage(err) })),
           ),
@@ -32,7 +32,7 @@ export const loadRoute = createEffect(
         action.type === DelayGenerationActions.clearRoute.type
           ? of()
           : api.route(action.window, action.route).pipe(
-              map((report) => DelayGenerationActions.routeLoaded({ report })),
+              map((report) => DelayGenerationActions.loadRouteSuccess({ report })),
               catchError((err: HttpErrorResponse) =>
                 of(DelayGenerationActions.routeFailure({ error: errorMessage(err) })),
               ),

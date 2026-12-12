@@ -10,6 +10,7 @@ import com.transitanalytics.rail.proposal.ProposalScheduler.Trip;
 import com.transitanalytics.data.RailTrains.Train;
 import com.transitanalytics.rail.proposal.TrainPaths.At;
 import com.transitanalytics.rail.proposal.TrainPaths.Stretch;
+import com.transitanalytics.timetable.TimetableMath;
 
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -71,7 +72,7 @@ final class ProposalTimetables {
                 for (int i = 0; i < run.stations().size(); i++) {
                     boolean last = i == run.stations().size() - 1;
                     times.add(!last && i > 0 && passed.contains(run.stations().get(i)) ? PASSES
-                            : hhmm(trip.start() + (last ? run.arrive()[i] : run.depart()[i])));
+                            : TimetableMath.hhmm(trip.start() + (last ? run.arrive()[i] : run.depart()[i])));
                 }
                 columns.add(new Column(trip.start(), new CityRailProposalDto.Trip("city", route.id(), times, conflict)));
             }
@@ -112,7 +113,7 @@ final class ProposalTimetables {
             List<String> times = new ArrayList<>();
             for (int i = 0; i < at.length; i++) {
                 times.add(at[i] == null ? null : !at[i].calls() ? PASSES
-                        : hhmm(i == j ? at[i].arrive() : at[i].depart()));
+                        : TimetableMath.hhmm(i == j ? at[i].arrive() : at[i].depart()));
             }
             columns.add(new Column(at[first].depart() - run.depart()[first], new CityRailProposalDto.Trip(
                     train.agency(), train.label(), times, false)));
@@ -130,9 +131,5 @@ final class ProposalTimetables {
 
     private static double round(double km) {
         return Math.round(km * 100) / 100.0;
-    }
-
-    static String hhmm(int seconds) {
-        return "%02d:%02d".formatted(seconds / 3600 % 24, seconds / 60 % 60);
     }
 }

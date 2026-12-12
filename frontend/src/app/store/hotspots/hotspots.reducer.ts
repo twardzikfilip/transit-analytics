@@ -14,7 +14,7 @@ const initialState: HotspotsState = { report: null, loading: false, error: null 
 const reducer: ActionReducer<HotspotsState> = createReducer(
   initialState,
   on(HotspotsActions.load, (state) => ({ ...state, loading: true, error: null })),
-  on(HotspotsActions.loaded, (state, { report }) => ({ ...state, report, loading: false })),
+  on(HotspotsActions.loadSuccess, (state, { report }) => ({ ...state, report, loading: false })),
   on(HotspotsActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
 );
 

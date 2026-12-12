@@ -16,7 +16,11 @@ export const routeStatsFeature = createFeature({
   reducer: createReducer(
     initialState,
     on(RouteStatsActions.load, (state) => ({ ...state, loading: true, error: null })),
-    on(RouteStatsActions.loaded, (state, { report }) => ({ ...state, report, loading: false })),
+    on(RouteStatsActions.loadSuccess, (state, { report }) => ({
+      ...state,
+      report,
+      loading: false,
+    })),
     on(RouteStatsActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
   ),
 });

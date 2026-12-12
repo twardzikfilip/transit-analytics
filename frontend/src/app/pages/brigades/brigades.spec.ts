@@ -147,7 +147,7 @@ describe('Brigades page', () => {
   it("opens a brigade's own page, keeping the agency for the way back", () => {
     const { el, fixture } = renderPage(
       BrigadesPage,
-      stateAfter(brigadesFeature, BrigadesActions.listLoaded({ list: LIST })),
+      stateAfter(brigadesFeature, BrigadesActions.loadListSuccess({ list: LIST })),
       { agency: 'BKM' },
     );
     const navigate = vi
@@ -179,7 +179,7 @@ describe('Brigades page', () => {
   it('offers the brigades to pick from, with the agencies', async () => {
     const { el, store, fixture } = renderPage(
       BrigadesPage,
-      stateAfter(brigadesFeature, BrigadesActions.listLoaded({ list: LIST })),
+      stateAfter(brigadesFeature, BrigadesActions.loadListSuccess({ list: LIST })),
     );
     expect(store.dispatch).not.toHaveBeenCalledWith(
       expect.objectContaining({ brigade: expect.anything() }),
@@ -225,7 +225,7 @@ describe('Brigade page', () => {
   it("shows the brigade's day: tiles, the timeline and every trip", () => {
     const { el, fixture } = renderPage(
       BrigadePage,
-      stateAfter(brigadesFeature, BrigadesActions.dayLoaded({ day: day() })),
+      stateAfter(brigadesFeature, BrigadesActions.loadDaySuccess({ day: day() })),
       { date: '2026-11-18', agency: 'BKM' },
       [],
       { brigade: '103-05' },
@@ -258,7 +258,7 @@ describe('Brigade page', () => {
   const withTrips = (query: Record<string, string> = {}, tripsOf = '103-05') =>
     renderPage(
       BrigadePage,
-      stateAfter(brigadesFeature, BrigadesActions.dayLoaded({ day: day(tripsOf) })),
+      stateAfter(brigadesFeature, BrigadesActions.loadDaySuccess({ day: day(tripsOf) })),
       { date: '2026-11-18', ...query },
       [{ provide: TripRunApi, useValue: { detail: () => of(null) } }],
       { brigade: '103-05' },
@@ -309,7 +309,7 @@ describe('Brigade page', () => {
   it("doesn't show a previous brigade's day while another loads", () => {
     const { el } = renderPage(
       BrigadePage,
-      stateAfter(brigadesFeature, BrigadesActions.dayLoaded({ day: day() })),
+      stateAfter(brigadesFeature, BrigadesActions.loadDaySuccess({ day: day() })),
       {},
       [],
       { brigade: '016-02' },
@@ -401,7 +401,7 @@ describe('Brigades effects', () => {
     expect(api.list).toHaveBeenCalledWith('BKM');
     expect(api.day).toHaveBeenCalledWith('103-05', null);
     expect(out).toEqual([
-      BrigadesActions.listLoaded({ list: LIST }),
+      BrigadesActions.loadListSuccess({ list: LIST }),
       BrigadesActions.failure({ error: 'No such' }),
     ]);
   });

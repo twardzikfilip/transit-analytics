@@ -20,7 +20,7 @@ const meta: Meta<BrigadesPage> = {
       providers: storyProviders({
         state: stateAfter(
           brigadesFeature,
-          BrigadesActions.listLoaded({
+          BrigadesActions.loadListSuccess({
             list: {
               agency: 'BKM',
               agencies: [

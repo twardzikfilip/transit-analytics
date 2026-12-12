@@ -146,7 +146,7 @@ describe('Trips page', () => {
   it('loads the trips of the window and shows each with its time line', () => {
     const { el, store } = renderPage(
       Trips,
-      stateAfter(tripRunsFeature, TripRunsActions.loaded({ page: page([run()]) })),
+      stateAfter(tripRunsFeature, TripRunsActions.loadSuccess({ page: page([run()]) })),
       { q: '103-05' },
     );
     expect(store.dispatch).toHaveBeenCalledWith(
@@ -172,7 +172,7 @@ describe('Trips page', () => {
     const r = run();
     const { el, fixture } = renderPage(
       Trips,
-      stateAfter(tripRunsFeature, TripRunsActions.loaded({ page: page([r]) })),
+      stateAfter(tripRunsFeature, TripRunsActions.loadSuccess({ page: page([r]) })),
       { trip: tripKey(r) },
       [
         {
@@ -226,7 +226,7 @@ describe('Trips page', () => {
       Trips,
       stateAfter(
         tripRunsFeature,
-        TripRunsActions.loaded({
+        TripRunsActions.loadSuccess({
           page: page([], { q: 'xyz', from: '2026-11-16T14:30:00Z', shownFrom: at('14:30') }),
         }),
       ),
@@ -255,7 +255,7 @@ describe('Trips page', () => {
     );
     const { el, setQuery, fixture } = renderPage(
       Trips,
-      stateAfter(tripRunsFeature, TripRunsActions.loaded({ page: page([r]) })),
+      stateAfter(tripRunsFeature, TripRunsActions.loadSuccess({ page: page([r]) })),
       { trip: tripKey(r) },
       [{ provide: TripRunApi, useValue: { detail } }],
     );
@@ -285,7 +285,7 @@ describe('Trips page', () => {
     const r = run();
     const { el } = renderPage(
       Trips,
-      stateAfter(tripRunsFeature, TripRunsActions.loaded({ page: page([r]) })),
+      stateAfter(tripRunsFeature, TripRunsActions.loadSuccess({ page: page([r]) })),
       { trip: tripKey(r), map: '1' },
       [{ provide: TripRunApi, useValue: { detail: () => throwError(() => new Error('500')) } }],
     );

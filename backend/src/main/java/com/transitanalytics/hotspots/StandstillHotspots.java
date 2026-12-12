@@ -58,7 +58,7 @@ public final class StandstillHotspots {
     static List<Standstill> awayFromStops(List<Standstill> standstills, List<StopPoint> stops) {
         Grid<StopPoint> grid = new Grid<>(stops, StopPoint::lat, StopPoint::lon, TERMINAL_METERS);
         return standstills.stream().filter(s -> grid.near(s.lat(), s.lon(), TERMINAL_METERS).stream().noneMatch(p -> {
-            double m = StopPlaces.meters(s.lat(), s.lon(), p.lat(), p.lon());
+            double m = Geo.meters(s.lat(), s.lon(), p.lat(), p.lon());
             return m < STOP_METERS || (p.terminal() && m < TERMINAL_METERS);
         })).toList();
     }
@@ -145,13 +145,13 @@ public final class StandstillHotspots {
         double total = seconds(c);
         double lat = c.stream().mapToDouble(s -> s.lat() * s.seconds()).sum() / total;
         double lon = c.stream().mapToDouble(s -> s.lon() * s.seconds()).sum() / total;
-        double[] distances = c.stream().mapToDouble(s -> StopPlaces.meters(lat, lon, s.lat(), s.lon())).sorted()
+        double[] distances = c.stream().mapToDouble(s -> Geo.meters(lat, lon, s.lat(), s.lon())).sorted()
                 .toArray();
         double[] durations = c.stream().mapToDouble(Standstill::seconds).sorted().toArray();
 
         List<StopPoint> candidates = stopGrid.near(lat, lon, 500);
         StopPoint nearest = (candidates.isEmpty() ? stops : candidates).stream()
-                .min(Comparator.comparingDouble(p -> StopPlaces.meters(lat, lon, p.lat(), p.lon()))).orElse(null);
+                .min(Comparator.comparingDouble(p -> Geo.meters(lat, lon, p.lat(), p.lon()))).orElse(null);
 
         List<RouteTime> routes = c.stream().collect(Collectors.groupingBy(Standstill::route,
                         Collectors.summingDouble(Standstill::seconds))).entrySet().stream()
@@ -189,7 +189,7 @@ public final class StandstillHotspots {
                 (int) Math.round(total / c.size()), (int) Math.round(percentile(durations, 0.5)),
                 (int) Math.round(percentile(durations, 0.9)),
                 nearest == null ? null : StopPlaces.stopName(nearest.name()),
-                nearest == null ? 0 : (int) Math.round(StopPlaces.meters(lat, lon, nearest.lat(), nearest.lon())),
+                nearest == null ? 0 : (int) Math.round(Geo.meters(lat, lon, nearest.lat(), nearest.lon())),
                 routes, approaches, peakHour);
     }
 
@@ -284,7 +284,7 @@ public final class StandstillHotspots {
             if (Math.abs(square - limit) > limit * 1e-9) {
                 return square < limit;
             }
-            return StopPlaces.meters(latDeg, lonDeg, lats[i], lons[i]) <= meters;
+            return Geo.meters(latDeg, lonDeg, lats[i], lons[i]) <= meters;
         }
 
         public List<T> near(double latDeg, double lonDeg, double meters) {

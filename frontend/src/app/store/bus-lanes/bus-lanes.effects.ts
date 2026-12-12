@@ -13,7 +13,7 @@ export const load = createEffect(
       ofType(BusLanesActions.load),
       switchMap(({ window }) =>
         api.report(window).pipe(
-          map((report) => BusLanesActions.loaded({ report })),
+          map((report) => BusLanesActions.loadSuccess({ report })),
           catchError((err: HttpErrorResponse) =>
             of(BusLanesActions.failure({ error: errorMessage(err) })),
           ),

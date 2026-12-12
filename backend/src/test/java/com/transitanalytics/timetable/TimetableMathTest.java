@@ -49,6 +49,12 @@ class TimetableMathTest {
     }
 
     @Test
+    void formatsTimesPastMidnightFromZeroAgain() {
+        assertThat(TimetableMath.hhmm(6 * 3600 + 30 * 60)).isEqualTo("06:30");
+        assertThat(TimetableMath.hhmm(25 * 3600 + 10 * 60)).isEqualTo("01:10");
+    }
+
+    @Test
     void ordersRoutesNaturally() {
         assertThat(List.of("N1", "100", "2", "10").stream().sorted(TimetableMath.ROUTE_ORDER))
                 .containsExactly("2", "10", "100", "N1");

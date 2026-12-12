@@ -69,7 +69,7 @@ describe('Stop hotspots page', () => {
     useSvgMaps();
     const { el, store, fixture } = renderPage(
       Hotspots,
-      stateAfter(hotspotsFeature, HotspotsActions.loaded({ report: report() })),
+      stateAfter(hotspotsFeature, HotspotsActions.loadSuccess({ report: report() })),
       { from: '2026-11-01T06:00', to: '2026-11-17T06:00', route: '21' },
     );
 
@@ -112,7 +112,7 @@ describe('Stop hotspots page', () => {
     useSvgMaps();
     const { el, render } = renderPage(
       Hotspots,
-      stateAfter(hotspotsFeature, HotspotsActions.loaded({ report: report(FIRST_ROWS + 3) })),
+      stateAfter(hotspotsFeature, HotspotsActions.loadSuccess({ report: report(FIRST_ROWS + 3) })),
     );
     const rows = () => [...el.querySelectorAll('table.hotspots tbody tr')] as HTMLElement[];
     expect(rows()).toHaveLength(FIRST_ROWS);
@@ -138,7 +138,7 @@ describe('Stop hotspots page', () => {
   it('switches the window and line through the URL', async () => {
     const { el, store, fixture, setQuery } = renderPage(
       Hotspots,
-      stateAfter(hotspotsFeature, HotspotsActions.loaded({ report: report(0) })),
+      stateAfter(hotspotsFeature, HotspotsActions.loadSuccess({ report: report(0) })),
       { from: '2026-11-01T06:00', to: '2026-11-17T06:00' },
     );
     const navigate = vi
@@ -208,7 +208,7 @@ describe('hotspots effect', () => {
   it('loads the report for the window and line, or reports the failure', () => {
     const r = report();
     const api = { report: vi.fn(() => of(r)) };
-    expect(run(api)).toEqual([HotspotsActions.loaded({ report: r })]);
+    expect(run(api)).toEqual([HotspotsActions.loadSuccess({ report: r })]);
     expect(api.report).toHaveBeenCalledWith({ from: 'A', to: 'B' }, '10');
 
     const failing = {

@@ -22,9 +22,13 @@ const initialState: BrigadesState = {
 const reducer: ActionReducer<BrigadesState> = createReducer(
   initialState,
   on(BrigadesActions.loadList, (state) => ({ ...state, loadingList: true, error: null })),
-  on(BrigadesActions.listLoaded, (state, { list }) => ({ ...state, list, loadingList: false })),
+  on(BrigadesActions.loadListSuccess, (state, { list }) => ({
+    ...state,
+    list,
+    loadingList: false,
+  })),
   on(BrigadesActions.loadDay, (state) => ({ ...state, loadingDay: true, error: null })),
-  on(BrigadesActions.dayLoaded, (state, { day }) => ({ ...state, day, loadingDay: false })),
+  on(BrigadesActions.loadDaySuccess, (state, { day }) => ({ ...state, day, loadingDay: false })),
   on(BrigadesActions.clearDay, (state) => ({ ...state, day: null, loadingDay: false })),
   on(BrigadesActions.failure, (state, { error }) => ({
     ...state,

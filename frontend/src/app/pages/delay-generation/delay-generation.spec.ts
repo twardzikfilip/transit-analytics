@@ -142,8 +142,8 @@ function routeReport(): DelayRouteReport {
 function withRoute() {
   return stateAfter(
     delayGenerationFeature,
-    DelayGenerationActions.loaded({ report: report() }),
-    DelayGenerationActions.routeLoaded({ report: routeReport() }),
+    DelayGenerationActions.loadSuccess({ report: report() }),
+    DelayGenerationActions.loadRouteSuccess({ report: routeReport() }),
   );
 }
 
@@ -163,7 +163,7 @@ describe('Delay generation page', () => {
     useSvgMaps();
     const { el, store } = renderPage(
       DelayGeneration,
-      stateAfter(delayGenerationFeature, DelayGenerationActions.loaded({ report: report() })),
+      stateAfter(delayGenerationFeature, DelayGenerationActions.loadSuccess({ report: report() })),
       URL_WINDOW,
     );
 
@@ -200,7 +200,7 @@ describe('Delay generation page', () => {
   it('switches the window, part of the day and line through the URL', async () => {
     const { el, store, fixture, setQuery } = renderPage(
       DelayGeneration,
-      stateAfter(delayGenerationFeature, DelayGenerationActions.loaded({ report: report() })),
+      stateAfter(delayGenerationFeature, DelayGenerationActions.loadSuccess({ report: report() })),
     );
     const navigate = vi
       .spyOn(fixture.debugElement.injector.get(Router), 'navigate')
@@ -289,7 +289,7 @@ describe('Delay generation page', () => {
   it('closes the line and shows its loading and errors', () => {
     const loading = stateAfter(
       delayGenerationFeature,
-      DelayGenerationActions.loaded({ report: report() }),
+      DelayGenerationActions.loadSuccess({ report: report() }),
       DelayGenerationActions.loadRoute({ window: CUSTOM, route: '99' }),
     );
     const { el, fixture } = renderPage(DelayGeneration, loading, { route: '99' });
@@ -308,7 +308,7 @@ describe('Delay generation page', () => {
   it('shows a line without runs, and a failure', () => {
     const empty = stateAfter(
       delayGenerationFeature,
-      DelayGenerationActions.routeLoaded({ report: { ...routeReport(), directions: [] } }),
+      DelayGenerationActions.loadRouteSuccess({ report: { ...routeReport(), directions: [] } }),
       DelayGenerationActions.routeFailure({ error: 'Server error' }),
     );
     const { el } = renderPage(DelayGeneration, empty, { route: '21' });
@@ -371,7 +371,7 @@ describe('delay generation effects', () => {
     const r = report();
     const api = { report: vi.fn(() => of(r)) };
     expect(run(load, api, DelayGenerationActions.load({ window: { from: 'A', to: 'B' } }))).toEqual(
-      [DelayGenerationActions.loaded({ report: r })],
+      [DelayGenerationActions.loadSuccess({ report: r })],
     );
     expect(api.report).toHaveBeenCalledWith({ from: 'A', to: 'B' });
     expect(
@@ -391,7 +391,7 @@ describe('delay generation effects', () => {
       route: '21',
     });
     expect(run(loadRoute, api, action)).toEqual([
-      DelayGenerationActions.routeLoaded({ report: r }),
+      DelayGenerationActions.loadRouteSuccess({ report: r }),
     ]);
     expect(api.route).toHaveBeenCalledWith({ from: 'A', to: 'B' }, '21');
     expect(run(loadRoute, { route: failing }, action)).toEqual([

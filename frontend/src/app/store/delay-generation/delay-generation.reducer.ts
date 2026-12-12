@@ -25,14 +25,18 @@ const initialState: DelayGenerationState = {
 const reducer: ActionReducer<DelayGenerationState> = createReducer(
   initialState,
   on(DelayGenerationActions.load, (state) => ({ ...state, loading: true, error: null })),
-  on(DelayGenerationActions.loaded, (state, { report }) => ({ ...state, report, loading: false })),
+  on(DelayGenerationActions.loadSuccess, (state, { report }) => ({
+    ...state,
+    report,
+    loading: false,
+  })),
   on(DelayGenerationActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
   on(DelayGenerationActions.loadRoute, (state) => ({
     ...state,
     routeLoading: true,
     routeError: null,
   })),
-  on(DelayGenerationActions.routeLoaded, (state, { report }) => ({
+  on(DelayGenerationActions.loadRouteSuccess, (state, { report }) => ({
     ...state,
     route: report,
     routeLoading: false,

@@ -18,7 +18,7 @@ const initialState: TripRunsState = {
 const reducer: ActionReducer<TripRunsState> = createReducer(
   initialState,
   on(TripRunsActions.load, (state) => ({ ...state, loading: true, error: null })),
-  on(TripRunsActions.loaded, (state, { page }) => ({ ...state, page, loading: false })),
+  on(TripRunsActions.loadSuccess, (state, { page }) => ({ ...state, page, loading: false })),
   on(TripRunsActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
 );
 

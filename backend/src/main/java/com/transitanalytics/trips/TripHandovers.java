@@ -1,7 +1,6 @@
 package com.transitanalytics.trips;
 
 import com.transitanalytics.dto.TripAnomalyDto;
-import com.transitanalytics.geo.Geo;
 import com.transitanalytics.timetable.TimetableMath;
 import com.transitanalytics.data.Report;
 import com.transitanalytics.data.ScheduledTrip;
@@ -14,12 +13,12 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 
+import static com.transitanalytics.data.Reports.after;
+import static com.transitanalytics.data.Reports.before;
 import static com.transitanalytics.trips.TripAnomalies.CHANGE_OVERLAP;
 import static com.transitanalytics.trips.TripAnomalies.CHANGE_REPORTS;
 import static com.transitanalytics.trips.TripAnomalies.IN_SERVICE_DELAY_SECONDS;
 import static com.transitanalytics.trips.TripAnomalies.START_STOPS;
-import static com.transitanalytics.trips.TripAnomalies.after;
-import static com.transitanalytics.trips.TripAnomalies.before;
 
 /**
  * Part of {@link TripAnomalies}: a trip's bus changing on the way, and what became of the bus it left.
@@ -49,7 +48,7 @@ public final class TripHandovers {
          */
         boolean samePlace(ScheduledTrip trip) {
             int stoppedAt = stoppedIndex(trip);
-            return metres(stopped, toFirst) <= SAME_PLACE_METERS || (toIndex >= stoppedAt && toIndex <= stoppedAt + 1);
+            return stopped.metersTo(toFirst) <= SAME_PLACE_METERS || (toIndex >= stoppedAt && toIndex <= stoppedAt + 1);
         }
 
         /** Stops between where the first bus stopped and where the second joined, neither seen heading to. */
@@ -128,11 +127,6 @@ public final class TripHandovers {
     /** A bus must get this far along a trip to have run part of it. */
     static final double RUN_METERS = 200;
 
-    /** Metres between two reports (a flat projection, fine across a city). */
-    static double metres(Report a, Report b) {
-        return Geo.meters(new double[] {a.lat(), a.lon()}, new double[] {b.lat(), b.lon()});
-    }
-
     static boolean hasBrigade(Report r) {
         return r.brigade() != null && !r.brigade().isBlank();
     }
@@ -164,12 +158,12 @@ public final class TripHandovers {
             Report aLast = a.get(a.size() - 1);
             Report bFirst = b.get(0);
             // A first bus that never moved on the trip didn't run it (a replaced bus reporting on, say).
-            boolean moved = a.stream().anyMatch(r -> metres(a.get(0), r) >= RUN_METERS);
+            boolean moved = a.stream().anyMatch(r -> a.get(0).metersTo(r) >= RUN_METERS);
             if (aMax >= START_STOPS && bMax > aMax && moved
                     && !aLast.time().isAfter(bFirst.time().plus(CHANGE_OVERLAP))) {
                 // Since when the first bus stood where it left the trip, and the delays either side.
                 int s = a.size() - 1;
-                while (s > 0 && metres(a.get(s - 1), aLast) <= STAND_METERS) {
+                while (s > 0 && a.get(s - 1).metersTo(aLast) <= STAND_METERS) {
                     s--;
                 }
                 Report stopped = a.get(s);

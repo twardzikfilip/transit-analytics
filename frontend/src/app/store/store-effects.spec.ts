@@ -95,7 +95,7 @@ describe('store effects', () => {
       GtfsImportActions.importSuccess({ result }),
     ]);
     expect(run((a) => loadFeeds(a, api), GtfsImportActions.loadFeeds())).toEqual([
-      GtfsImportActions.feedsLoaded({ feeds }),
+      GtfsImportActions.loadFeedsSuccess({ feeds }),
     ]);
     expect(run(reloadAfterImport, GtfsImportActions.importSuccess({ result }))).toEqual([
       GtfsImportActions.loadFeeds(),

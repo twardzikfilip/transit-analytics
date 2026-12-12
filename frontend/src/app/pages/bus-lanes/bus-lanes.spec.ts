@@ -96,7 +96,7 @@ describe('Bus lanes page', () => {
     useSvgMaps();
     const { el, store } = renderPage(
       BusLanesPage,
-      stateAfter(busLanesFeature, BusLanesActions.loaded({ report: report() })),
+      stateAfter(busLanesFeature, BusLanesActions.loadSuccess({ report: report() })),
       { from: '2026-11-01T06:00', to: '2026-11-17T06:00' },
     );
 
@@ -147,7 +147,7 @@ describe('Bus lanes page', () => {
     useSvgMaps();
     const { el, fixture, render } = renderPage(
       BusLanesPage,
-      stateAfter(busLanesFeature, BusLanesActions.loaded({ report: report() })),
+      stateAfter(busLanesFeature, BusLanesActions.loadSuccess({ report: report() })),
     );
     const names = () =>
       [...el.querySelectorAll('table.stretches tbody tr td:first-child')].map(text);
@@ -175,7 +175,7 @@ describe('Bus lanes page', () => {
     useSvgMaps();
     const { el } = renderPage(
       BusLanesPage,
-      stateAfter(busLanesFeature, BusLanesActions.loaded({ report: report() })),
+      stateAfter(busLanesFeature, BusLanesActions.loadSuccess({ report: report() })),
     );
     const map = el.querySelector('app-lane-direction-map')!;
     const strokes = [...map.querySelectorAll('.leaflet-overlay-pane path')].map((p) =>
@@ -235,7 +235,7 @@ describe('bus lanes effect', () => {
   it('loads the report for the window, or reports the failure', () => {
     const r = report();
     const api = { report: vi.fn(() => of(r)) };
-    expect(run(api)).toEqual([BusLanesActions.loaded({ report: r })]);
+    expect(run(api)).toEqual([BusLanesActions.loadSuccess({ report: r })]);
     expect(api.report).toHaveBeenCalledWith({ from: 'A', to: 'B' });
 
     const failing = {

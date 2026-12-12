@@ -16,7 +16,7 @@ export const loadList = createEffect(
       ofType(BrigadesActions.loadList),
       switchMap(({ agency }) =>
         api.list(agency).pipe(
-          map((list) => BrigadesActions.listLoaded({ list })),
+          map((list) => BrigadesActions.loadListSuccess({ list })),
           catchError(toFailure),
         ),
       ),
@@ -31,7 +31,7 @@ export const loadDay = createEffect(
       ofType(BrigadesActions.loadDay),
       switchMap(({ brigade, date }) =>
         api.day(brigade, date).pipe(
-          map((day) => BrigadesActions.dayLoaded({ day })),
+          map((day) => BrigadesActions.loadDaySuccess({ day })),
           catchError(toFailure),
         ),
       ),

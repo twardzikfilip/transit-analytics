@@ -34,7 +34,7 @@ describe('route detail effects', () => {
     const out = collect(loadRoutes(actions as unknown as Actions, api));
     actions.next(RouteDetailActions.loadRoutes());
     expect(out[0]).toEqual(
-      RouteDetailActions.routesLoaded({
+      RouteDetailActions.loadRoutesSuccess({
         routes: [
           {
             id: 1,
@@ -77,7 +77,7 @@ describe('route detail effects', () => {
     responses['5'].next({ route: '5' } as RouteDetail);
 
     expect(out).toEqual([
-      RouteDetailActions.detailLoaded({ detail: { route: '5' } as RouteDetail }),
+      RouteDetailActions.loadDetailSuccess({ detail: { route: '5' } as RouteDetail }),
     ]);
   });
 
@@ -87,6 +87,6 @@ describe('route detail effects', () => {
     const actions = new Subject<unknown>();
     const out = collect(loadPerformance(actions as unknown as Actions, api));
     actions.next(RouteDetailActions.select({ route: '10' }));
-    expect(out[0]).toEqual(RouteDetailActions.performanceLoaded({ route: '10', performance }));
+    expect(out[0]).toEqual(RouteDetailActions.loadPerformanceSuccess({ route: '10', performance }));
   });
 });

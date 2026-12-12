@@ -4,7 +4,6 @@ import com.transitanalytics.data.Report;
 import com.transitanalytics.data.ScheduledTrip;
 import com.transitanalytics.dto.TripAnomalyDto.Phrase;
 import com.transitanalytics.dto.TripAnomalyDto;
-import com.transitanalytics.geo.Geo;
 import com.transitanalytics.trips.TripHandovers.Change;
 import com.transitanalytics.trips.TripHandovers.Fate;
 import com.transitanalytics.trips.TripHandovers.Handover;
@@ -29,9 +28,11 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static com.transitanalytics.data.Reports.after;
+import static com.transitanalytics.data.Reports.before;
+import static com.transitanalytics.data.Reports.between;
 import static com.transitanalytics.trips.TripHandovers.hasBrigade;
 import static com.transitanalytics.trips.TripHandovers.inService;
-import static com.transitanalytics.trips.TripHandovers.metres;
 import static com.transitanalytics.trips.TripHandovers.vehicleChange;
 import static com.transitanalytics.trips.TripMatching.byBrigade;
 import static com.transitanalytics.trips.TripMatching.matchReports;
@@ -416,7 +417,7 @@ public final class TripAnomalies {
         private boolean reachedEnd(ScheduledTrip trip, Report last) {
             return trip.lastStop() != null && between(byVehicle.get(last.vehicleId()), last.time(),
                     last.time().plus(NEXT_DELAY_WITHIN)).stream().anyMatch(r ->
-                    Geo.meters(new double[] {r.lat(), r.lon()}, trip.lastStop()) <= REACHED_END_METERS);
+                    r.metersTo(trip.lastStop()) <= REACHED_END_METERS);
         }
 
         /** Lists of phrases as one list. */
@@ -451,7 +452,7 @@ public final class TripAnomalies {
             // What became of the replaced bus.
             List<Report> later = byVehicle.getOrDefault(a.vehicleId(), List.of()).stream()
                     .filter(r -> r.time().isAfter(a.time())).toList();
-            Report used = later.stream().filter(r -> inService(r) && metres(a, r) > MOVED_METERS
+            Report used = later.stream().filter(r -> inService(r) && a.metersTo(r) > MOVED_METERS
                             && later.stream().anyMatch(q -> inService(q)
                             && !q.time().isBefore(r.time().plus(USED_FOR))))
                     .findFirst().orElse(null);
@@ -533,7 +534,7 @@ public final class TripAnomalies {
                 if (r.time().isBefore(spot.time())) {
                     continue;
                 }
-                if (metres(spot, r) > MOVED_METERS) {
+                if (spot.metersTo(r) > MOVED_METERS) {
                     moved = r;
                     break;
                 }
@@ -547,7 +548,7 @@ public final class TripAnomalies {
                     : Duration.between(standing.time(), now).compareTo(STILL_THERE) <= 0 ? Then.STILL_THERE
                     : Then.VANISHED;
             return new Stand(spot.time(), standing.time(), then, moved == null ? standing : lastSeen,
-                    (int) Math.round(metres(spot, moved == null ? standing : lastSeen)),
+                    (int) Math.round(spot.metersTo(moved == null ? standing : lastSeen)),
                     moved == null ? null : moved.time());
         }
 
@@ -604,14 +605,6 @@ public final class TripAnomalies {
         }
     }
 
-    /** A vehicle's reports in {@code [from, to]} (its reports are in time order). */
-    static List<Report> between(List<Report> reports, Instant from, Instant to) {
-        if (reports == null) {
-            return List.of();
-        }
-        return reports.stream().filter(r -> !r.time().isBefore(from) && !r.time().isAfter(to)).toList();
-    }
-
     /** Two reports this close in time show a bus reporting all along. */
     static final Duration CONTINUOUS = Duration.ofSeconds(90);
 
@@ -619,28 +612,4 @@ public final class TripAnomalies {
     static boolean continuous(Report a, Report b) {
         return a != null && b != null && Duration.between(a.time(), b.time()).compareTo(CONTINUOUS) <= 0;
     }
-
-    /** A vehicle's last report before {@code time}, or null. */
-    static Report before(List<Report> reports, Instant time) {
-        if (reports == null) {
-            return null;
-        }
-        Report found = null;
-        for (Report r : reports) {
-            if (!r.time().isBefore(time)) {
-                break;
-            }
-            found = r;
-        }
-        return found;
-    }
-
-    /** A vehicle's first report after {@code time}, or null. */
-    static Report after(List<Report> reports, Instant time) {
-        if (reports == null) {
-            return null;
-        }
-        return reports.stream().filter(r -> r.time().isAfter(time)).findFirst().orElse(null);
-    }
-
 }

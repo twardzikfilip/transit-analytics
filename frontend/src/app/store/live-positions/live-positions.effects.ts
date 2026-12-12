@@ -32,7 +32,7 @@ export const loadLiveAgencies = createEffect(
       ofType(LivePositionsActions.loadChoices),
       exhaustMap(() =>
         api.agencies().pipe(
-          map((agencies) => LivePositionsActions.agenciesLoaded({ agencies })),
+          map((agencies) => LivePositionsActions.loadAgenciesSuccess({ agencies })),
           catchError(toFailure),
         ),
       ),
@@ -46,7 +46,7 @@ export const loadLiveRoutes = createEffect(
       ofType(LivePositionsActions.loadChoices),
       exhaustMap(() =>
         api.routes().pipe(
-          map((routes) => LivePositionsActions.routesLoaded({ routes })),
+          map((routes) => LivePositionsActions.loadRoutesSuccess({ routes })),
           catchError(toFailure),
         ),
       ),

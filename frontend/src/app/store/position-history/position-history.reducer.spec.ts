@@ -30,7 +30,7 @@ describe('position history reducer', () => {
 
   it('keeps the previous series while a new window loads, then replaces it', () => {
     let state = reduce(undefined, PositionHistoryActions.load({ query }));
-    state = reduce(state, PositionHistoryActions.fleetLoaded({ series }));
+    state = reduce(state, PositionHistoryActions.loadFleetSuccess({ series }));
     expect(state.loadingSeries).toBe(false);
 
     state = reduce(
@@ -46,9 +46,9 @@ describe('position history reducer', () => {
     let state = reduce(undefined, PositionHistoryActions.loadToday());
     expect(state.loadingSeries).toBe(true);
     const today = { day: '2026-11-16', from: query.from, end: query.to };
-    state = reduce(state, PositionHistoryActions.todayLoaded({ today }));
+    state = reduce(state, PositionHistoryActions.loadTodaySuccess({ today }));
     state = reduce(state, PositionHistoryActions.load({ query }));
-    state = reduce(state, PositionHistoryActions.fleetLoaded({ series }));
+    state = reduce(state, PositionHistoryActions.loadFleetSuccess({ series }));
     state = reduce(state, PositionHistoryActions.loadToday());
     expect(state.today).toBe(today);
     expect(state.loadingSeries).toBe(false);
@@ -57,14 +57,14 @@ describe('position history reducer', () => {
   it('stores lines and delays, and stops loading on failure', () => {
     let state = reduce(
       undefined,
-      PositionHistoryActions.routesLoaded({
+      PositionHistoryActions.loadRoutesSuccess({
         routes: [{ route: '2', samples: 10, meanDelaySeconds: 60, delaySamples: 10 }],
       }),
     );
     expect(state.routes).toHaveLength(1);
     state = reduce(
       state,
-      PositionHistoryActions.delaysLoaded({
+      PositionHistoryActions.loadDelaysSuccess({
         delays: [{ fromMinutes: 2, toMinutes: 5, vehicles: 3, reports: 9 }],
       }),
     );

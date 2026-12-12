@@ -13,7 +13,7 @@ export const load = createEffect(
       ofType(TripRunsActions.load),
       switchMap(({ query }) =>
         api.page(query).pipe(
-          map((page) => TripRunsActions.loaded({ page })),
+          map((page) => TripRunsActions.loadSuccess({ page })),
           catchError((err: HttpErrorResponse) =>
             of(TripRunsActions.failure({ error: errorMessage(err) })),
           ),

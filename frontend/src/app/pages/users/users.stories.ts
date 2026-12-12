@@ -15,7 +15,7 @@ const meta: Meta<Users> = {
           ...signedIn('ADMIN'),
           ...stateAfter(
             usersFeature,
-            UsersActions.loaded({
+            UsersActions.loadSuccess({
               users: [
                 { username: 'ann', role: 'ADMIN', createdAt: '2026-11-16T13:42:00Z' },
                 { username: 'guest', role: 'GUEST', createdAt: '2026-11-16T13:42:00Z' },

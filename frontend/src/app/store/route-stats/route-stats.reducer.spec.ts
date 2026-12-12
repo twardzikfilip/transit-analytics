@@ -12,7 +12,7 @@ describe('line stats reducer', () => {
   };
 
   it('keeps the report while reloading and records failures', () => {
-    let state = routeStatsFeature.reducer(undefined, RouteStatsActions.loaded({ report }));
+    let state = routeStatsFeature.reducer(undefined, RouteStatsActions.loadSuccess({ report }));
     state = routeStatsFeature.reducer(state, RouteStatsActions.load());
     expect(state.loading).toBe(true);
     expect(state.report).toBe(report);

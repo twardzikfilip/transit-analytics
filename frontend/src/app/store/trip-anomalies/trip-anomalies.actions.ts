@@ -5,7 +5,7 @@ export const TripAnomaliesActions = createActionGroup({
   source: 'Trip Anomalies',
   events: {
     Load: props<{ window: WindowQuery }>(),
-    Loaded: props<{ report: TripAnomalyReport }>(),
+    'Load Success': props<{ report: TripAnomalyReport }>(),
     Failure: props<{ error: string }>(),
   },
 });

@@ -5,7 +5,7 @@ export const TripRunsActions = createActionGroup({
   source: 'Trip Runs',
   events: {
     Load: props<{ query: TripRunQuery }>(),
-    Loaded: props<{ page: TripRunPage }>(),
+    'Load Success': props<{ page: TripRunPage }>(),
     Failure: props<{ error: string }>(),
   },
 });

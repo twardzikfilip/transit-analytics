@@ -14,7 +14,11 @@ const initialState: TripAnomaliesState = { report: null, loading: false, error: 
 const reducer: ActionReducer<TripAnomaliesState> = createReducer(
   initialState,
   on(TripAnomaliesActions.load, (state) => ({ ...state, loading: true, error: null })),
-  on(TripAnomaliesActions.loaded, (state, { report }) => ({ ...state, report, loading: false })),
+  on(TripAnomaliesActions.loadSuccess, (state, { report }) => ({
+    ...state,
+    report,
+    loading: false,
+  })),
   on(TripAnomaliesActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
 );
 

@@ -14,7 +14,7 @@ export const load = createEffect(
       ofType(UsersActions.load),
       switchMap(() =>
         api.list().pipe(
-          map((users) => UsersActions.loaded({ users })),
+          map((users) => UsersActions.loadSuccess({ users })),
           catchError(failure),
         ),
       ),
@@ -29,7 +29,7 @@ export const create = createEffect(
       ofType(UsersActions.create),
       concatMap(({ user }) =>
         api.create(user).pipe(
-          map((created) => UsersActions.created({ user: created })),
+          map((created) => UsersActions.createSuccess({ user: created })),
           catchError(failure),
         ),
       ),
@@ -43,7 +43,7 @@ export const remove = createEffect(
       ofType(UsersActions.delete),
       mergeMap(({ username }) =>
         api.delete(username).pipe(
-          map(() => UsersActions.deleted({ username })),
+          map(() => UsersActions.deleteSuccess({ username })),
           catchError(failure),
         ),
       ),

@@ -15,7 +15,7 @@ export const loadRoutes = createEffect(
       ofType(RouteDetailActions.loadRoutes),
       exhaustMap(() =>
         api.routes().pipe(
-          map((routes) => RouteDetailActions.routesLoaded({ routes })),
+          map((routes) => RouteDetailActions.loadRoutesSuccess({ routes })),
           catchError(toFailure),
         ),
       ),
@@ -30,7 +30,7 @@ export const loadDetail = createEffect(
       ofType(RouteDetailActions.select),
       switchMap(({ route }) =>
         api.detail(route).pipe(
-          map((detail) => RouteDetailActions.detailLoaded({ detail })),
+          map((detail) => RouteDetailActions.loadDetailSuccess({ detail })),
           catchError(toFailure),
         ),
       ),
@@ -44,7 +44,7 @@ export const loadPerformance = createEffect(
       ofType(RouteDetailActions.select),
       switchMap(({ route }) =>
         api.performance(route).pipe(
-          map((performance) => RouteDetailActions.performanceLoaded({ route, performance })),
+          map((performance) => RouteDetailActions.loadPerformanceSuccess({ route, performance })),
           catchError(toFailure),
         ),
       ),

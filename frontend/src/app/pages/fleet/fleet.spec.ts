@@ -308,7 +308,7 @@ describe('Fleet page', () => {
   it('loads the window and operators in the URL and shows the tiles and every bus', async () => {
     const { el, store, fixture } = renderPage(
       Fleet,
-      stateAfter(fleetFeature, FleetActions.loaded({ report: report() })),
+      stateAfter(fleetFeature, FleetActions.loadSuccess({ report: report() })),
       { ...URL, agency: 'BKM' },
     );
 
@@ -356,7 +356,7 @@ describe('Fleet page', () => {
   it('searches for a bus and shows it, loading it for the window', async () => {
     const { el, fixture, render } = renderPage(
       Fleet,
-      stateAfter(fleetFeature, FleetActions.loaded({ report: report() })),
+      stateAfter(fleetFeature, FleetActions.loadSuccess({ report: report() })),
       URL,
     );
     const navigate = vi
@@ -419,7 +419,7 @@ describe('Fleet page', () => {
     const loaded = stateAfter(
       fleetFeature,
       FleetActions.load({ window: WINDOW, agencies: [], key }),
-      FleetActions.loaded({ report: report() }),
+      FleetActions.loadSuccess({ report: report() }),
     );
     const { store } = renderPage(VehiclePage, loaded, URL, [], { id: '1' });
     expect(store.dispatch).not.toHaveBeenCalledWith(
@@ -437,8 +437,8 @@ describe('Fleet page', () => {
         VehiclePage,
         stateAfter(
           fleetFeature,
-          FleetActions.loaded({ report: report() }),
-          FleetActions.vehicleLoaded({
+          FleetActions.loadSuccess({ report: report() }),
+          FleetActions.loadVehicleSuccess({
             vehicle: { ...d, vehicle: { ...d.vehicle, operatingAgency } },
           }),
         ),
@@ -463,8 +463,8 @@ describe('Fleet page', () => {
       VehiclePage,
       stateAfter(
         fleetFeature,
-        FleetActions.loaded({ report: report() }),
-        FleetActions.vehicleLoaded({ vehicle: detail() }),
+        FleetActions.loadSuccess({ report: report() }),
+        FleetActions.loadVehicleSuccess({ vehicle: detail() }),
       ),
       URL,
       [],
@@ -523,8 +523,8 @@ describe('Fleet page', () => {
       VehiclePage,
       stateAfter(
         fleetFeature,
-        FleetActions.loaded({ report: report() }),
-        FleetActions.vehicleLoaded({ vehicle: detail() }),
+        FleetActions.loadSuccess({ report: report() }),
+        FleetActions.loadVehicleSuccess({ vehicle: detail() }),
       ),
       URL,
       [],
@@ -573,8 +573,8 @@ describe('Fleet page', () => {
       VehiclePage,
       stateAfter(
         fleetFeature,
-        FleetActions.loaded({ report: report() }),
-        FleetActions.vehicleLoaded({ vehicle: { ...short, incidents: [] } }),
+        FleetActions.loadSuccess({ report: report() }),
+        FleetActions.loadVehicleSuccess({ vehicle: { ...short, incidents: [] } }),
       ),
       URL,
       [],
@@ -591,8 +591,8 @@ describe('Fleet page', () => {
       VehiclePage,
       stateAfter(
         fleetFeature,
-        FleetActions.loaded({ report: report() }),
-        FleetActions.vehicleLoaded({ vehicle: { ...short, days: [], incidents: [] } }),
+        FleetActions.loadSuccess({ report: report() }),
+        FleetActions.loadVehicleSuccess({ vehicle: { ...short, days: [], incidents: [] } }),
       ),
       URL,
       [],
@@ -608,7 +608,9 @@ describe('Fleet page', () => {
       Fleet,
       stateAfter(
         fleetFeature,
-        FleetActions.loaded({ report: { ...report(), usage: [], mostUsed: [], leastUsed: [] } }),
+        FleetActions.loadSuccess({
+          report: { ...report(), usage: [], mostUsed: [], leastUsed: [] },
+        }),
         FleetActions.load({ window: WINDOW, agencies: [] }),
       ),
       URL,

@@ -8,10 +8,10 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
+import static com.transitanalytics.data.Reports.between;
 import static com.transitanalytics.trips.TripAnomalies.DETOUR_REPORTS;
 import static com.transitanalytics.trips.TripAnomalies.DETOUR_REPORT_GAP;
 import static com.transitanalytics.trips.TripAnomalies.OFF_ROUTE_METERS;
-import static com.transitanalytics.trips.TripAnomalies.between;
 
 /**
  * Part of {@link TripAnomalies}: route shapes in metres, how far a bus is from its route, and detours.

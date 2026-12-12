@@ -34,7 +34,7 @@ describe('GTFS import reducer', () => {
 
   it('keeps the feeds, and none after a failure', () => {
     const feeds = [{ key: 'rail', name: 'Trains', source: 'https://x', last: null }];
-    expect(reduce(undefined, GtfsImportActions.feedsLoaded({ feeds })).feeds).toBe(feeds);
+    expect(reduce(undefined, GtfsImportActions.loadFeedsSuccess({ feeds })).feeds).toBe(feeds);
     expect(reduce(undefined, GtfsImportActions.feedsFailure({ error: 'x' })).feeds).toEqual([]);
   });
 });

@@ -9,7 +9,6 @@ import com.transitanalytics.common.RecentCache;
 import com.transitanalytics.common.ReportWindow;
 import com.transitanalytics.dto.BrigadeDto;
 import com.transitanalytics.dto.TripRunDto;
-import com.transitanalytics.geo.Geo;
 import com.transitanalytics.timetable.ServiceDay;
 import com.transitanalytics.trips.TripAnomalies.Outcome;
 import com.transitanalytics.data.Report;
@@ -219,7 +218,7 @@ public class TripRunService {
             }
             Report a = reports.get(before);
             double seconds = Duration.between(a.time(), r.time()).toMillis() / 1000.0;
-            double metres = TripHandovers.metres(a, r);
+            double metres = a.metersTo(r);
             boolean valid = Reports.paired(a, r) && Dwell.usable(metres, seconds);
             boolean standing = metres < Math.max(STANDING_METRES, STANDING_MPS * seconds);
             segments.add(new Segment(before, i, metres, seconds, standing, valid));
@@ -265,8 +264,8 @@ public class TripRunService {
         for (Segment s : segments) {
             Report a = reports.get(s.from());
             Report b = reports.get(s.to());
-            boolean aNear = Geo.meters(new double[] {a.lat(), a.lon()}, place) <= Dwell.AT_STOP_METRES;
-            boolean bNear = Geo.meters(new double[] {b.lat(), b.lon()}, place) <= Dwell.AT_STOP_METRES;
+            boolean aNear = a.metersTo(place) <= Dwell.AT_STOP_METRES;
+            boolean bNear = b.metersTo(place) <= Dwell.AT_STOP_METRES;
             if (s.valid() && (aNear || bNear)) {
                 visit.add(s.metres(), s.seconds());
             }
@@ -274,13 +273,10 @@ public class TripRunService {
         return visit.seconds();
     }
 
-    /** A gap in a bus's reports longer than this isn't counted in its average speed: where it went is unknown. */
-    static final Duration SPEED_GAP = Duration.ofMinutes(3);
-
     /**
      * The buses' average speed while they ran the trip: the way between each bus's consecutive reports over the time
-     * between them, stops and waits included. Gaps of {@link #SPEED_GAP} and GPS jumps (over {@link #MAX_KMH}) are
-     * left out; null when there is no such pair.
+     * between them, stops and waits included. Only pairs count ({@link Reports#paired}: over a longer gap where the
+     * bus went is unknown), and not GPS jumps (over {@link #MAX_KMH}); null when there is no such pair.
      */
     static Integer averageKmh(List<Report> running) {
         double metres = 0;
@@ -292,8 +288,8 @@ public class TripRunService {
                 continue;
             }
             Duration dt = Duration.between(before.time(), r.time());
-            double m = TripHandovers.metres(before, r);
-            if (dt.isZero() || dt.compareTo(SPEED_GAP) > 0 || m / dt.toMillis() * 3600 > MAX_KMH) {
+            double m = before.metersTo(r);
+            if (!Reports.paired(before, r) || m / dt.toMillis() * 3600 > MAX_KMH) {
                 continue;
             }
             metres += m;
@@ -407,7 +403,7 @@ public class TripRunService {
                 continue;
             }
             Report before = previous.put(r.vehicleId(), r);
-            double path = metres.getOrDefault(r.vehicleId(), 0.0) + (before == null ? 0 : TripHandovers.metres(before, r));
+            double path = metres.getOrDefault(r.vehicleId(), 0.0) + (before == null ? 0 : before.metersTo(r));
             Report last = kept.get(r.vehicleId());
             if (last != null && Duration.between(last.time(), r.time()).compareTo(SAMPLE_EVERY) < 0) {
                 metres.put(r.vehicleId(), path);
@@ -441,14 +437,14 @@ public class TripRunService {
             while (i < own.size()) {
                 Report start = own.get(i);
                 int j = i;
-                while (j + 1 < own.size() && TripHandovers.metres(own.get(j + 1), start) <= STAND_METERS) {
+                while (j + 1 < own.size() && own.get(j + 1).metersTo(start) <= STAND_METERS) {
                     j++;
                 }
                 Report end = own.get(j);
                 long minutes = Duration.between(start.time(), end.time()).toMinutes();
                 int index = trip.index(end.nextSeq());
                 boolean atEnd = index == trip.size() - 1 && trip.lastStop() != null
-                        && Geo.meters(new double[] {end.lat(), end.lon()}, trip.lastStop())
+                        && end.metersTo(trip.lastStop())
                         <= AT_END_METERS;
                 if (minutes >= STAND_MINUTES && trip.index(start.nextSeq()) > 0 && !atEnd) {
                     Integer growth = start.usableDelay() == null || end.usableDelay() == null ? null

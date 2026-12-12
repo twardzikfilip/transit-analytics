@@ -69,7 +69,7 @@ final class StopDwells {
     void take(ReportPair pair) {
         Report a = pair.from();
         Report b = pair.to();
-        double metres = Geo.meters(new double[] {a.lat(), a.lon()}, new double[] {b.lat(), b.lon()});
+        double metres = a.metersTo(b);
         double seconds = pair.seconds();
         if (!Dwell.usable(metres, seconds)) {
             close();
@@ -122,7 +122,7 @@ final class StopDwells {
         double bestMetres = Double.MAX_VALUE;
         for (Report r : List.of(a, b)) {
             for (RouteStop s : grid.near(r.lat(), r.lon(), Dwell.AT_STOP_METRES)) {
-                double m = Geo.meters(new double[] {r.lat(), r.lon()}, new double[] {s.lat(), s.lon()});
+                double m = Geo.meters(r.lat(), r.lon(), s.lat(), s.lon());
                 if (m < bestMetres) {
                     best = s;
                     bestMetres = m;
