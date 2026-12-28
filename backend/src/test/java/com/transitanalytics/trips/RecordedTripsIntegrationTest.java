@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -137,6 +138,32 @@ class RecordedTripsIntegrationTest {
                 .containsEntry("bus", "IT-RT-B").containsEntry("start_delay", 0).containsEntry("reports", 10)
                 // The test bus jumps 2.6 km between reports: GPS jumps, no way driven.
                 .containsEntry("measured", true);
+
+        // The figures for statistics, read back as they were worked out.
+        TripStats stats = store.trip(DAY, "ITR-01", "ITR-01_IT_RT_1").orElseThrow().stats();
+        assertThat(stats.direction()).isZero();
+        assertThat(stats.scheduledSeconds()).isEqualTo(6 * 60);
+        assertThat(stats.fromStop()).isEqualTo(1);
+        assertThat(stats.toStop()).isEqualTo(4);
+        assertThat(stats.actualSeconds()).isEqualTo((int) Duration.between(stats.actualDeparture(),
+                stats.actualArrival()).toSeconds()).isPositive();
+        assertThat(stats.minDelay()).isEqualTo(60);
+        assertThat(stats.stopDelays()).hasSize(4).startsWith(60);
+        assertThat(stats.stopDwells()).hasSize(4);
+        assertThat(stats.vehicleChanged()).isFalse();
+        assertThat(stats.detoured()).isFalse();
+        // Lost on its way to stop 2: no arrival, so no time for the whole trip.
+        TripStats lost = store.trip(DAY, "ITR-01", "ITR-01_IT_RT_2").orElseThrow().stats();
+        assertThat(lost.toStop()).isEqualTo(2);
+        assertThat(lost.actualDeparture()).isNotNull();
+        assertThat(lost.actualArrival()).isNull();
+        assertThat(lost.actualSeconds()).isNull();
+        // Not run: only what the timetable says, and that it was judged.
+        TripStats cancelled = store.trip(DAY, "ITR-02", "ITR-02_IT_RT_1").orElseThrow().stats();
+        assertThat(cancelled).isEqualTo(new TripStats(0, 6 * 60, null, null, null, null, null, null, null, null, null,
+                null, null, null, false, false));
+        assertThat(jdbc.queryForObject("SELECT delay_gain FROM recorded_trip WHERE trip_id = 'ITR-01_IT_RT_1'",
+                Integer.class)).isZero();
 
         // An import drops the cancelled trip from the timetable: built again, the day keeps it as it was kept.
         jdbc.update("DELETE FROM trip WHERE gtfs_id = 'ITR-02_IT_RT_1'");

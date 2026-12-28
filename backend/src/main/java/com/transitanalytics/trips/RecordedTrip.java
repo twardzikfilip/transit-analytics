@@ -17,6 +17,7 @@ import java.util.List;
  * @param startDelay seconds late setting off (the first bus), {@code endDelay} at the end (the last bus)
  * @param maxDelay   the most it was late while running
  * @param distanceM  how far its buses drove while running it (between reports at most 2 min apart)
+ * @param stats      its figures for statistics over many trips
  * @param run        the trip as Trips lists it
  * @param outcome    its judged outcome; null when not judged
  * @param stops      its stops: where, when due and passed, delay, dwell
@@ -26,7 +27,8 @@ import java.util.List;
 public record RecordedTrip(LocalDate day, String route, String tripId, String brigade, String headsign,
                            Instant departure, Instant arrival, String kind, List<String> vehicles, Instant firstSeen,
                            Instant lastSeen, Integer startDelay, Integer endDelay, Integer maxDelay,
-                           Integer averageKmh, Integer distanceM, TripRunDto.Trip run, Outcome outcome,
+                           Integer averageKmh, Integer distanceM, TripStats stats, TripRunDto.Trip run,
+                           Outcome outcome,
                            List<TripRunDto.DetailStop> stops, List<double[]> shape, List<Report> reports) {
 
     /** Its key among the day's trips ({@link TripAnomalies#key}). */

@@ -17,6 +17,7 @@ import tools.jackson.databind.json.JsonMapper;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.sql.Array;
 import java.sql.Date;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -25,6 +26,7 @@ import java.sql.Timestamp;
 import java.sql.Types;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.HexFormat;
@@ -243,8 +245,11 @@ public class RecordedTripStore {
         jdbc.batchUpdate("""
                 INSERT INTO recorded_trip (service_day, route, trip_id, brigade, headsign, departure, arrival, kind,
                     vehicles, first_seen, last_seen, start_delay, end_delay, max_delay, average_kmh, distance_m,
-                    reports, run, outcome, stops, shape_hash, path, logic)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, ?::jsonb, ?, ?, ?)""",
+                    reports, run, outcome, stops, shape_hash, path, logic, direction, scheduled_seconds, from_stop,
+                    to_stop, actual_departure, actual_arrival, actual_seconds, min_delay, standing_seconds,
+                    dwell_seconds, dwell_stops, max_gap_s, stop_delay, stop_dwell, vehicle_changed, detoured)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, ?::jsonb, ?, ?, ?,
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 new BatchPreparedStatementSetter() {
                     @Override
                     public void setValues(PreparedStatement ps, int i) throws SQLException {
@@ -272,6 +277,7 @@ public class RecordedTripStore {
                         ps.setString(21, hashes.get(i));
                         ps.setBytes(22, TripPath.encode(t.reports()));
                         ps.setInt(23, TripBuilder.LOGIC);
+                        setStats(ps, 24, t.stats());
                     }
 
                     @Override
@@ -290,11 +296,48 @@ public class RecordedTripStore {
                 instant(rs, "departure"), instant(rs, "arrival"), rs.getString("kind"), List.of(vehicles),
                 instant(rs, "first_seen"), instant(rs, "last_seen"), integer(rs, "start_delay"),
                 integer(rs, "end_delay"), integer(rs, "max_delay"), integer(rs, "average_kmh"),
-                integer(rs, "distance_m"), json.readValue(rs.getString("run"), TripRunDto.Trip.class),
+                integer(rs, "distance_m"), stats(rs), json.readValue(rs.getString("run"), TripRunDto.Trip.class),
                 outcome == null ? null : json.readValue(outcome, Outcome.class),
                 json.readValue(rs.getString("stops"), new TypeReference<List<TripRunDto.DetailStop>>() { }),
                 points == null ? List.of() : json.readValue(points, new TypeReference<List<double[]>>() { }),
                 TripPath.decode(rs.getBytes("path")));
+    }
+
+    private static void setStats(PreparedStatement ps, int first, TripStats s) throws SQLException {
+        int i = first;
+        for (Integer value : new Integer[] {s.direction(), s.scheduledSeconds(), s.fromStop(), s.toStop()}) {
+            ps.setObject(i++, value, Types.INTEGER);
+        }
+        ps.setTimestamp(i++, timestamp(s.actualDeparture()));
+        ps.setTimestamp(i++, timestamp(s.actualArrival()));
+        for (Integer value : new Integer[] {s.actualSeconds(), s.minDelay(), s.standingSeconds(), s.dwellSeconds(),
+                s.dwellStops(), s.maxGapSeconds()}) {
+            ps.setObject(i++, value, Types.INTEGER);
+        }
+        ps.setArray(i++, array(ps, "int4", s.stopDelays()));
+        ps.setArray(i++, array(ps, "int2", s.stopDwells()));
+        ps.setObject(i++, s.vehicleChanged(), Types.BOOLEAN);
+        ps.setObject(i, s.detoured(), Types.BOOLEAN);
+    }
+
+    private static TripStats stats(ResultSet rs) throws SQLException {
+        return new TripStats(integer(rs, "direction"), integer(rs, "scheduled_seconds"), integer(rs, "from_stop"),
+                integer(rs, "to_stop"), instant(rs, "actual_departure"), instant(rs, "actual_arrival"),
+                integer(rs, "actual_seconds"), integer(rs, "min_delay"), integer(rs, "standing_seconds"),
+                integer(rs, "dwell_seconds"), integer(rs, "dwell_stops"), integer(rs, "max_gap_s"),
+                integers(rs, "stop_delay"), integers(rs, "stop_dwell"), rs.getObject("vehicle_changed", Boolean.class),
+                rs.getObject("detoured", Boolean.class));
+    }
+
+    private static Array array(PreparedStatement ps, String type, List<Integer> values) throws SQLException {
+        return values == null ? null : ps.getConnection().createArrayOf(type, values.toArray());
+    }
+
+    /** An array column's numbers (some may be null); null when the column is. */
+    private static List<Integer> integers(ResultSet rs, String column) throws SQLException {
+        Array array = rs.getArray(column);
+        return array == null ? null : Arrays.stream((Object[]) array.getArray())
+                .map(v -> v == null ? null : ((Number) v).intValue()).toList();
     }
 
     /** A shape's key: the SHA-1 of its points. */

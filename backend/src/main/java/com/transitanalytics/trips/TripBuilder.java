@@ -25,7 +25,7 @@ import java.util.Objects;
 public final class TripBuilder {
 
     /** The version of these rules: raise it whenever one changes, and stored trips are built again. */
-    public static final int LOGIC = 1;
+    public static final int LOGIC = 2;
 
     private TripBuilder() {
     }
@@ -96,14 +96,15 @@ public final class TripBuilder {
         double metres = segments.stream().filter(Segment::valid).mapToDouble(Segment::metres).sum();
         Integer maxDelay = running.stream().map(Report::usableDelay).filter(Objects::nonNull)
                 .max(Integer::compare).orElse(null);
+        List<TripRunDto.DetailStop> stops = stops(trip, on, running, segments, runs);
         return new RecordedTrip(day, trip.route(), trip.tripId(), trip.brigade(), trip.headsign(),
                 trip.departure(), trip.arrival(), run.trip().kind(),
                 runs.stream().map(BrigadeDto.ActualRun::bus).distinct().toList(),
                 on.isEmpty() ? null : on.get(0).time(), on.isEmpty() ? null : on.get(on.size() - 1).time(),
                 runs.isEmpty() ? null : runs.get(0).startDelay(),
                 runs.isEmpty() ? null : runs.get(runs.size() - 1).endDelay(), maxDelay, run.averageKmh(),
-                running.isEmpty() ? null : (int) Math.round(metres), run, outcome,
-                stops(trip, on, running, segments, runs), shape == null ? List.of() : shape, on);
+                running.isEmpty() ? null : (int) Math.round(metres),
+                TripStats.of(trip, outcome, runs, running, segments, stops), run, outcome, stops, shape == null ? List.of() : shape, on);
     }
 
     /**

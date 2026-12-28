@@ -9,22 +9,23 @@ import java.util.Arrays;
  *
  * @param lastStop the last stop's position ([latitude, longitude]); null when unknown
  * @param places   every stop's position ([latitude, longitude]), in order; null when unknown
+ * @param direction the timetable's direction (0 or 1); null when its feed gives none
  */
 public record ScheduledTrip(String tripId, String route, String brigade, String headsign, Instant departure,
                             Instant arrival, int[] seqs, String[] stops, int[] offsets, String shapeId,
-                            double[] lastStop, double[][] places) {
+                            double[] lastStop, double[][] places, Integer direction) {
 
     /** A trip whose last stop's position ([latitude, longitude]) is unknown (layovers there aren't told apart). */
     public ScheduledTrip(String tripId, String route, String brigade, String headsign, Instant departure,
                          Instant arrival, int[] seqs, String[] stops, int[] offsets, String shapeId) {
-        this(tripId, route, brigade, headsign, departure, arrival, seqs, stops, offsets, shapeId, null, null);
+        this(tripId, route, brigade, headsign, departure, arrival, seqs, stops, offsets, shapeId, null, null, null);
     }
 
     /** A trip whose stops' positions, but the last's, are unknown. */
     public ScheduledTrip(String tripId, String route, String brigade, String headsign, Instant departure,
                          Instant arrival, int[] seqs, String[] stops, int[] offsets, String shapeId,
                          double[] lastStop) {
-        this(tripId, route, brigade, headsign, departure, arrival, seqs, stops, offsets, shapeId, lastStop, null);
+        this(tripId, route, brigade, headsign, departure, arrival, seqs, stops, offsets, shapeId, lastStop, null, null);
     }
 
     public int size() {

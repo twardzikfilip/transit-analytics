@@ -96,7 +96,13 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   shape (shared between trips, by hash) and every report of its buses while it ran (`path`, the `TripPath` codec:
   deltas as varints, coordinates in millionths of a degree, so exactly what the feed gave; about 9 bytes a report).
   Summary columns for SQL: buses, first and last seen, start, end and largest delay, average speed, distance (GPS
-  jumps left out), report count. About 4,000 trips and 20 MB a day.
+  jumps left out), report count; and those of `TripStats`, for statistics over many trips: `direction` (the
+  timetable's; null for feeds without; the one in `run` is relative to the brigade's first trip), `from_stop` and
+  `to_stop`, `actual_departure`, `actual_arrival` and `actual_seconds` (seen at both ends only), `scheduled_seconds`,
+  `delay_gain` (end less start, generated), `min_delay`, `standing_seconds`, `dwell_seconds` and `dwell_stops`,
+  `max_gap_s` (long: badly recorded), `stop_delay` and `stop_dwell` (arrays in stop order), `vehicle_changed` and
+  `detoured` (also when `kind` names another problem; null: not judged). A value gets a column when SQL filters,
+  groups or averages by it; the rest stays in JSON. About 4,000 trips and 20 MB a day.
   - A stop's passing time is spread between the two reports of a bus around it (`data/StopPasses`, also used by
     Routes' run tracker): halfway for one stop, by distance along the stops for several; not known across a gap of
     over 3 min. The last stop is passed when the bus's run arrived there.
