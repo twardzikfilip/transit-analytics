@@ -220,7 +220,13 @@
             class="trip"
             [title]="t('anomalies.tripId', { id: trip.tripId })"
           >
-            {{ trip.firstStop }} <span class="muted">→</span> {{ trip.lastStop }}
+            @if (trip.brigade) {
+              <a [routerLink]="tripPage(serviceDay(trip), trip.brigade, trip.tripId)"
+                >{{ trip.firstStop }} <span class="muted">→</span> {{ trip.lastStop }}</a
+              >
+            } @else {
+              {{ trip.firstStop }} <span class="muted">→</span> {{ trip.lastStop }}
+            }
             <div class="muted small">{{ tn('anomalies.stops', trip.stops) }}</div>
           </td>
         </ng-container>

@@ -44,7 +44,7 @@ public class ReportWindows {
     }
 
     /** When the first position was recorded; null when none is. */
-    Instant firstRecording() {
+    public Instant firstRecording() {
         Instant now = clock.instant();
         if (readAt.plus(FIRST_RECORDING_MAX_AGE).isBefore(now)) {
             Timestamp first = jdbc.queryForObject("SELECT min(observed_at) FROM position_sample", Timestamp.class);

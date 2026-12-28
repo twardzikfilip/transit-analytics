@@ -445,7 +445,7 @@ public class FleetService {
                 .filter(o -> (busChanged(o) && o.vehicleIds().get(0) == vehicleId)
                         || (o.kind() == Kind.MISSED && o.vehicleIds().contains(vehicleId)))
                 .map(o -> new FleetDto.Incident(o.kind().key, ServiceDay.serviceDay(o.departure()), o.route(),
-                        o.trip().brigade(), o.trip().headsign(), o.departure(), o.trip().note(),
+                        o.trip().brigade(), o.trip().headsign(), o.tripId(), o.departure(), o.trip().note(),
                         o.trip().timeline(), List.of()))
                 .sorted(Comparator.comparing(FleetDto.Incident::scheduledDeparture).reversed())
                 .toList();

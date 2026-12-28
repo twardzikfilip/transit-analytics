@@ -1,5 +1,6 @@
 {
   "nav": {
+    "backToBrigadeDay": "Zurück zum Tag des Umlaufs",
     "dashboard": "Dashboard",
     "operation": "Betrieb",
     "network": "Netz",
@@ -36,6 +37,7 @@
     "subpages": "{{name}}: Seiten"
   },
   "titles": {
+    "trip": "Fahrt des Umlaufs {{value}}",
     "dashboard": "Dashboard",
     "brigades": "Umläufe",
     "brigade": "Umlauf {{value}}",
@@ -1530,6 +1532,8 @@
     }
   },
   "trips": {
+    "loadingTrip": "Fahrt wird geladen",
+    "ownPage": "Die Fahrt auf eigener Seite",
     "scheduledWindow": "Geplante Fahrten {{from}} – {{to}}",
     "search": "Suche",
     "searchExample": "Bus, Umlauf, Linie oder Ziel",

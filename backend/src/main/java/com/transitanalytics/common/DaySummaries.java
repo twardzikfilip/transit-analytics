@@ -159,7 +159,7 @@ public class DaySummaries {
             if (!enabled) {
                 return rows;
             }
-            List<T> before = key == null ? List.of() : stored(day);
+            List<T> before = key == null ? List.of() : kept(day);
             if (!before.isEmpty() && !keys(rows).containsAll(keys(before))) {
                 log.info("{} of {} stays as stored: some of it can't be worked out any more", report, day);
                 transaction.executeWithoutResult(status -> jdbc.update(
@@ -178,7 +178,10 @@ public class DaySummaries {
         }
 
         /** The day's rows as stored, up to date or not; none when they can't be read. */
-        private List<T> stored(LocalDate day) {
+        public List<T> kept(LocalDate day) {
+            if (!enabled) {
+                return List.of();
+            }
             try {
                 return jdbc.queryForList("SELECT content FROM day_summary WHERE report = ? AND day = ?",
                         byte[].class, report, Date.valueOf(day)).stream().findFirst().map(this::read).orElse(List.of());

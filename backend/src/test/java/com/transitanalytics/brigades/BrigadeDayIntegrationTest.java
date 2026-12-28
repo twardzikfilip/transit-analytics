@@ -12,6 +12,7 @@ import com.transitanalytics.dto.BrigadeDto;
 import com.transitanalytics.dto.TripRunDto;
 import com.transitanalytics.recording.PositionSampleWriter;
 import com.transitanalytics.timetable.ServiceDay;
+import com.transitanalytics.trips.RecordedTripStore;
 import com.transitanalytics.trips.TripAnomalyService;
 import com.transitanalytics.trips.TripRunService;
 import com.transitanalytics.zbiorkom.FeedPosition;
@@ -99,7 +100,7 @@ class BrigadeDayIntegrationTest {
         }
 
         var service = new BrigadeDayService(jdbc);
-        var runs = new TripRunService(timetables, reports, shapes, anomalies, Clock.fixed(local("09:00:00"), ZoneOffset.UTC));
+        var runs = new TripRunService(timetables, reports, shapes, anomalies, RecordedTripStore.none(), Clock.fixed(local("09:00:00"), ZoneOffset.UTC));
 
         BrigadeDto.BrigadeList list = service.brigades("IT-BDA");
         assertThat(list.agency()).isEqualTo("IT-BDA");
@@ -224,7 +225,7 @@ class BrigadeDayIntegrationTest {
         }
 
         var service = new BrigadeDayService(jdbc);
-        var runs = new TripRunService(timetables, reports, shapes, anomalies, Clock.fixed(fourAm, ZoneOffset.UTC));
+        var runs = new TripRunService(timetables, reports, shapes, anomalies, RecordedTripStore.none(), Clock.fixed(fourAm, ZoneOffset.UTC));
         assertThat(service.brigades("IT-BNA").brigades()).extracting(BrigadeDto.BrigadeRef::brigade)
                 .as("listed whatever day it runs").containsExactly("ITN-01");
 

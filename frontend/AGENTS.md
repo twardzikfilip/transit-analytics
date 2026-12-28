@@ -216,7 +216,7 @@ step with behaviour (the pages above all) in the same change as the code.
   detour (↷). A search box finds a bus, a brigade, a line or a destination (`?q=`). Opening a trip (`?trip=`) shows it
   on its own axis with the bus's delay and its speed over the whole trip in two charts (the delay per minute; the speed, once the trip's detail is in, from
   every report, so a halt shows as a drop to 0) (hover for the values at a
-  moment), its average speed, its longest halts at stops, what happened on the way in words, and a link to the brigade's day. Each stop is a
+  moment), its average speed, its longest halts at stops, what happened on the way in words (`trip-facts.ts`), and links to the trip's own page and the brigade's day. Each stop is a
   tick on the scheduled bar (when due) and a dot on the delay and speed lines (where the bus passed it); hovering one
   shows its name, times and how long the bus stood there, and a guide down the charts, so it's clear between which stops delay grew or the bus stood. A Map button beside the actual bar
   (`?map=1`) shows the trip on a map: its route in grey and the bus's path over it, coloured by its delay the same
@@ -224,6 +224,11 @@ step with behaviour (the pages above all) in the same change as the code.
   the bus passed it, and how long it stood there), and where it set off and was last seen. Store slice `tripRuns`, registered by
   its lazy route. Its time lines are pure functions in `trip-layout.ts`. The former timetable list of trips is gone;
   Routes links a line's trips here (`/trips?q=103`).
+- One trip (`/trips/:day/:brigade/:trip`, `trip-page.ts`; title "Trip of brigade 103-05"): the trip from
+  `/api/trip-runs/{date}/{brigade}/{tripId}`, what it is (line, destination, day and times, brigade, buses, outcome),
+  its charts and map (shown unless `?map=0`) and what happened, as an opened trip on Trips. Its way back leads to the
+  brigade's day with the trip open there. Linked from an opened trip, from Abnormal trips (a trip's stops, when it
+  has a brigade) and from a bus's abnormal trips (the departure).
 - Line labels everywhere (Routes, its map and table, Corridors, Stop times, Abnormal trips, Delay generation,
   Brigades, a bus's page, Trips, the live map) take their kind's colour: indigo urban (#4b0082), green suburban
   (#03bf03), blue regional (#0021ff), black night lines (`--line-*` in `styles.scss`; `RouteBadge` and `RouteKinds` in `shared/route-kind`, which

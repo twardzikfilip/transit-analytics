@@ -66,20 +66,23 @@ public final class TripRunDto {
      * One trip in detail, asked for when it is opened: every report of its buses while they ran it, with how late
      * and how fast they were, its route, and its stops with how long the bus stood at each.
      *
+     * @param run    the trip as Trips lists it: its outcome, what ran, samples and stands
      * @param points the reports in time order
      * @param route  the trip's route shape, {lat, lon}; empty when the timetable has none
      * @param stops  the trip's stops in order: where they are, when due and passed, and how long a bus stood
      */
-    public record Detail(String tripId, List<DetailPoint> points, List<double[]> route, List<DetailStop> stops) {
+    public record Detail(String tripId, Trip run, List<DetailPoint> points, List<double[]> route,
+                         List<DetailStop> stops) {
     }
 
     /**
      * A stop of the trip: its number on the trip (1-based), name and place.
      *
      * @param scheduled    when the bus was due to leave it
-     * @param passed       when a bus was first seen heading beyond it (for the last stop: the last bus's arrival, when
-     *                     it got there); null when no bus was seen past it
-     * @param delay        the feed's delay then (seconds), null when unknown
+     * @param passed       when a bus passed it: between its two reports either side (one stop at the midpoint,
+     *                     several spread by distance); for the last stop the last bus's arrival, when it got there;
+     *                     null when no bus was seen passing it
+     * @param delay        the delay then (seconds; the two reports' in proportion), null when unknown
      * @param dwellSeconds how long a bus halted within {@code AT_STOP_METRES} of it, roughly (reports come about
      *                     every 10 s); 0 when it clearly went past without stopping; null when that can't be told
      *                     (not seen near it, or moving slowly there)

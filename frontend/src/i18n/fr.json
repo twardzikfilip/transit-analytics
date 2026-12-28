@@ -1,5 +1,6 @@
 {
   "nav": {
+    "backToBrigadeDay": "Retour à la journée du service",
     "dashboard": "Tableau de bord",
     "operation": "Exploitation",
     "network": "Réseau",
@@ -36,6 +37,7 @@
     "subpages": "{{name}} : pages"
   },
   "titles": {
+    "trip": "Course du service {{value}}",
     "dashboard": "Tableau de bord",
     "brigades": "Services",
     "brigade": "Service {{value}}",
@@ -1549,6 +1551,8 @@
     }
   },
   "trips": {
+    "loadingTrip": "Chargement de la course",
+    "ownPage": "La course sur sa propre page",
     "scheduledWindow": "Courses prévues {{from}} – {{to}}",
     "search": "Rechercher",
     "searchExample": "Bus, service, ligne ou destination",
