@@ -24,6 +24,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.LocalTime;
@@ -137,6 +138,36 @@ class RecordedTripsIntegrationTest {
                 .containsEntry("bus", "IT-RT-B").containsEntry("start_delay", 0).containsEntry("reports", 10)
                 // The test bus jumps 2.6 km between reports: GPS jumps, no way driven.
                 .containsEntry("measured", true);
+
+        // The figures for statistics, read back as they were worked out.
+        TripStats stats = store.trip(DAY, "ITR-01", "ITR-01_IT_RT_1").orElseThrow().stats();
+        assertThat(stats.direction()).isZero();
+        assertThat(stats.scheduledSeconds()).isEqualTo(6 * 60);
+        assertThat(stats.fromStop()).isEqualTo(1);
+        assertThat(stats.toStop()).isEqualTo(4);
+        assertThat(stats.actualSeconds()).isEqualTo((int) Duration.between(stats.actualDeparture(),
+                stats.actualArrival()).toSeconds()).isPositive();
+        assertThat(stats.minDelay()).isEqualTo(60);
+        assertThat(stats.stopDelays()).hasSize(4).startsWith(60);
+        assertThat(stats.stopDwells()).hasSize(4);
+        assertThat(stats.stopPassed()).hasSize(4).doesNotContainNull();
+        assertThat(stats.standingSeconds()).isNotNull();
+        assertThat(stats.standingAwaySeconds()).isNotNull();
+        assertThat(stats.maxGapSeconds()).isEqualTo(20);
+        assertThat(stats.vehicleChanged()).isFalse();
+        assertThat(stats.detoured()).isFalse();
+        // Lost on its way to stop 2: no arrival, so no time for the whole trip.
+        TripStats lost = store.trip(DAY, "ITR-01", "ITR-01_IT_RT_2").orElseThrow().stats();
+        assertThat(lost.toStop()).as("the last it passed").isEqualTo(1);
+        assertThat(lost.actualDeparture()).isNotNull();
+        assertThat(lost.actualArrival()).isNull();
+        assertThat(lost.actualSeconds()).isNull();
+        // Not run: only what the timetable says, and that it was judged.
+        TripStats cancelled = store.trip(DAY, "ITR-02", "ITR-02_IT_RT_1").orElseThrow().stats();
+        assertThat(cancelled).isEqualTo(new TripStats(0, 6 * 60, null, null, null, null, null, null, null, null, null,
+                null, null, null, null, null, false, false));
+        assertThat(jdbc.queryForObject("SELECT delay_gain FROM recorded_trip WHERE trip_id = 'ITR-01_IT_RT_1'",
+                Integer.class)).isEqualTo(45);
 
         // An import drops the cancelled trip from the timetable: built again, the day keeps it as it was kept.
         jdbc.update("DELETE FROM trip WHERE gtfs_id = 'ITR-02_IT_RT_1'");
@@ -308,6 +339,8 @@ class RecordedTripsIntegrationTest {
         long a = vehicle("IT-RT-A");
         long b = vehicle("IT-RT-B");
         drive(a, "ITR-01", "06:59:40", 60, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4);
+        // At its last stop, 45 s later than it set off.
+        report(a, "ITR-01", local("07:03:00"), 105, 4, 53.16);
         // Heading to stop 2, then gone (recording goes on: another bus reports all morning).
         drive(a, "ITR-01", "07:29:40", 30, 1, 1, 2, 2);
         drive(b, "ITR-01", "07:59:40", 0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4);
@@ -339,6 +372,10 @@ class RecordedTripsIntegrationTest {
     private void report(long vehicle, String brigade, Instant t, long delay, int nextStop) {
         // 6 decimals, as the feed gives them.
         double lat = Math.round((53.10 + Math.max(0, nextStop - 2) * 0.02 + 0.01) * 1e6) / 1e6;
+        report(vehicle, brigade, t, delay, nextStop, lat);
+    }
+
+    private void report(long vehicle, String brigade, Instant t, long delay, int nextStop, double lat) {
         double lon = Math.round((23.10 + (lat - 53.10)) * 1e6) / 1e6;
         writer.write(List.of(new FeedPosition(vehicle, "x", "BUS", "BKM", null, "IT-RT", null, brigade, "IT-RT 4",
                 lat, lon, 0.0, delay, t, List.of(new FeedPosition.UpcomingStop(nextStop,

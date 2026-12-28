@@ -20,6 +20,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -181,7 +182,7 @@ public class TripRunService {
         List<Report> running = running(matched.on(trip), run.trip().runs());
         List<Segment> segments = segments(running);
         return new TripRunDto.Detail(tripId, run, TripBuilder.points(running), shapes.ofTrip(trip.route(), tripId),
-                TripBuilder.stops(trip, matched.on(trip), running, segments, run.trip().runs()));
+                TripBuilder.stops(trip, matched.on(trip), running, segments));
     }
 
     /** A kept trip in detail. */
@@ -251,19 +252,45 @@ public class TripRunService {
         return kmh;
     }
 
-    /** How long a bus halted near a place ({lat, lon}), from its usable steps there ({@link Dwell}). */
-    static Integer dwell(List<Report> reports, List<Segment> segments, double[] place) {
-        Dwell.Visit visit = new Dwell.Visit();
+    /**
+     * How long a bus halted at each stop of the trip, from its usable steps there ({@link Dwell}); each step counts at
+     * one stop only ({@link #stopAt}). Null where that can't be told.
+     */
+    static Integer[] dwells(ScheduledTrip trip, List<Report> reports, List<Segment> segments) {
+        Dwell.Visit[] visits = new Dwell.Visit[trip.size()];
+        Arrays.setAll(visits, i -> new Dwell.Visit());
         for (Segment s : segments) {
-            Report a = reports.get(s.from());
-            Report b = reports.get(s.to());
-            boolean aNear = Geo.meters(new double[] {a.lat(), a.lon()}, place) <= Dwell.AT_STOP_METRES;
-            boolean bNear = Geo.meters(new double[] {b.lat(), b.lon()}, place) <= Dwell.AT_STOP_METRES;
-            if (s.valid() && (aNear || bNear)) {
-                visit.add(s.metres(), s.seconds());
+            int stop = s.valid() ? stopAt(trip, reports.get(s.from()), reports.get(s.to())) : -1;
+            if (stop >= 0) {
+                visits[stop].add(s.metres(), s.seconds());
             }
         }
-        return visit.seconds();
+        return Arrays.stream(visits).map(Dwell.Visit::seconds).toArray(Integer[]::new);
+    }
+
+    /**
+     * The stop (0-based) a bus was at between two reports: the nearest within {@link Dwell#AT_STOP_METRES} of either;
+     * of a stop served twice, the time closest to where it was heading. -1 when at none, or the stops' places are
+     * unknown.
+     */
+    static int stopAt(ScheduledTrip trip, Report a, Report b) {
+        if (trip.places() == null) {
+            return -1;
+        }
+        double[] from = {a.lat(), a.lon()};
+        double[] to = {b.lat(), b.lon()};
+        int heading = b.nextSeq() == null ? 0 : trip.index(b.nextSeq());
+        int nearest = -1;
+        double least = Dwell.AT_STOP_METRES;
+        for (int i = 0; i < trip.size(); i++) {
+            double metres = Math.min(Geo.meters(from, trip.places()[i]), Geo.meters(to, trip.places()[i]));
+            if (metres < least || metres == least
+                    && (nearest < 0 || Math.abs(i - heading) < Math.abs(nearest - heading))) {
+                nearest = i;
+                least = metres;
+            }
+        }
+        return nearest;
     }
 
     /** A gap in a bus's reports longer than this isn't counted in its average speed: where it went is unknown. */

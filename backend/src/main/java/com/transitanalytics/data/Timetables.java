@@ -54,12 +54,12 @@ public class Timetables {
      */
     public List<ScheduledTrip> trips(LocalDate day, String[] feeds, String brigade) {
         record Row(long trip, String tripId, String route, String brigade, String headsign, String shapeId, int seq,
-                   String stop, int departure, int arrival, double lat, double lon) {
+                   String stop, int departure, int arrival, double lat, double lon, Integer direction) {
         }
         List<Row> rows = jdbc.query("""
                 SELECT t.id, t.gtfs_id, r.gtfs_id AS line, %s AS brigade, t.headsign, %s AS shape_id, st.stop_sequence,
                        s.name, s.latitude, s.longitude, extract(epoch FROM st.departure_time::interval)::int AS departure,
-                       extract(epoch FROM st.arrival_time::interval)::int AS arrival
+                       extract(epoch FROM st.arrival_time::interval)::int AS arrival, t.direction::int AS direction
                 FROM trip t JOIN route r ON r.id = t.route_id
                      JOIN stop_time st ON st.trip_id = t.id JOIN stop s ON s.id = st.stop_id
                 WHERE t.feed = ANY (?) AND %s%s
@@ -70,7 +70,7 @@ public class Timetables {
                         rs.getString("brigade"), rs.getString("headsign"), rs.getString("shape_id"),
                         rs.getInt("stop_sequence"), StopPlaces.stopName(rs.getString("name")),
                         rs.getInt("departure"), rs.getInt("arrival"), rs.getDouble("latitude"),
-                        rs.getDouble("longitude")),
+                        rs.getDouble("longitude"), rs.getObject("direction", Integer.class)),
                 Stream.concat(Stream.<Object>of((Object) feeds), Arrays.stream(brigade == null
                         ? ServiceDay.tripsOfDayArgs(day) : new Object[] {day, day.plusDays(1), brigade})).toArray());
         Map<Long, List<Row>> byTrip = new LinkedHashMap<>();
@@ -85,7 +85,8 @@ public class Timetables {
                     stops.stream().mapToInt(Row::seq).toArray(), stops.stream().map(Row::stop).toArray(String[]::new),
                     stops.stream().mapToInt(row -> row.departure() - first.departure()).toArray(), first.shapeId(),
                     new double[] {last.lat(), last.lon()},
-                    stops.stream().map(row -> new double[] {row.lat(), row.lon()}).toArray(double[][]::new)));
+                    stops.stream().map(row -> new double[] {row.lat(), row.lon()}).toArray(double[][]::new),
+                    first.direction()));
         }
         return trips;
     }
