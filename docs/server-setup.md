@@ -216,6 +216,8 @@ timetable, users and settings, and the local recorder goes on storing into it.
   from two days before the newest position of the last merged backup on (`.merged-until` in the backups folder); the
   first run, or `--all`, compares them all. The continuous aggregates are refreshed over what was added, and the
   backend drops its stored day summaries of those days that night.
+- A refresh fails while TimescaleDB refreshes the same aggregate itself, so it is tried for a few minutes. If it still
+  fails, the times stay in `.refresh-due` and the next run (every hour) refreshes them, also without a new backup.
 - `.merged` names the backup merged last. Without arguments the script does nothing when that is the newest; `--now`
   merges it again, a file name merges that one. It needs about 8 times the dump's size free.
 
