@@ -4,6 +4,7 @@ import com.transitanalytics.brigades.BrigadeDayService;
 import com.transitanalytics.data.Report;
 import com.transitanalytics.data.ScheduledTrip;
 import com.transitanalytics.dto.BrigadeDto;
+import com.transitanalytics.dto.TripAnomalyDto;
 import com.transitanalytics.trips.TripAnomalies.Kind;
 import com.transitanalytics.trips.TripAnomalies.Outcome;
 import com.transitanalytics.trips.TripRunService.Segment;
@@ -14,6 +15,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /** A trip of three stops 1.1 km apart, due to take ten minutes, with a report every 10 s. */
 class TripStatsTest {
@@ -48,6 +51,10 @@ class TripStatsTest {
         assertThat(stats.dwellStops()).isEqualTo((int) stats.stopDwells().stream().filter(d -> d != null && d > 0)
                 .count());
         assertThat(stats.standingSeconds()).isEqualTo(40);
+        assertThat(stats.standingAwaySeconds()).isZero();
+        assertThat(stats.stopPassed()).containsExactly(5, 145, 230);
+        assertThat(stats.actualArrival()).as("first seen within 150 m of the last stop").isEqualTo(T0.plusSeconds(230));
+        assertThat(stats.actualSeconds()).isEqualTo(225);
         assertThat(stats.maxGapSeconds()).isEqualTo(10);
         assertThat(stats.vehicleChanged()).isFalse();
     }
@@ -62,6 +69,46 @@ class TripStatsTest {
         assertThat(stats.maxGapSeconds()).isEqualTo(120);
         assertThat(stats.minDelay()).isEqualTo(-20);
         assertThat(stats.stopDelays()).hasSize(3).startsWith((Integer) null);
+        assertThat(stats.toStop()).as("passed B, not seen reaching C").isEqualTo(2);
+        assertThat(stats.actualArrival()).isNull();
+    }
+
+    @Test
+    void tellsStandingAwayFromStops() {
+        // Stands for 30 s halfway between A and B.
+        List<Report> on = new ArrayList<>(List.of(report(1, 0, 53.10, 1, 0), report(1, 10, 53.101, 2, 0)));
+        for (int i = 0; i <= 3; i++) {
+            on.add(report(1, 60 + 10 * i, 53.105, 2, 0));
+        }
+        TripStats stats = stats(on, completed());
+        assertThat(stats.standingSeconds()).isEqualTo(30);
+        assertThat(stats.standingAwaySeconds()).isEqualTo(30);
+    }
+
+    @Test
+    void leavesWhatIsNotKnownEmptyInsteadOfZero() {
+        // One report on its way to B, the first stop it was seen heading to: it reached none.
+        TripStats stats = stats(List.of(report(1, 100, 53.105, 2, 30)), completed());
+        assertThat(stats.fromStop()).isEqualTo(2);
+        assertThat(stats.toStop()).isNull();
+        assertThat(stats.standingSeconds()).isNull();
+        assertThat(stats.standingAwaySeconds()).isNull();
+        assertThat(stats.dwellSeconds()).isNull();
+        assertThat(stats.dwellStops()).isNull();
+    }
+
+    @Test
+    void flagsAChangeOfBusAndADetourWhateverTheKind() {
+        List<Report> on = List.of(report(1, 0, 53.10, 1, 0), report(1, 10, 53.101, 2, 0));
+        TripAnomalyDto.Trip both = mock(TripAnomalyDto.Trip.class);
+        when(both.changeFate()).thenReturn("not-used");
+        when(both.detourMeters()).thenReturn(400);
+        TripStats stats = stats(on, new Outcome("t", "103", T0, T0.plusSeconds(600), Kind.LOST, both, List.of()));
+        assertThat(stats.vehicleChanged()).isTrue();
+        assertThat(stats.detoured()).isTrue();
+
+        assertThat(stats(on, completed()).detoured()).isFalse();
+        assertThat(stats(on, completed(), false).detoured()).as("no route to tell by").isNull();
     }
 
     @Test
@@ -70,16 +117,20 @@ class TripStatsTest {
         for (Outcome outcome : new Outcome[] {null, notRecorded}) {
             TripStats stats = stats(List.of(), outcome);
             assertThat(stats).isEqualTo(new TripStats(1, 600, null, null, null, null, null, null, null, null, null,
-                    null, null, null, null, null));
+                    null, null, null, null, null, null, null));
         }
     }
 
     private static TripStats stats(List<Report> on, Outcome outcome) {
+        return stats(on, outcome, true);
+    }
+
+    private static TripStats stats(List<Report> on, Outcome outcome, boolean hasShape) {
         List<BrigadeDto.ActualRun> runs = BrigadeDayService.runs(TRIP, on);
         List<Report> running = TripRunService.running(on, runs);
         List<Segment> segments = TripRunService.segments(running);
         return TripStats.of(TRIP, outcome, runs, running, segments,
-                TripBuilder.stops(TRIP, on, running, segments, runs));
+                TripBuilder.stops(TRIP, on, running, segments), hasShape);
     }
 
     private static Outcome completed() {

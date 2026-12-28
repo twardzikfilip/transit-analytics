@@ -247,9 +247,10 @@ public class RecordedTripStore {
                     vehicles, first_seen, last_seen, start_delay, end_delay, max_delay, average_kmh, distance_m,
                     reports, run, outcome, stops, shape_hash, path, logic, direction, scheduled_seconds, from_stop,
                     to_stop, actual_departure, actual_arrival, actual_seconds, min_delay, standing_seconds,
-                    dwell_seconds, dwell_stops, max_gap_s, stop_delay, stop_dwell, vehicle_changed, detoured)
+                    standing_away_seconds, dwell_seconds, dwell_stops, max_gap_s, stop_delay, stop_dwell, stop_passed,
+                    vehicle_changed, detoured)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, ?::jsonb, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 new BatchPreparedStatementSetter() {
                     @Override
                     public void setValues(PreparedStatement ps, int i) throws SQLException {
@@ -310,12 +311,13 @@ public class RecordedTripStore {
         }
         ps.setTimestamp(i++, timestamp(s.actualDeparture()));
         ps.setTimestamp(i++, timestamp(s.actualArrival()));
-        for (Integer value : new Integer[] {s.actualSeconds(), s.minDelay(), s.standingSeconds(), s.dwellSeconds(),
-                s.dwellStops(), s.maxGapSeconds()}) {
+        for (Integer value : new Integer[] {s.actualSeconds(), s.minDelay(), s.standingSeconds(),
+                s.standingAwaySeconds(), s.dwellSeconds(), s.dwellStops(), s.maxGapSeconds()}) {
             ps.setObject(i++, value, Types.INTEGER);
         }
         ps.setArray(i++, array(ps, "int4", s.stopDelays()));
         ps.setArray(i++, array(ps, "int2", s.stopDwells()));
+        ps.setArray(i++, array(ps, "int4", s.stopPassed()));
         ps.setObject(i++, s.vehicleChanged(), Types.BOOLEAN);
         ps.setObject(i, s.detoured(), Types.BOOLEAN);
     }
@@ -324,8 +326,10 @@ public class RecordedTripStore {
         return new TripStats(integer(rs, "direction"), integer(rs, "scheduled_seconds"), integer(rs, "from_stop"),
                 integer(rs, "to_stop"), instant(rs, "actual_departure"), instant(rs, "actual_arrival"),
                 integer(rs, "actual_seconds"), integer(rs, "min_delay"), integer(rs, "standing_seconds"),
-                integer(rs, "dwell_seconds"), integer(rs, "dwell_stops"), integer(rs, "max_gap_s"),
-                integers(rs, "stop_delay"), integers(rs, "stop_dwell"), rs.getObject("vehicle_changed", Boolean.class),
+                integer(rs, "standing_away_seconds"), integer(rs, "dwell_seconds"),
+                integer(rs, "dwell_stops"), integer(rs, "max_gap_s"),
+                integers(rs, "stop_delay"), integers(rs, "stop_dwell"), integers(rs, "stop_passed"),
+                rs.getObject("vehicle_changed", Boolean.class),
                 rs.getObject("detoured", Boolean.class));
     }
 

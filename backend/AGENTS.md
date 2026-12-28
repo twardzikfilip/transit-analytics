@@ -97,15 +97,20 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   deltas as varints, coordinates in millionths of a degree, so exactly what the feed gave; about 9 bytes a report).
   Summary columns for SQL: buses, first and last seen, start, end and largest delay, average speed, distance (GPS
   jumps left out), report count; and those of `TripStats`, for statistics over many trips: `direction` (the
-  timetable's; null for feeds without; the one in `run` is relative to the brigade's first trip), `from_stop` and
-  `to_stop`, `actual_departure`, `actual_arrival` and `actual_seconds` (seen at both ends only), `scheduled_seconds`,
-  `delay_gain` (end less start, generated), `min_delay`, `standing_seconds`, `dwell_seconds` and `dwell_stops`,
-  `max_gap_s` (long: badly recorded), `stop_delay` and `stop_dwell` (arrays in stop order), `vehicle_changed` and
-  `detoured` (also when `kind` names another problem; null: not judged). A value gets a column when SQL filters,
+  timetable's; null for feeds without; the one in `run` is relative to the brigade's first trip), `from_stop` (first
+  seen heading to) and `to_stop` (last passed or reached), `actual_departure`, `actual_arrival` (first seen within
+  150 m of the last stop, never estimated) and `actual_seconds` (seen at both ends only), `scheduled_seconds`,
+  `delay_gain` (end less start, generated), `min_delay`, `standing_seconds` and the part of it over 50 m from every
+  stop, `standing_away_seconds`, `dwell_seconds` and `dwell_stops` (of the stops where it is known; steps under 7 km/h,
+  so not comparable with standing), `max_gap_s` (long: badly recorded), `stop_delay`, `stop_dwell` and `stop_passed`
+  (arrays in stop order; the last in seconds from the scheduled departure), `vehicle_changed` and `detoured` (also when
+  `kind` names another problem; null: not judged, or no route shape). Null is not known, never 0. Trips dropped by an
+  import before they were built with these rules have only `delay_gain`. A value gets a column when SQL filters,
   groups or averages by it; the rest stays in JSON. About 4,000 trips and 20 MB a day.
   - A stop's passing time is spread between the two reports of a bus around it (`data/StopPasses`, also used by
     Routes' run tracker): halfway for one stop, by distance along the stops for several; not known across a gap of
-    over 3 min. The last stop is passed when the bus's run arrived there.
+    over 3 min. The last stop is passed when a bus heading there is first seen
+    within 150 m of it (`TripMatching.arrived`), else not known.
   - A day that is over is built whole 3 hours into the next (`app.recorded-trips.build-cron`, hourly; also at startup,
     newest day first, back to the first recording), and again when its positions change (checked every night,
     `app.recorded-trips.check-cron`) or its rules do (`TripBuilder.LOGIC`, kept per trip and per day: raise it when a
@@ -309,7 +314,8 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   each was due and when a bus passed it (spread between its reports around the stop, with the delay then; see
   *Recorded trips*), and how long a bus halted within
   50 m of each (the stop's pole is often across a junction from where buses halt): its steps
-  there under 7 km/h, as reports come every 10 s, longer than a short halt (to about 10 s); 0 when every step there was
+  there under 7 km/h, as reports come every 10 s, longer than a short halt (to about 10 s), each step at
+  the nearest stop only; 0 when every step there was
   12 km/h or more; null when that can't be told. 404 when the brigade
   has no such trip that day.
 - `GET /api/brigades?date=&agency=` — the brigades of an operator (default: the city's, BKM) on a service day (default:
@@ -318,7 +324,8 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   Other operators' brigades are learnt from the recordings (see below).
 - `GET /api/brigades/{brigade}/day?date=` — a brigade's day (today's without `date`), its trips in departure order,
   each as in the Trips list (`/api/trip-runs`), and a summary: each trip as scheduled with what actually ran (a part per
-  bus, from the first to the last stop it was seen heading to, timed by the reported delays), the parts not run (lost,
+  bus, from the first to the last stop it was seen heading to, timed by its reports: from leaving the
+  first stop, or first seen further on, to arriving within 150 m of the last, or last seen), the parts not run (lost,
   missed, cancelled, turned short, skipped at a bus change) or not seen (the bus stopped reporting), its outcome as on
   Abnormal trips, and a summary (trips run in full, left on time between 1 min early and 3 min late, median start
   delay, buses).

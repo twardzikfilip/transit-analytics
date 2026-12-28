@@ -80,12 +80,12 @@ public final class TripRunDto {
      *
      * @param scheduled    when the bus was due to leave it
      * @param passed       when a bus passed it: between its two reports either side (one stop at the midpoint,
-     *                     several spread by distance); for the last stop the last bus's arrival, when it got there;
-     *                     null when no bus was seen passing it
+     *                     several spread by distance); for the last stop when a bus heading there was first seen
+     *                     within 150 m of it; null when no bus was seen passing it
      * @param delay        the delay then (seconds; the two reports' in proportion), null when unknown
      * @param dwellSeconds how long a bus halted within {@code AT_STOP_METRES} of it, roughly (reports come about
      *                     every 10 s); 0 when it clearly went past without stopping; null when that can't be told
-     *                     (not seen near it, or moving slowly there)
+     *                     (not seen near it, or moving slowly there); a halt near two stops counts at the nearest
      */
     public record DetailStop(int index, String name, double lat, double lon, Instant scheduled, Instant passed,
                              Integer delay, Integer dwellSeconds) {

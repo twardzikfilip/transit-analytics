@@ -25,7 +25,7 @@ import java.util.Objects;
 public final class TripBuilder {
 
     /** The version of these rules: raise it whenever one changes, and stored trips are built again. */
-    public static final int LOGIC = 2;
+    public static final int LOGIC = 3;
 
     private TripBuilder() {
     }
@@ -96,7 +96,7 @@ public final class TripBuilder {
         double metres = segments.stream().filter(Segment::valid).mapToDouble(Segment::metres).sum();
         Integer maxDelay = running.stream().map(Report::usableDelay).filter(Objects::nonNull)
                 .max(Integer::compare).orElse(null);
-        List<TripRunDto.DetailStop> stops = stops(trip, on, running, segments, runs);
+        List<TripRunDto.DetailStop> stops = stops(trip, on, running, segments);
         return new RecordedTrip(day, trip.route(), trip.tripId(), trip.brigade(), trip.headsign(),
                 trip.departure(), trip.arrival(), run.trip().kind(),
                 runs.stream().map(BrigadeDto.ActualRun::bus).distinct().toList(),
@@ -104,34 +104,35 @@ public final class TripBuilder {
                 runs.isEmpty() ? null : runs.get(0).startDelay(),
                 runs.isEmpty() ? null : runs.get(runs.size() - 1).endDelay(), maxDelay, run.averageKmh(),
                 running.isEmpty() ? null : (int) Math.round(metres),
-                TripStats.of(trip, outcome, runs, running, segments, stops), run, outcome, stops, shape == null ? List.of() : shape, on);
+                TripStats.of(trip, outcome, runs, running, segments, stops, shape != null && !shape.isEmpty()), run,
+                outcome, stops, shape == null ? List.of() : shape, on);
     }
 
     /**
-     * Each stop of the trip: where it is, when due, when a bus passed it ({@link StopPasses}; the last stop: the last
-     * bus's arrival, when it got there) with its delay then, and how long a bus halted there.
+     * Each stop of the trip: where it is, when due, when a bus passed it ({@link StopPasses}; the last stop: when
+     * one was seen arriving there, {@link TripMatching#arrived}) with its delay then, and how long a bus halted there.
      *
      * @param on      the trip's reports: a bus leaves its first stop between its reports there and the next ones
      * @param running the buses' reports while they ran it ({@link TripRunService#running}), with their segments
      */
     static List<TripRunDto.DetailStop> stops(ScheduledTrip trip, List<Report> on, List<Report> running,
-                                             List<Segment> segments, List<BrigadeDto.ActualRun> runs) {
+                                             List<Segment> segments) {
         double[][] places = trip.places();
         StopPasses.Pass[] passes = StopPasses.of(trip, on,
                 places == null ? null : StopPasses.metres(Arrays.asList(places)));
-        BrigadeDto.ActualRun last = runs.isEmpty() ? null : runs.get(runs.size() - 1);
+        Report arrival = on.stream().filter(r -> TripMatching.arrived(trip, r)).findFirst().orElse(null);
+        Integer[] dwells = TripRunService.dwells(trip, running, segments);
         TripRunDto.DetailStop[] stops = new TripRunDto.DetailStop[trip.size()];
         for (int i = 0; i < trip.size(); i++) {
             StopPasses.Pass pass = passes[i];
-            if (pass == null && i == trip.size() - 1 && last != null && last.toStop() == trip.size()) {
-                pass = new StopPasses.Pass(last.arrival(), last.endDelay());
+            if (pass == null && i == trip.size() - 1 && arrival != null) {
+                pass = new StopPasses.Pass(arrival.time(), arrival.usableDelay());
             }
             double[] at = places == null ? null : places[i];
             Instant scheduled = trip.departure().plusSeconds(trip.offsets()[i]);
             stops[i] = new TripRunDto.DetailStop(i + 1, trip.stops()[i], at == null ? 0 : at[0],
                     at == null ? 0 : at[1], scheduled, pass == null ? null : pass.at(),
-                    pass == null ? null : pass.delay(),
-                    at == null ? null : TripRunService.dwell(running, segments, at));
+                    pass == null ? null : pass.delay(), dwells[i]);
         }
         return List.of(stops);
     }

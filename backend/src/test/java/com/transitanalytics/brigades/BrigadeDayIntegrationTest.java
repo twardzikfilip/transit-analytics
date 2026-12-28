@@ -91,6 +91,7 @@ class BrigadeDayIntegrationTest {
         long a = vehicle("IT-BD-A");
         long b = vehicle("IT-BD-B");
         drive(a, "ITB-01", "06:59:40", 60, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4);
+        report(a, "IT-BD", "ITB-01", local("07:03:00"), 60, 4, 53.16);
         // Heading to stop 2, then gone (recording goes on: another bus reports all morning).
         drive(a, "ITB-01", "07:29:40", 30, 1, 1, 2, 2);
         drive(b, "ITB-01", "07:59:40", 0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4);
@@ -126,7 +127,8 @@ class BrigadeDayIntegrationTest {
             assertThat(r.fromStop()).isEqualTo(1);
             assertThat(r.toStop()).isEqualTo(4);
             assertThat(r.startDelay()).isEqualTo(60);
-            assertThat(r.departure()).isEqualTo(local("07:01:00"));
+            assertThat(r.departure()).as("between its reports before and after leaving").isEqualTo(local("07:00:10"));
+            assertThat(r.arrival()).as("seen at its last stop").isEqualTo(local("07:03:00"));
         });
         BrigadeDto.Trip lost = trips.get(1);
         assertThat(EnglishPhrases.text(lost.note())).isEqualTo("Lost at stop 2/4");
@@ -274,7 +276,10 @@ class BrigadeDayIntegrationTest {
     }
 
     private void report(long vehicle, String route, String brigade, Instant t, long delay, int nextStop) {
-        double lat = 53.10 + Math.max(0, nextStop - 2) * 0.02 + 0.01;
+        report(vehicle, route, brigade, t, delay, nextStop, 53.10 + Math.max(0, nextStop - 2) * 0.02 + 0.01);
+    }
+
+    private void report(long vehicle, String route, String brigade, Instant t, long delay, int nextStop, double lat) {
         writer.write(List.of(new FeedPosition(vehicle, "x", "BUS", "BKM", null, route, null, brigade, route + " 4",
                 lat, 23.10 + (lat - 53.10), 0.0, delay, t, List.of(new FeedPosition.UpcomingStop(nextStop,
                 route + " " + nextStop, null, null)))), t);
