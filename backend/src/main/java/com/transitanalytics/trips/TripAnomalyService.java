@@ -69,6 +69,8 @@ public class TripAnomalyService {
     private final DaySummaries summaries;
     private final DaySummaries.Store<Outcome> stored;
     private final RecordedTripStore recorded;
+    /** Raised when a day's recorded trips are built again: outcomes being read from them then aren't kept. */
+    private final AtomicLong rebuilt = new AtomicLong();
 
     public TripAnomalyService(Timetables timetables, Reports reports, Shapes shapes, Clock clock,
                               DaySummaries summaries, RecordedTripStore recorded) {
@@ -170,16 +172,43 @@ public class TripAnomalyService {
     /** A day's outcomes from its recorded trips ({@link RecordedTripStore#outcomes}), kept in memory from now on. */
     private Optional<List<Outcome>> loadRecorded(LocalDate day) {
         long readIn = generation.get();
+        long rebuiltIn = rebuilt.get();
         Optional<List<Outcome>> outcomes = recorded.outcomes(day);
-        outcomes.filter(o -> generation.get() == readIn)
+        outcomes.filter(o -> generation.get() == readIn && rebuilt.get() == rebuiltIn)
                 .ifPresent(o -> days.put(day, new DayOutcomes(clock.instant(), o)));
         return outcomes;
     }
 
-    /** The keys ({@link TripAnomalies#key}) of a day's stored outcomes; none when none are stored. */
+    /** Drops a day's outcomes from memory: its recorded trips were built again, so they are read from there anew. */
+    void recordedAgain(LocalDate day) {
+        rebuilt.incrementAndGet();
+        days.remove(day);
+    }
+
+    /**
+     * The keys ({@link TripAnomalies#key}) of a day's stored outcomes, also of ones marked as out of date (they may hold
+     * trips the timetable lacks now); none when none are stored.
+     */
     Set<String> storedOutcomeKeys(LocalDate day) {
-        return stored.load(day).map(o -> o.stream().map(TripAnomalies::key).collect(Collectors.toSet()))
-                .orElse(Set.of());
+        return stored.kept(day).stream().map(TripAnomalies::key).collect(Collectors.toSet());
+    }
+
+    /**
+     * Some brigades' trips of a day matched to their buses' reports so far, with the outcomes Abnormal trips shows when
+     * it has the day current; else judged on their own, from the same reports (judging the whole day takes a while).
+     *
+     * @param trips the day's trips, or at least all of these brigades'
+     */
+    TripBuilder.Day soFar(LocalDate day, List<ScheduledTrip> trips, Set<String> brigades, Instant now) {
+        List<ScheduledTrip> theirs = trips.stream().filter(t -> brigades.contains(t.brigade())).toList();
+        Instant start = ServiceDay.start(day);
+        Instant end = reportsEnd(day, theirs);
+        if (end.isAfter(now)) {
+            end = now;
+        }
+        List<Report> read = start.isBefore(end) ? reports.ofBrigades(start, end, brigades) : List.of();
+        List<Outcome> outcomes = currentOutcomes(day).orElseGet(() -> judge(theirs, read, day, now));
+        return new TripBuilder.Day(day, theirs, read, outcomes);
     }
 
     /**

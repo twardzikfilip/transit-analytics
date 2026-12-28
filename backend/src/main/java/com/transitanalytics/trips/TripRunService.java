@@ -11,7 +11,6 @@ import com.transitanalytics.dto.BrigadeDto;
 import com.transitanalytics.dto.TripRunDto;
 import com.transitanalytics.geo.Geo;
 import com.transitanalytics.timetable.ServiceDay;
-import com.transitanalytics.trips.TripAnomalies.Outcome;
 import com.transitanalytics.data.Report;
 import com.transitanalytics.data.ScheduledTrip;
 import org.springframework.stereotype.Service;
@@ -168,19 +167,28 @@ public class TripRunService {
     public TripRunDto.Detail detail(LocalDate day, String brigade, String tripId) {
         Optional<RecordedTrip> kept = recorded.trip(day, brigade, tripId);
         if (kept.isPresent()) {
-            RecordedTrip trip = kept.get();
-            List<Report> running = running(trip.reports(), trip.run().trip().runs());
-            return new TripRunDto.Detail(tripId, trip.run(), TripBuilder.points(running), trip.shape(), trip.stops());
+            return detail(kept.get());
         }
         List<ScheduledTrip> trips = timetables.trips(day, brigade);
-        ScheduledTrip trip = trips.stream().filter(t -> t.tripId().equals(tripId)).findFirst()
-                .orElseThrow(() -> new NotFoundException("Trip", tripId + " of " + brigade + " on " + day));
-        TripBuilder.Day matched = live(day, trips, Set.of(brigade), clock.instant());
+        ScheduledTrip trip = trips.stream().filter(t -> t.tripId().equals(tripId)).findFirst().orElse(null);
+        if (trip == null) {
+            // Dropped by an import: it can't be worked out again, so it is shown as kept, even with older rules.
+            return recorded.tripOfAnyRules(day, brigade, tripId).map(TripRunService::detail)
+                    .orElseThrow(() -> new NotFoundException("Trip", tripId + " of " + brigade + " on " + day));
+        }
+        TripBuilder.Day matched = anomalies.soFar(day, trips, Set.of(brigade), clock.instant());
         TripRunDto.Trip run = matched.run(trip);
         List<Report> running = running(matched.on(trip), run.trip().runs());
         List<Segment> segments = segments(running);
         return new TripRunDto.Detail(tripId, run, TripBuilder.points(running), shapes.ofTrip(trip.route(), tripId),
                 TripBuilder.stops(trip, matched.on(trip), running, segments, run.trip().runs()));
+    }
+
+    /** A kept trip in detail. */
+    private static TripRunDto.Detail detail(RecordedTrip trip) {
+        List<Report> running = running(trip.reports(), trip.run().trip().runs());
+        return new TripRunDto.Detail(trip.tripId(), trip.run(), TripBuilder.points(running), trip.shape(),
+                trip.stops());
     }
 
     /**
@@ -329,24 +337,10 @@ public class TripRunService {
             // outcomes (a trip not run while the brigade ran others is missed, not cancelled).
             Set<String> brigades = new HashSet<>();
             live.forEach(c -> brigades.add(c.trip().brigade()));
-            TripBuilder.Day matched = live(day, days.get(day), brigades, now);
+            TripBuilder.Day matched = anomalies.soFar(day, days.get(day), brigades, now);
             live.forEach(c -> built.put(c, matched.run(c.trip())));
         });
         return built;
-    }
-
-    /** Some brigades' trips of a day ({@code trips}: the day's, or theirs) matched to their buses' reports so far. */
-    private TripBuilder.Day live(LocalDate day, List<ScheduledTrip> trips, Set<String> brigades, Instant now) {
-        List<ScheduledTrip> theirs = trips.stream().filter(t -> brigades.contains(t.brigade())).toList();
-        Instant start = ServiceDay.start(day);
-        Instant end = TripAnomalyService.reportsEnd(day, theirs);
-        if (end.isAfter(now)) {
-            end = now;
-        }
-        List<Report> reports = start.isBefore(end) ? this.reports.ofBrigades(start, end, brigades) : List.of();
-        List<Outcome> outcomes = anomalies.currentOutcomes(day)
-                .orElseGet(() -> anomalies.judge(theirs, reports, day, now));
-        return new TripBuilder.Day(day, theirs, reports, outcomes);
     }
 
     /**

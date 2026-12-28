@@ -42,6 +42,8 @@ public class RecordedTrips {
     private static final Logger log = LoggerFactory.getLogger(RecordedTrips.class);
     /** A running day's trip is kept once it was due to arrive this long ago: its outcome hardly changes after. */
     static final Duration SETTLED_AFTER = Duration.ofMinutes(60);
+    /** A trip whose bus still reported this recently may be running (very late): it isn't kept yet. */
+    static final Duration QUIET_FOR = Duration.ofMinutes(10);
     /**
      * A day is built whole this long after the next one starts: the night routes run to about 04:10, late buses get 20
      * minutes more, outcomes settle in 30, and an hour is left for late positions.
@@ -114,8 +116,13 @@ public class RecordedTrips {
                  day = day.minusDays(1)) {
                 DayState state = built.get(day);
                 if (over(day, now) && (state == null || !state.built())) {
-                    build(day);
-                    count++;
+                    try {
+                        build(day);
+                        count++;
+                    } catch (RuntimeException ex) {
+                        // The older days are built all the same; the next run tries this one again.
+                        log.warn("Trips of {} not built", day, ex);
+                    }
                 }
             }
             return count;
@@ -160,8 +167,8 @@ public class RecordedTrips {
     }
 
     /**
-     * Keeps a running day's trips that were due to arrive {@link #SETTLED_AFTER} ago and aren't kept yet, matched and
-     * judged as Trips does it.
+     * Keeps a running day's trips that were due to arrive {@link #SETTLED_AFTER} ago, are no longer being run
+     * ({@link #QUIET_FOR}) and aren't kept yet, matched and judged as Trips does it.
      *
      * @return how many were kept
      */
@@ -175,19 +182,12 @@ public class RecordedTrips {
             return 0;
         }
         Set<String> brigades = settled.stream().map(ScheduledTrip::brigade).collect(Collectors.toSet());
-        List<ScheduledTrip> theirs = trips.stream().filter(t -> brigades.contains(t.brigade())).toList();
-        Instant start = ServiceDay.start(day);
-        Instant end = TripAnomalyService.reportsEnd(day, theirs);
-        if (end.isAfter(now)) {
-            end = now;
-        }
-        List<Report> read = start.isBefore(end) ? reports.ofBrigades(start, end, brigades) : List.of();
-        List<Outcome> outcomes = anomalies.currentOutcomes(day)
-                .orElseGet(() -> anomalies.judge(theirs, read, day, now));
-        TripBuilder.Day matched = new TripBuilder.Day(day, theirs, read, outcomes);
+        TripBuilder.Day matched = anomalies.soFar(day, trips, brigades, now);
         Map<String, List<double[]>> byShape = busShapes();
-        store.add(day, settled.stream().map(t -> matched.record(t, byShape.get(t.shapeId()))).toList());
-        return settled.size();
+        List<RecordedTrip> over = settled.stream().filter(t -> quiet(matched.on(t), now))
+                .map(t -> matched.record(t, byShape.get(t.shapeId()))).toList();
+        store.add(day, over);
+        return over.size();
     }
 
     /**
@@ -211,12 +211,18 @@ public class RecordedTrips {
             built.forEach(t -> keys.add(t.key()));
             boolean complete = keys.containsAll(anomalies.storedOutcomeKeys(day));
             store.replace(day, built, positions, complete);
+            anomalies.recordedAgain(day);
             log.info("Trips of {} built: {} from {} positions{} in {} ms", day, built.size(), positions,
                     complete ? "" : " (some trips judged before are missing from the timetable)",
                     (System.nanoTime() - started) / 1_000_000);
             return null;
         });
         WarmUp.pauseNow();
+    }
+
+    /** Whether a trip's last report (in time order; none: it isn't running) is {@link #QUIET_FOR} old. */
+    private static boolean quiet(List<Report> on, Instant now) {
+        return on.isEmpty() || on.get(on.size() - 1).time().plus(QUIET_FOR).isBefore(now);
     }
 
     /** Whether a day is over long enough to build it whole ({@link #DAY_OVER_AFTER}). */

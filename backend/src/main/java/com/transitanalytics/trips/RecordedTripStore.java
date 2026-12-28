@@ -64,6 +64,12 @@ public class RecordedTripStore {
         return enabled;
     }
 
+    /** A kept trip's key in SQL, spelt as {@link TripAnomalies#key}. */
+    private static final String KEY = "route || '|' || trip_id";
+    private static final String DAY_COLUMNS = "service_day, logic, positions, trips, complete";
+    private static final RowMapper<DayState> DAY = (rs, i) -> new DayState(rs.getObject(1, LocalDate.class),
+            rs.getInt(2), rs.getLong(3), rs.getInt(4), rs.getBoolean(5));
+
     /**
      * A built day.
      *
@@ -71,12 +77,6 @@ public class RecordedTripStore {
      * @param complete  whether its trips are all the day's: false while it ran, or when an import dropped trips judged
      *                  before (their outcomes stay in {@code day_summary})
      */
-    /** A kept trip's key in SQL, spelt as {@link TripAnomalies#key}. */
-    private static final String KEY = "route || '|' || trip_id";
-    private static final String DAY_COLUMNS = "service_day, logic, positions, trips, complete";
-    private static final RowMapper<DayState> DAY = (rs, i) -> new DayState(rs.getObject(1, LocalDate.class),
-            rs.getInt(2), rs.getLong(3), rs.getInt(4), rs.getBoolean(5));
-
     public record DayState(LocalDate day, int logic, long positions, int trips, boolean complete) {
 
         /** Built over, with the current rules, from all its positions. */
@@ -137,15 +137,27 @@ public class RecordedTripStore {
         return runs;
     }
 
-    /** A brigade's kept trip of a day, whole. */
+    /** A brigade's trip of a day kept with the current rules, whole. */
     public Optional<RecordedTrip> trip(LocalDate day, String brigade, String tripId) {
+        return readTrip(day, brigade, tripId, " AND t.logic = " + TripBuilder.LOGIC);
+    }
+
+    /**
+     * As {@link #trip}, whatever rules it was kept with: for a trip an import dropped from the timetable, which can't
+     * be built again.
+     */
+    public Optional<RecordedTrip> tripOfAnyRules(LocalDate day, String brigade, String tripId) {
+        return readTrip(day, brigade, tripId, "");
+    }
+
+    private Optional<RecordedTrip> readTrip(LocalDate day, String brigade, String tripId, String rules) {
         if (!enabled) {
             return Optional.empty();
         }
         return jdbc.query("""
                         SELECT t.*, s.points FROM recorded_trip t LEFT JOIN recorded_trip_shape s ON s.hash = t.shape_hash
-                        WHERE t.service_day = ? AND t.brigade = ? AND t.trip_id = ? AND t.logic = ?""",
-                (rs, i) -> read(rs), Date.valueOf(day), brigade, tripId, TripBuilder.LOGIC).stream().findFirst();
+                        WHERE t.service_day = ? AND t.brigade = ? AND t.trip_id = ?""" + rules,
+                (rs, i) -> read(rs), Date.valueOf(day), brigade, tripId).stream().findFirst();
     }
 
     /**

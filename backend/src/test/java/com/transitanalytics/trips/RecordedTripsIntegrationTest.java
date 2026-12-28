@@ -9,6 +9,7 @@ import com.transitanalytics.data.Reports;
 import com.transitanalytics.data.Shapes;
 import com.transitanalytics.data.Timetables;
 import com.transitanalytics.dto.TripRunDto;
+import com.transitanalytics.common.NotFoundException;
 import com.transitanalytics.recording.PositionSampleWriter;
 import com.transitanalytics.timetable.ServiceDay;
 import com.transitanalytics.trips.RecordedTripStore.DayState;
@@ -18,7 +19,9 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.time.Clock;
 import java.time.Instant;
@@ -28,6 +31,9 @@ import java.time.ZoneOffset;
 import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.when;
 
 /**
  * Monday 5 January 2099: brigade ITR-01 of route IT-RT with three trips (run in full by bus A, lost by bus A at its
@@ -62,10 +68,14 @@ class RecordedTripsIntegrationTest {
     }
 
     private Services at(Instant now, RecordedTripStore store) {
+        return at(now, store, DaySummaries.none());
+    }
+
+    private Services at(Instant now, RecordedTripStore store, DaySummaries summaries) {
         Clock clock = Clock.fixed(now, ZoneOffset.UTC);
-        var anomalies = new TripAnomalyService(timetables, reports, shapes, clock, DaySummaries.none(), store);
+        var anomalies = new TripAnomalyService(timetables, reports, shapes, clock, summaries, store);
         var runs = new TripRunService(timetables, reports, shapes, anomalies, store, clock);
-        var trips = new RecordedTrips(timetables, reports, shapes, anomalies, store, DaySummaries.none(),
+        var trips = new RecordedTrips(timetables, reports, shapes, anomalies, store, summaries,
                 new ReportWindows(jdbc, clock), clock, false);
         return new Services(anomalies, runs, trips);
     }
@@ -152,6 +162,97 @@ class RecordedTripsIntegrationTest {
     }
 
     @Test
+    void aTripAnImportDroppedOpensWhateverRulesItWasKeptWith() {
+        timetable();
+        var store = new RecordedTripStore(jdbc, transactions, true);
+        Services over = at(local("07:00:00").plusSeconds(86_400), store);
+        over.trips().build(DAY);
+        TripRunDto.Detail built = over.runs().detail(DAY, "ITR-01", "ITR-01_IT_RT_1");
+
+        jdbc.update("DELETE FROM trip WHERE gtfs_id = 'ITR-01_IT_RT_1'");
+        jdbc.update("UPDATE recorded_trip SET logic = 0 WHERE trip_id = 'ITR-01_IT_RT_1'");
+        assertThat(store.trip(DAY, "ITR-01", "ITR-01_IT_RT_1")).isEmpty();
+        assertThat(over.runs().detail(DAY, "ITR-01", "ITR-01_IT_RT_1")).usingRecursiveComparison().isEqualTo(built);
+        assertThatThrownBy(() -> over.runs().detail(DAY, "ITR-01", "no-such-trip"))
+                .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void aDayBuiltAgainIsReadAnew() {
+        timetable();
+        var store = new RecordedTripStore(jdbc, transactions, true);
+        Services over = at(local("07:00:00").plusSeconds(86_400), store);
+        over.trips().build(DAY);
+        assertThat(kind(over, "ITR-02_IT_RT_1")).isEqualTo("cancelled");
+
+        // Its positions turn up later: the bus did run.
+        drive(vehicle("IT-RT-E"), "ITR-02", "06:59:40", 0, 1, 1, 2, 2, 3, 3, 4, 4, 4, 4);
+        over.trips().build(DAY);
+        assertThat(kind(over, "ITR-02_IT_RT_1")).isEqualTo("completed");
+    }
+
+    @Test
+    void aDayStaysIncompleteWhenItsStoredOutcomesAreOutOfDate() {
+        timetable();
+        Instant nextMorning = local("07:00:00").plusSeconds(86_400);
+        var summaries = new DaySummaries(jdbc, transactions, Clock.fixed(nextMorning, ZoneOffset.UTC), true);
+        try {
+            // Judged and stored before trips were recorded; then an import drops a trip.
+            at(nextMorning, RecordedTripStore.none(), summaries).anomalies()
+                    .outcomes(ServiceDay.start(DAY), ServiceDay.start(DAY.plusDays(1)));
+            jdbc.update("DELETE FROM trip WHERE gtfs_id = 'ITR-02_IT_RT_1'");
+            var store = new RecordedTripStore(jdbc, transactions, true);
+            Services over = at(nextMorning, store, summaries);
+            over.trips().build(DAY);
+            assertThat(store.day(DAY).orElseThrow().complete()).isFalse();
+
+            // Its positions changed: the stored outcomes are marked as out of date, and the day is built again.
+            summaries.delete("trip-outcomes", DAY, DAY);
+            over.trips().build(DAY);
+            assertThat(store.day(DAY).orElseThrow().complete()).isFalse();
+            assertThat(kind(over, "ITR-02_IT_RT_1")).isEqualTo("cancelled");
+        } finally {
+            // Stored days are written in transactions of their own, so they aren't rolled back.
+            removeStoredDay();
+        }
+    }
+
+    @Test
+    void aVeryLateTripIsKeptOnceItsBusIsDone() {
+        timetable();
+        // Stands on its way to stop 2 until 08:40, an hour and a half late.
+        long late = vehicle("IT-RT-L");
+        for (int minute = 0; minute <= 100; minute++) {
+            report(late, "ITR-02", local("07:00:00").plusSeconds(60L * minute), 60L * minute, 2);
+        }
+        var store = new RecordedTripStore(jdbc, transactions, true);
+        Instant running = local("08:45:00");
+        at(running, store).trips().storeSettled(DAY, running);
+        assertThat(store.keys(DAY)).contains("IT-RT|ITR-01_IT_RT_1").doesNotContain("IT-RT|ITR-02_IT_RT_1");
+        Instant done = local("08:55:00");
+        at(done, store).trips().storeSettled(DAY, done);
+        assertThat(store.keys(DAY)).contains("IT-RT|ITR-02_IT_RT_1");
+    }
+
+    @Test
+    void aDayThatFailsLeavesTheOlderOnesBuilt() {
+        LocalDate failing = DAY.plusDays(1);
+        Timetables timetables = mock(Timetables.class);
+        when(timetables.trips(failing, null)).thenThrow(new IllegalStateException("broken day"));
+        when(timetables.trips(DAY, null)).thenReturn(List.of());
+        ReportWindows windows = mock(ReportWindows.class);
+        when(windows.firstRecording()).thenReturn(ServiceDay.start(DAY));
+        Clock clock = Clock.fixed(ServiceDay.start(DAY.plusDays(2)).plusSeconds(4 * 3600), ZoneOffset.UTC);
+        var store = new RecordedTripStore(jdbc, transactions, true);
+        var anomalies = new TripAnomalyService(timetables, reports, shapes, clock, DaySummaries.none(), store);
+        var trips = new RecordedTrips(timetables, reports, shapes, anomalies, store, DaySummaries.none(), windows,
+                clock, false);
+        assertThat(trips.buildOverDays()).isEqualTo(1);
+        assertThat(store.day(DAY)).hasValueSatisfying(d -> assertThat(d.built()).isTrue());
+        assertThat(store.day(failing)).isEmpty();
+    }
+
+    @Test
     void keepsNothingWhenOff() {
         var off = RecordedTripStore.none();
         assertThat(off.enabled()).isFalse();
@@ -174,6 +275,19 @@ class RecordedTripsIntegrationTest {
         Instant nextDay = ServiceDay.start(DAY.plusDays(1));
         assertThat(RecordedTrips.over(DAY, nextDay.plusSeconds(3 * 3600 - 1))).isFalse();
         assertThat(RecordedTrips.over(DAY, nextDay.plusSeconds(3 * 3600 + 1))).isTrue();
+    }
+
+    /** A trip's outcome as Abnormal trips has it. */
+    private static String kind(Services services, String tripId) {
+        return services.anomalies().outcomes(ServiceDay.start(DAY), ServiceDay.start(DAY.plusDays(1))).stream()
+                .filter(o -> o.tripId().equals(tripId)).map(o -> o.kind().key).findFirst().orElse(null);
+    }
+
+    private void removeStoredDay() {
+        var own = new TransactionTemplate(transactions);
+        own.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        own.executeWithoutResult(status -> jdbc.update("DELETE FROM day_summary WHERE day BETWEEN ? AND ?",
+                DAY.minusDays(1), DAY.plusDays(1)));
     }
 
     private void timetable() {

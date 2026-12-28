@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * A trip's reports in a compact binary form, without losing anything a {@link Report} holds: about 7 bytes a report
+ * A trip's reports in a compact binary form, without losing anything a {@link Report} holds: about 9 bytes a report
  * instead of a database row.
  *
  * <p>Layout (every number a varint; signed ones zig-zag encoded): the version; the number of reports; the first
