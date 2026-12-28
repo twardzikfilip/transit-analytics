@@ -173,6 +173,13 @@ public class DaySummaries {
             return rows;
         }
 
+        /** Stores a day's rows in place of any stored before: what those had besides was replaced by these. */
+        public void replace(LocalDate day, List<T> rows, long positions) {
+            if (enabled && !rows.isEmpty()) {
+                write(day, rows, positions);
+            }
+        }
+
         private Set<String> keys(List<T> rows) {
             return rows.stream().map(key).collect(Collectors.toSet());
         }

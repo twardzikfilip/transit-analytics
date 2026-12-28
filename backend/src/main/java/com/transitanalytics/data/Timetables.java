@@ -12,9 +12,11 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Stream;
 
 /** The bus timetables' trips of a service day, with their stops. */
@@ -54,12 +56,13 @@ public class Timetables {
      */
     public List<ScheduledTrip> trips(LocalDate day, String[] feeds, String brigade) {
         record Row(long trip, String tripId, String route, String brigade, String headsign, String shapeId, int seq,
-                   String stop, int departure, int arrival, double lat, double lon, Integer direction) {
+                   String stop, int departure, int arrival, double lat, double lon, Integer direction,
+                   String feed) {
         }
         List<Row> rows = jdbc.query("""
                 SELECT t.id, t.gtfs_id, r.gtfs_id AS line, %s AS brigade, t.headsign, %s AS shape_id, st.stop_sequence,
                        s.name, s.latitude, s.longitude, extract(epoch FROM st.departure_time::interval)::int AS departure,
-                       extract(epoch FROM st.arrival_time::interval)::int AS arrival, t.direction::int AS direction
+                       extract(epoch FROM st.arrival_time::interval)::int AS arrival, t.direction::int AS direction, t.feed
                 FROM trip t JOIN route r ON r.id = t.route_id
                      JOIN stop_time st ON st.trip_id = t.id JOIN stop s ON s.id = st.stop_id
                 WHERE t.feed = ANY (?) AND %s%s
@@ -70,7 +73,8 @@ public class Timetables {
                         rs.getString("brigade"), rs.getString("headsign"), rs.getString("shape_id"),
                         rs.getInt("stop_sequence"), StopPlaces.stopName(rs.getString("name")),
                         rs.getInt("departure"), rs.getInt("arrival"), rs.getDouble("latitude"),
-                        rs.getDouble("longitude"), rs.getObject("direction", Integer.class)),
+                        rs.getDouble("longitude"), rs.getObject("direction", Integer.class),
+                        rs.getString("feed")),
                 Stream.concat(Stream.<Object>of((Object) feeds), Arrays.stream(brigade == null
                         ? ServiceDay.tripsOfDayArgs(day) : new Object[] {day, day.plusDays(1), brigade})).toArray());
         Map<Long, List<Row>> byTrip = new LinkedHashMap<>();
@@ -86,9 +90,20 @@ public class Timetables {
                     stops.stream().mapToInt(row -> row.departure() - first.departure()).toArray(), first.shapeId(),
                     new double[] {last.lat(), last.lon()},
                     stops.stream().map(row -> new double[] {row.lat(), row.lon()}).toArray(double[][]::new),
-                    first.direction()));
+                    first.direction(), first.feed()));
         }
         return trips;
+    }
+
+    /** Whether a feed's trips are recorded (see {@link #recordedFeeds(GtfsProperties)}). */
+    public boolean records(String feed) {
+        return Arrays.asList(recordedFeeds).contains(feed);
+    }
+
+    /** The feeds whose timetable covers a date: with any service on it. */
+    public Set<String> feedsOn(LocalDate date) {
+        return new HashSet<>(jdbc.queryForList(
+                "SELECT DISTINCT feed FROM calendar_date WHERE date = ? AND exception_type = 1", String.class, date));
     }
 
     /**

@@ -9,6 +9,7 @@ import com.transitanalytics.data.ScheduledTrip;
 import com.transitanalytics.data.Shapes;
 import com.transitanalytics.data.Timetables;
 import com.transitanalytics.domain.CityTime;
+import com.transitanalytics.gtfs.GtfsImported;
 import com.transitanalytics.timetable.ServiceDay;
 import com.transitanalytics.trips.RecordedTripStore.DayState;
 import com.transitanalytics.trips.TripAnomalies.Outcome;
@@ -59,6 +60,7 @@ public class RecordedTrips {
     private final ReportWindows windows;
     private final Clock clock;
     private final boolean readOnly;
+    private final DayTrips dayTrips;
     /** One build at a time: the hourly one, the nightly check and the one at startup may overlap. */
     private final ReentrantLock building = new ReentrantLock();
     private volatile BusShapes busShapes;
@@ -79,6 +81,7 @@ public class RecordedTrips {
         this.windows = windows;
         this.clock = clock;
         this.readOnly = readOnly;
+        this.dayTrips = new DayTrips(timetables, store);
     }
 
     /** Whether trips are built here: not when kept off, nor on the server's database from home (read-only). */
@@ -173,7 +176,7 @@ public class RecordedTrips {
      * @return how many were kept
      */
     int storeSettled(LocalDate day, Instant now) {
-        List<ScheduledTrip> trips = timetables.trips(day, null);
+        List<ScheduledTrip> trips = dayTrips.of(day, null).current();
         Set<String> kept = store.keys(day);
         List<ScheduledTrip> settled = trips.stream()
                 .filter(t -> t.arrival().plus(SETTLED_AFTER).isBefore(now) && !kept.contains(TripAnomalies.key(t)))
@@ -198,7 +201,7 @@ public class RecordedTrips {
         summaries.compute(() -> {
             long started = System.nanoTime();
             long positions = store.positions(day);
-            List<ScheduledTrip> trips = timetables.trips(day, null);
+            List<ScheduledTrip> trips = dayTrips.of(day, null).current();
             List<Report> read = trips.isEmpty() ? List.of()
                     : reports.of(ServiceDay.start(day), TripAnomalyService.reportsEnd(day, trips));
             List<Outcome> outcomes = anomalies.judgeDay(trips, read, clock.instant());
@@ -207,10 +210,16 @@ public class RecordedTrips {
             List<RecordedTrip> built = trips.stream().map(t -> matched.record(t, byShape.get(t.shapeId()))).toList();
             // Trips judged before that the timetable lacks now (an import dropped them): kept trips stay kept (see
             // RecordedTripStore.replace); outcomes judged but never kept still come from the day's stored outcomes.
+            Set<String> superseded = superseded(day, built);
+            if (!superseded.isEmpty()) {
+                log.info("{} kept trips of {} make way for the ones a new timetable has", superseded.size(), day);
+                anomalies.superseded(day, superseded, outcomes, positions);
+            }
             Set<String> keys = new HashSet<>(store.allKeys(day));
+            keys.removeAll(superseded);
             built.forEach(t -> keys.add(t.key()));
             boolean complete = keys.containsAll(anomalies.storedOutcomeKeys(day));
-            store.replace(day, built, positions, complete);
+            store.replace(day, built, superseded, positions, complete);
             anomalies.recordedAgain(day);
             log.info("Trips of {} built: {} from {} positions{} in {} ms", day, built.size(), positions,
                     complete ? "" : " (some trips judged before are missing from the timetable)",
@@ -218,6 +227,69 @@ public class RecordedTrips {
             return null;
         });
         WarmUp.pauseNow();
+    }
+
+    /** The kept trips of a day (keys) whose feed still covers it, but with other trips: an import gave them new ids. */
+    private Set<String> superseded(LocalDate day, List<RecordedTrip> built) {
+        Set<String> feeds = timetables.feedsOn(day);
+        feeds.retainAll(built.stream().map(RecordedTrip::feed).collect(Collectors.toSet()));
+        Set<String> superseded = new HashSet<>();
+        feeds.forEach(feed -> superseded.addAll(store.departures(day, feed).keySet()));
+        built.forEach(t -> superseded.remove(t.key()));
+        return superseded;
+    }
+
+    /** After an import, in the background: once no day is being built from the timetable before it. */
+    @EventListener
+    public void afterImport(GtfsImported imported) {
+        if (active() && timetables.records(imported.feed())) {
+            WarmUp.inBackground("recorded-trips-import", RecordedTrips.class, () -> {
+                building.lock();
+                try {
+                    compare(imported.feed());
+                } finally {
+                    building.unlock();
+                }
+            });
+        }
+    }
+
+    /**
+     * Compares the kept days a feed's timetable covers with it: a built day with other trips, or other times, is built
+     * again (by the hourly run); of the running day, the trips it lacks are dropped, and kept anew once settled.
+     */
+    void compare(String feed) {
+        for (DayState state : store.days().values()) {
+            LocalDate day = state.day();
+            if (!timetables.feedsOn(day).contains(feed)) {
+                continue;
+            }
+            Map<String, Instant> now = timetables.trips(day, new String[] {feed}, null).stream()
+                    .collect(Collectors.toMap(TripAnomalies::key, ScheduledTrip::departure, (a, b) -> a));
+            Map<String, Instant> kept = store.departures(day, feed);
+            if (now.isEmpty()) {
+                continue;
+            }
+            if (!state.built()) {
+                store.drop(day, kept.entrySet().stream().filter(e -> !e.getValue().equals(now.get(e.getKey())))
+                        .map(Map.Entry::getKey).collect(Collectors.toSet()));
+            } else if (!kept.equals(now)) {
+                log.info("The timetable of {} changed for {}: its trips are built again", feed, day);
+                store.forget(day);
+            }
+        }
+    }
+
+    /** How many days that are over still wait to be built (from the timetable as it is now). */
+    int waiting() {
+        Instant first = active() ? windows.firstRecording() : null;
+        if (first == null) {
+            return 0;
+        }
+        Instant now = clock.instant();
+        Map<LocalDate, DayState> days = store.days();
+        return (int) ServiceDay.serviceDay(first).datesUntil(ServiceDay.serviceDay(now).plusDays(1))
+                .filter(day -> over(day, now) && (days.get(day) == null || !days.get(day).built())).count();
     }
 
     /** Whether a trip's last report (in time order; none: it isn't running) is {@link #QUIET_FOR} old. */

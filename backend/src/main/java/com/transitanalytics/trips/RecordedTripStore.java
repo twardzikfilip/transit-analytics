@@ -1,6 +1,7 @@
 package com.transitanalytics.trips;
 
 import com.transitanalytics.common.ServiceDayCache;
+import com.transitanalytics.data.ScheduledTrip;
 import com.transitanalytics.dto.TripRunDto;
 import com.transitanalytics.timetable.ServiceDay;
 import com.transitanalytics.trips.TripAnomalies.Outcome;
@@ -124,18 +125,62 @@ public class RecordedTripStore {
                 String.class, Date.valueOf(day)));
     }
 
+    /** The feeds a day's kept trips are from. */
+    public Set<String> feeds(LocalDate day) {
+        if (!enabled) {
+            return Set.of();
+        }
+        return Set.copyOf(jdbc.queryForList(
+                "SELECT DISTINCT feed FROM recorded_trip WHERE service_day = ? AND feed IS NOT NULL", String.class,
+                Date.valueOf(day)));
+    }
+
+    /** When a feed's kept trips of a day were due to leave, by key. */
+    public Map<String, Instant> departures(LocalDate day, String feed) {
+        Map<String, Instant> departures = new HashMap<>();
+        if (enabled) {
+            jdbc.query("SELECT " + KEY + ", departure FROM recorded_trip WHERE service_day = ? AND feed = ?",
+                    rs -> {
+                        departures.put(rs.getString(1), rs.getTimestamp(2).toInstant());
+                    }, Date.valueOf(day), feed);
+        }
+        return departures;
+    }
+
+    /** Some feeds' kept trips of a day as they were scheduled, with only their last stop; of one brigade (null: all). */
+    List<ScheduledTrip> scheduled(LocalDate day, String brigade, Set<String> feeds) {
+        return jdbc.query("""
+                        SELECT trip_id, route, brigade, headsign, departure, arrival, feed, run->'trip'->>'to' AS last
+                        FROM recorded_trip
+                        WHERE service_day = ? AND feed = ANY (?) AND (?::text IS NULL OR brigade = ?)""",
+                (rs, i) -> new ScheduledTrip(rs.getString("trip_id"), rs.getString("route"), rs.getString("brigade"),
+                        rs.getString("headsign"), instant(rs, "departure"), instant(rs, "arrival"), new int[] {1},
+                        new String[] {rs.getString("last")}, new int[] {0}, null, null, null, null,
+                        rs.getString("feed")),
+                Date.valueOf(day), feeds.toArray(String[]::new), brigade, brigade);
+    }
+
     /** Some of a day's kept trips (by key) as Trips lists them; those not kept are left out. */
     public Map<String, TripRunDto.Trip> runs(LocalDate day, Collection<String> keys) {
+        return runs(day, keys, " AND logic = " + TripBuilder.LOGIC);
+    }
+
+    /** As {@link #runs}, whatever rules they were kept with: for trips the timetable lacks now ({@link DayTrips}). */
+    public Map<String, TripRunDto.Trip> runsOfAnyRules(LocalDate day, Collection<String> keys) {
+        return runs(day, keys, "");
+    }
+
+    private Map<String, TripRunDto.Trip> runs(LocalDate day, Collection<String> keys, String rules) {
         if (!enabled || keys.isEmpty()) {
             return Map.of();
         }
         Map<String, TripRunDto.Trip> runs = new HashMap<>();
         jdbc.query("""
                         SELECT %1$s AS key, run FROM recorded_trip
-                        WHERE service_day = ? AND logic = ? AND %1$s = ANY (?)""".formatted(KEY),
+                        WHERE service_day = ? AND %1$s = ANY (?)""".formatted(KEY) + rules,
                 rs -> {
                     runs.put(rs.getString(1), json.readValue(rs.getString(2), TripRunDto.Trip.class));
-                }, Date.valueOf(day), TripBuilder.LOGIC, keys.toArray(String[]::new));
+                }, Date.valueOf(day), keys.toArray(String[]::new));
         return runs;
     }
 
@@ -175,15 +220,18 @@ public class RecordedTripStore {
                 (rs, i) -> json.readValue(rs.getString(1), Outcome.class), Date.valueOf(day)));
     }
 
-    /** Replaces a day's trips with these, built from {@code positions} positions. */
-    public void replace(LocalDate day, List<RecordedTrip> trips, long positions, boolean complete) {
+    /**
+     * Replaces a day's trips with these, built from {@code positions} positions. Others kept before stay as they were
+     * kept (an import dropped them), but those {@code superseded}: their feed has other trips in their place now.
+     */
+    public void replace(LocalDate day, List<RecordedTrip> trips, Set<String> superseded, long positions,
+                        boolean complete) {
         if (!enabled) {
             return;
         }
         transaction.executeWithoutResult(status -> {
-            // Only the trips built again: those kept before that the timetable lacks now (an import dropped them)
-            // stay as they were kept.
             delete(day, trips);
+            drop(day, superseded);
             insert(trips);
             jdbc.update("""
                     INSERT INTO recorded_trip_day (service_day, logic, positions, trips, complete, built_at)
@@ -192,6 +240,14 @@ public class RecordedTripStore {
                         trips = excluded.trips, complete = excluded.complete, built_at = excluded.built_at""",
                     Date.valueOf(day), TripBuilder.LOGIC, positions, Date.valueOf(day), complete);
         });
+    }
+
+    /** Drops some of a day's kept trips, by key. */
+    public void drop(LocalDate day, Set<String> keys) {
+        if (enabled && !keys.isEmpty()) {
+            jdbc.update("DELETE FROM recorded_trip WHERE service_day = ? AND " + KEY + " = ANY (?)", Date.valueOf(day),
+                    keys.toArray(String[]::new));
+        }
     }
 
     private void delete(LocalDate day, List<RecordedTrip> trips) {
@@ -248,9 +304,9 @@ public class RecordedTripStore {
                     reports, run, outcome, stops, shape_hash, path, logic, direction, scheduled_seconds, from_stop,
                     to_stop, actual_departure, actual_arrival, actual_seconds, min_delay, standing_seconds,
                     standing_away_seconds, dwell_seconds, dwell_stops, max_gap_s, stop_delay, stop_dwell, stop_passed,
-                    vehicle_changed, detoured)
+                    vehicle_changed, detoured, feed)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::jsonb, ?::jsonb, ?::jsonb, ?, ?, ?,
-                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                    ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
                 new BatchPreparedStatementSetter() {
                     @Override
                     public void setValues(PreparedStatement ps, int i) throws SQLException {
@@ -278,7 +334,7 @@ public class RecordedTripStore {
                         ps.setString(21, hashes.get(i));
                         ps.setBytes(22, TripPath.encode(t.reports()));
                         ps.setInt(23, TripBuilder.LOGIC);
-                        setStats(ps, 24, t.stats());
+                        ps.setString(setStats(ps, 24, t.stats()), t.feed());
                     }
 
                     @Override
@@ -293,7 +349,7 @@ public class RecordedTripStore {
         String points = rs.getString("points");
         String[] vehicles = (String[]) rs.getArray("vehicles").getArray();
         return new RecordedTrip(rs.getObject("service_day", LocalDate.class), rs.getString("route"),
-                rs.getString("trip_id"), rs.getString("brigade"), rs.getString("headsign"),
+                rs.getString("trip_id"), rs.getString("feed"), rs.getString("brigade"), rs.getString("headsign"),
                 instant(rs, "departure"), instant(rs, "arrival"), rs.getString("kind"), List.of(vehicles),
                 instant(rs, "first_seen"), instant(rs, "last_seen"), integer(rs, "start_delay"),
                 integer(rs, "end_delay"), integer(rs, "max_delay"), integer(rs, "average_kmh"),
@@ -304,7 +360,8 @@ public class RecordedTripStore {
                 TripPath.decode(rs.getBytes("path")));
     }
 
-    private static void setStats(PreparedStatement ps, int first, TripStats s) throws SQLException {
+    /** Sets the figures' parameters from the {@code first} on; the number of the next one. */
+    private static int setStats(PreparedStatement ps, int first, TripStats s) throws SQLException {
         int i = first;
         for (Integer value : new Integer[] {s.direction(), s.scheduledSeconds(), s.fromStop(), s.toStop()}) {
             ps.setObject(i++, value, Types.INTEGER);
@@ -319,7 +376,8 @@ public class RecordedTripStore {
         ps.setArray(i++, array(ps, "int2", s.stopDwells()));
         ps.setArray(i++, array(ps, "int4", s.stopPassed()));
         ps.setObject(i++, s.vehicleChanged(), Types.BOOLEAN);
-        ps.setObject(i, s.detoured(), Types.BOOLEAN);
+        ps.setObject(i++, s.detoured(), Types.BOOLEAN);
+        return i;
     }
 
     private static TripStats stats(ResultSet rs) throws SQLException {

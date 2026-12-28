@@ -116,8 +116,12 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
     `app.recorded-trips.check-cron`) or its rules do (`TripBuilder.LOGIC`, kept per trip and per day: raise it when a
     rule changes; trips kept with older rules are worked out live, or shown as kept when the timetable lacks them). A
     day that fails to build is logged and tried again an hour later; the others are built all the same. A weekday
-    takes about 30 s. An import drops past trips from the timetable: building a day again replaces only the trips the
-    timetable still has, so kept trips stay kept. A day with trips judged before but never kept (from before recorded
+    takes about 30 s. An import drops past trips from the timetable: a day it no longer covers keeps its trips as they
+    were kept, and Trips and a brigade's day list those (`trips/DayTrips`; of such a day a timetable starting the next
+    date still has the trips after midnight: left out). A day it still covers, with other trips or times (the city's
+    feed gives its trips new ids), is forgotten after the import (`RecordedTrips.compare`) and built again by the hourly
+    run: the feed's kept trips (`recorded_trip.feed`) make way for the new ones, also in `day_summary`. The running
+    day's are dropped at once and kept anew. A day with trips judged before but never kept (from before recorded
     trips) takes its outcomes from `day_summary` (`complete = false`).
   - The running day's trips are kept once they are due to have ended an hour ago and their buses' last report on them
     is 10 min old (`app.recorded-trips.settled-every`, every 5 min), from the reports in memory; the whole day is
@@ -414,12 +418,17 @@ with the same timetable is the same.
 - Code: `gtfs/GtfsImporter` (generic loader: files are streamed from the zip into temporary tables with PostgreSQL
   `COPY`, then merged with SQL) and `gtfs/GtfsFeedService` (download + import of each feed).
 
+**The city's timetable** is looked for once a day (`trips/CityTimetableRefresh`, `app.gtfs.city-refresh-cron`: from 07:50,
+every hour until it worked; `-` never) and imported when it changed. Not while a day that is over still waits to have its
+trips recorded (its trips would be lost: a warning says how many wait), nor when the new one has no service today (published
+ahead). An import by hand (Settings) checks neither.
+
 **Other operators' lines** (`app.gtfs.extra` in `application.yml`): each feed is loaded into its own share of the
 timetable. Every timetable row has a `feed` column (`bialystok` for the city's, else the key below) and keeps its ids
 as the feed gives them; feeds reuse each other's ids (stop `536`, service `319`, agency `1`), so ids are unique per
 feed and the import looks them up within the feed. An import replaces only that feed's rows (the city's import leaves
 the others alone too). Imported with `POST /api/gtfs/<key>/import` and again every night at 04:50
-(`extra-refresh-cron`), as these feeds cover about two weeks at a time. When no newer one is published, a feed is
+(`extra-refresh-cron`), as these feeds cover about two weeks at a time (the city's: see above). When no newer one is published, a feed is
 continued after its last day, up to a week ahead and for at most eight weeks: each day gets the services of the same
 weekday in its last known week. These days are marked as assumed (`assumed_timetable_day`) and an import that has them
 replaces them. Public holidays (Christmas Eve included) get the last known Sunday's services.

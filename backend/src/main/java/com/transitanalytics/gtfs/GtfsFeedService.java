@@ -12,15 +12,20 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 
 import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.zip.ZipEntry;
 import java.util.zip.ZipException;
 import java.util.zip.ZipFile;
 
@@ -90,6 +95,17 @@ public class GtfsFeedService {
      * @throws GtfsImportInProgressException if an import is already running
      */
     public GtfsImportResult importFeed(String key) {
+        return importFeed(key, null);
+    }
+
+    /**
+     * As {@link #importFeed(String)}, but only a timetable that covers a day: one published ahead, starting later, would
+     * leave the days until then without trips.
+     *
+     * @param covering null: any
+     * @throws GtfsFeedException if the feed has no service on that day; nothing is changed then
+     */
+    public GtfsImportResult importFeed(String key, LocalDate covering) {
         GtfsProperties.Feed feed = properties.feed(key);
         if (feed == null) {
             throw new NotFoundException("GTFS feed", key);
@@ -101,7 +117,7 @@ public class GtfsFeedService {
             // Shows up as a "gtfs.import" span in traces and a timer in metrics.
             return Observation.createNotStarted("gtfs.import", observations)
                     .lowCardinalityKeyValue("feed", key)
-                    .observe(() -> downloadAndLoad(key, feed));
+                    .observe(() -> downloadAndLoad(key, feed, covering));
         } finally {
             running.set(false);
         }
@@ -119,7 +135,21 @@ public class GtfsFeedService {
         }
     }
 
-    private GtfsImportResult downloadAndLoad(String key, GtfsProperties.Feed feed) {
+    /** Whether a feed has any service on a day, by its calendar_dates.txt (all the import reads). */
+    private static boolean covers(ZipFile zip, LocalDate day) throws IOException {
+        ZipEntry entry = zip.getEntry(GtfsFile.CALENDAR_DATES.fileName);
+        if (entry == null) {
+            return false;
+        }
+        StringBuilder dates = new StringBuilder();
+        try (var in = new InputStreamReader(zip.getInputStream(entry), StandardCharsets.UTF_8)) {
+            GtfsCsv.transcode(in, List.of("date", "exception_type"), dates);
+        }
+        return dates.toString().lines()
+                .anyMatch((day.format(DateTimeFormatter.BASIC_ISO_DATE) + ",1")::equals);
+    }
+
+    private GtfsImportResult downloadAndLoad(String key, GtfsProperties.Feed feed, LocalDate covering) {
         Instant start = Instant.now();
         String url = feed.url();
         Path file = downloader.download(url);
@@ -131,6 +161,9 @@ public class GtfsFeedService {
                 log.info("GTFS feed {} is the same as imported at {}: not imported again", key, last.importedAt());
                 return new GtfsImportResult(key, url, bytes, last.importedAt(),
                         Duration.between(start, Instant.now()).toMillis(), Map.of(), Map.of(), List.of(), true);
+            }
+            if (covering != null && !covers(zip, covering)) {
+                throw new GtfsFeedException("The feed has no trips on " + covering + ": not imported");
             }
             GtfsImporter.Loaded loaded = feed.only() == null ? importer.load(zip, key)
                     : importer.load(zip, key, feed.only());

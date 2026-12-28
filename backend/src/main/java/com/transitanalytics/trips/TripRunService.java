@@ -31,6 +31,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 
 import static com.transitanalytics.timetable.TimetableMath.ROUTE_ORDER;
 import static com.transitanalytics.trips.TripAnomalies.MATCH_TOLERANCE;
@@ -62,7 +63,8 @@ public class TripRunService {
     private final RecordedTripStore recorded;
     private final Clock clock;
     /** Each service day's scheduled trips: the timetable changes only on an import. */
-    private final RecentCache<LocalDate, List<ScheduledTrip>> dayTrips;
+    private final RecentCache<LocalDate, DayTrips.Trips> dayTrips;
+    private final DayTrips tripsOfDay;
 
     public TripRunService(Timetables timetables, Reports reports, Shapes shapes, TripAnomalyService anomalies,
                           RecordedTripStore recorded, Clock clock) {
@@ -72,6 +74,7 @@ public class TripRunService {
         this.anomalies = anomalies;
         this.recorded = recorded;
         this.clock = clock;
+        this.tripsOfDay = new DayTrips(timetables, recorded);
         this.dayTrips = new RecentCache<>(clock, Duration.ofMinutes(10), 4);
     }
 
@@ -88,22 +91,23 @@ public class TripRunService {
         String query = q == null || q.isBlank() ? null : q.trim();
         Instant now = clock.instant();
 
-        Map<LocalDate, List<ScheduledTrip>> days = new LinkedHashMap<>();
+        Map<LocalDate, DayTrips.Trips> days = new LinkedHashMap<>();
         for (LocalDate day = ServiceDay.serviceDay(from).minusDays(1); !day.isAfter(ServiceDay.serviceDay(to));
              day = day.plusDays(1)) {
             LocalDate d = day;
-            days.put(day, dayTrips.get(day, () -> timetables.trips(d, null)));
+            days.put(day, dayTrips.get(day, () -> tripsOfDay.of(d, null)));
         }
         // Trips of the brigades the bus ran then are candidates: whether it ran them shows once they are matched.
         Set<String> busBrigades = query == null ? Set.of()
                 : reports.brigadesOf(query, from.minus(MATCH_TOLERANCE), to.plus(MATCH_TOLERANCE));
         List<Candidate> candidates = new ArrayList<>();
         days.forEach((day, trips) -> {
-            for (ScheduledTrip trip : trips) {
+            for (Candidate c : candidates(day, trips)) {
+                ScheduledTrip trip = c.trip();
                 if (trip.departure().isBefore(to) && !trip.arrival().isBefore(from)) {
                     boolean named = query == null || named(trip, query);
                     if (named || busBrigades.contains(trip.brigade())) {
-                        candidates.add(new Candidate(day, trip, named));
+                        candidates.add(new Candidate(day, trip, named, c.dropped()));
                     }
                 }
             }
@@ -137,16 +141,22 @@ public class TripRunService {
     public TripRunDto.Day day(LocalDate day, String brigade) {
         Instant now = clock.instant();
         LocalDate serviceDay = day == null ? ServiceDay.serviceDay(now) : day;
-        List<ScheduledTrip> trips = timetables.trips(serviceDay, brigade);
-        List<Candidate> candidates = trips.stream().sorted(Comparator.comparing(ScheduledTrip::departure))
-                .map(trip -> new Candidate(serviceDay, trip, true)).toList();
+        DayTrips.Trips trips = tripsOfDay.of(serviceDay, brigade);
+        List<Candidate> candidates = candidates(serviceDay, trips).stream()
+                .sorted(Comparator.comparing(c -> c.trip().departure())).toList();
         Map<Candidate, TripRunDto.Trip> built = build(candidates, Map.of(serviceDay, trips), now);
         List<TripRunDto.Trip> runs = candidates.stream().map(built::get).toList();
         return new TripRunDto.Day(serviceDay, brigade,
                 BrigadeDayService.summary(runs.stream().map(TripRunDto.Trip::trip).toList()), runs);
     }
 
-    private record Candidate(LocalDate day, ScheduledTrip trip, boolean named) {
+    /** @param dropped the timetable lacks it now ({@link DayTrips}): it is shown as kept */
+    private record Candidate(LocalDate day, ScheduledTrip trip, boolean named, boolean dropped) {
+    }
+
+    private static List<Candidate> candidates(LocalDate day, DayTrips.Trips trips) {
+        return Stream.concat(trips.current().stream().map(t -> new Candidate(day, t, true, false)),
+                trips.dropped().stream().map(t -> new Candidate(day, t, true, true))).toList();
     }
 
     /** A bus that moved less than this between two reports (and under {@link #STANDING_MPS}) stood still… */
@@ -340,14 +350,14 @@ public class TripRunService {
      * the day current; else these trips judged on their own, from the same reports (judging the whole day takes a
      * while).
      */
-    private Map<Candidate, TripRunDto.Trip> build(List<Candidate> candidates, Map<LocalDate, List<ScheduledTrip>> days,
+    private Map<Candidate, TripRunDto.Trip> build(List<Candidate> candidates, Map<LocalDate, DayTrips.Trips> days,
                                                  Instant now) {
         Map<Candidate, TripRunDto.Trip> built = new HashMap<>();
         Map<LocalDate, List<Candidate>> byDay = new LinkedHashMap<>();
         candidates.forEach(c -> byDay.computeIfAbsent(c.day(), k -> new ArrayList<>()).add(c));
         byDay.forEach((day, wanted) -> {
-            Map<String, TripRunDto.Trip> kept = recorded.runs(day,
-                    wanted.stream().map(c -> TripAnomalies.key(c.trip())).toList());
+            Map<String, TripRunDto.Trip> kept = new HashMap<>(recorded.runs(day, keys(wanted, false)));
+            kept.putAll(recorded.runsOfAnyRules(day, keys(wanted, true)));
             List<Candidate> live = new ArrayList<>();
             for (Candidate c : wanted) {
                 TripRunDto.Trip trip = kept.get(TripAnomalies.key(c.trip()));
@@ -364,10 +374,14 @@ public class TripRunService {
             // outcomes (a trip not run while the brigade ran others is missed, not cancelled).
             Set<String> brigades = new HashSet<>();
             live.forEach(c -> brigades.add(c.trip().brigade()));
-            TripBuilder.Day matched = anomalies.soFar(day, days.get(day), brigades, now);
+            TripBuilder.Day matched = anomalies.soFar(day, days.get(day).current(), brigades, now);
             live.forEach(c -> built.put(c, matched.run(c.trip())));
         });
         return built;
+    }
+
+    private static List<String> keys(List<Candidate> candidates, boolean dropped) {
+        return candidates.stream().filter(c -> c.dropped() == dropped).map(c -> TripAnomalies.key(c.trip())).toList();
     }
 
     /**
