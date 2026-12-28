@@ -7,7 +7,9 @@
 # The backup is loaded into a scratch database, transit_backup, dropped afterwards. Positions are matched by vehicle
 # number and time (vehicle ids are each database's own); a vehicle transit hasn't seen is added. Compared are the
 # positions from two days before the newest one of the last merged backup on; the first run, or --all, compares them
-# all. The backend drops its stored day summaries of the days that got positions that night (DaySummaries.check).
+# all. The continuous aggregates are refreshed over the times that got positions; when that fails (TimescaleDB's own
+# refresh may run just then), the times stay in .refresh-due and the next run makes up for it. The backend drops its
+# stored day summaries of the days that got positions that night (DaySummaries.check).
 #
 #   merge-prod-positions.sh               the newest backup, if not merged yet
 #   merge-prod-positions.sh --now         the newest backup, again
@@ -16,6 +18,8 @@
 set -uo pipefail
 MIN_FREE_GB=8
 TIMESCALEDB=2.31.0
+REFRESH_TRIES=6
+REFRESH_WAIT=${REFRESH_WAIT:-30} # seconds between tries
 SCRATCH=transit_backup
 dir=${BACKUP_DIR:-$HOME/backups/server}
 cd "$dir" || exit 1
@@ -38,11 +42,33 @@ failed() {
   exit 1
 }
 
+# Refreshes the aggregates over the times in .refresh-due: by themselves they refresh only the last two days. Tried a
+# few times, as it can't run while TimescaleDB refreshes the same one (every 10 minutes, for some seconds).
+refresh_due() {
+  local first last view try
+  [ -s .refresh-due ] || return 0
+  IFS='|' read -r first last < .refresh-due
+  for view in fleet_5min route_delay_hourly; do
+    for ((try = 1; ; try++)); do
+      sql -d transit -c "CALL refresh_continuous_aggregate('$view', timestamptz '$first' - interval '1 hour',
+        timestamptz '$last' + interval '1 hour')" && break
+      [ "$try" -lt "$REFRESH_TRIES" ] || failed "Couldn't refresh $view (tried again at the next run)"
+      sleep "$REFRESH_WAIT"
+    done
+  done
+  rm -f .refresh-due
+  echo "transit: aggregates refreshed from $first to $last"
+}
+
 all=false
+merged=false
 case "${1:-}" in
   '') dump=$(ls -1 transit-*.dump 2> /dev/null | tail -1)
       [ -n "$dump" ] || exit 0
-      [ "$(cat .merged 2> /dev/null)" != "$dump" ] || exit 0 ;;
+      if [ "$(cat .merged 2> /dev/null)" = "$dump" ]; then
+        [ -s .refresh-due ] || exit 0
+        merged=true
+      fi ;;
   --now|--all) dump=$(ls -1 transit-*.dump 2> /dev/null | tail -1); [ -n "$dump" ] || failed "No backup in $dir"
       [ "$1" = --now ] || all=true ;;
   *) dump=$1 ;;
@@ -50,6 +76,11 @@ esac
 [ -r "$dump" ] || failed "Can't read $dump"
 [ "$(docker inspect -f '{{.State.Running}}' transit-postgres 2> /dev/null)" = true ] ||
   failed "transit-postgres isn't running: $dump not merged"
+if [ "$merged" = true ]; then
+  refresh_due
+  rm -f .merge-told
+  exit 0
+fi
 free=$(df --output=avail -BG /var/lib/docker 2> /dev/null | tail -1 | tr -dc 0-9)
 need=$(( $(stat -c %s "$dump") * 8 / 1000000000 )); [ "$need" -ge $MIN_FREE_GB ] || need=$MIN_FREE_GB
 [ "${free:-0}" -ge "$need" ] || failed "Only ${free:-0} GB free (needs $need): $dump not merged"
@@ -110,15 +141,18 @@ added=$(sql -d $SCRATCH -c "$(line "\copy (SELECT v.vehicle_number, p.observed_a
 drop_scratch
 IFS='|' read -r count first last <<< "$added"
 
-# The aggregates refresh only the last two days by themselves.
-if [ "$count" -gt 0 ]; then
-  for view in fleet_5min route_delay_hourly; do
-    sql -d transit -c "CALL refresh_continuous_aggregate('$view', timestamptz '$first' - interval '1 hour',
-      timestamptz '$last' + interval '1 hour')" || failed "Couldn't refresh $view"
-  done
-fi
+echo "transit: $count positions added from $dump$([ "$count" -eq 0 ] || echo " ($first to $last)")"
 
+# Noted before anything else can fail, together with times still due from an earlier run.
+if [ "$count" -gt 0 ]; then
+  if [ -s .refresh-due ]; then
+    IFS='|' read -r due_first due_last < .refresh-due
+    first=$(printf '%s\n' "$first" "$due_first" | sort | head -1)
+    last=$(printf '%s\n' "$last" "$due_last" | sort | tail -1)
+  fi
+  echo "$first|$last" > .refresh-due
+fi
 echo "$dump" > .merged
 echo "$until" > .merged-until
+refresh_due
 rm -f .merge-told
-echo "transit: $count positions added from $dump$([ "$count" -eq 0 ] || echo " ($first to $last)")"
