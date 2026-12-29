@@ -116,8 +116,8 @@ const loaded = (solution = 'radial', frequency = '1tph') =>
   stateAfter(
     cityRailFeature,
     CityRailActions.loadProposal(),
-    CityRailActions.proposalLoaded({ proposal: PROPOSAL }),
-    CityRailActions.variantLoaded({
+    CityRailActions.loadProposalSuccess({ proposal: PROPOSAL }),
+    CityRailActions.loadVariantSuccess({
       solution,
       variant: VARIANTS[solution].find((v) => v.frequency === frequency)!,
     }),
@@ -331,7 +331,7 @@ describe('City rail proposal', () => {
     useSvgMaps();
     const state = stateAfter(
       cityRailFeature,
-      CityRailActions.proposalLoaded({ proposal: PROPOSAL }),
+      CityRailActions.loadProposalSuccess({ proposal: PROPOSAL }),
       CityRailActions.loadVariant({ solution: 'radial', frequency: '3tph' }),
     );
     const { el, store } = renderPage(ProposalSolutionPage, state, {}, [
@@ -349,7 +349,10 @@ describe('City rail proposal', () => {
   it('says so while the trains are not loaded', () => {
     useSvgMaps();
     const empty = { ...PROPOSAL, day: null, solutions: [] };
-    const state = stateAfter(cityRailFeature, CityRailActions.proposalLoaded({ proposal: empty }));
+    const state = stateAfter(
+      cityRailFeature,
+      CityRailActions.loadProposalSuccess({ proposal: empty }),
+    );
     const { el } = renderPage(ProposalSolutionPage, state, {}, [solutionRoute('radial')]);
 
     expect(text(el)).toContain('not loaded yet');

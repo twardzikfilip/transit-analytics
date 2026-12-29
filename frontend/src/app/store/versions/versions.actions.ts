@@ -5,7 +5,7 @@ export const VersionsActions = createActionGroup({
   source: 'Versions',
   events: {
     Load: emptyProps(),
-    Loaded: props<{ versions: Versions }>(),
-    Failure: props<{ error: string }>(),
+    'Load Success': props<{ versions: Versions }>(),
+    'Load Failure': props<{ error: string }>(),
   },
 });

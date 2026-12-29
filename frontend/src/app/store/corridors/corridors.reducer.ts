@@ -13,8 +13,8 @@ const initialState: CorridorsState = { report: null, loading: false, error: null
 const reducer: ActionReducer<CorridorsState> = createReducer(
   initialState,
   on(CorridorsActions.load, (state) => ({ ...state, loading: true, error: null })),
-  on(CorridorsActions.loaded, (state, { report }) => ({ ...state, report, loading: false })),
-  on(CorridorsActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
+  on(CorridorsActions.loadSuccess, (state, { report }) => ({ ...state, report, loading: false })),
+  on(CorridorsActions.loadFailure, (state, { error }) => ({ ...state, loading: false, error })),
 );
 
 export const corridorsFeature = createFeature({ name: 'corridors', reducer });

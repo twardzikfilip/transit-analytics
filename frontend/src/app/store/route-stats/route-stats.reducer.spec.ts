@@ -12,11 +12,11 @@ describe('line stats reducer', () => {
   };
 
   it('keeps the report while reloading and records failures', () => {
-    let state = routeStatsFeature.reducer(undefined, RouteStatsActions.loaded({ report }));
+    let state = routeStatsFeature.reducer(undefined, RouteStatsActions.loadSuccess({ report }));
     state = routeStatsFeature.reducer(state, RouteStatsActions.load());
     expect(state.loading).toBe(true);
     expect(state.report).toBe(report);
-    state = routeStatsFeature.reducer(state, RouteStatsActions.failure({ error: 'Boom' }));
+    state = routeStatsFeature.reducer(state, RouteStatsActions.loadFailure({ error: 'Boom' }));
     expect(state).toEqual({ report, loading: false, error: 'Boom' });
   });
 });

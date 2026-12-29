@@ -27,7 +27,7 @@ const initialState: RouteDetailState = {
 
 const reducer: ActionReducer<RouteDetailState> = createReducer(
   initialState,
-  on(RouteDetailActions.routesLoaded, (state, { routes }) => ({ ...state, routes })),
+  on(RouteDetailActions.loadRoutesSuccess, (state, { routes }) => ({ ...state, routes })),
   on(RouteDetailActions.select, (state, { route }) => ({
     ...state,
     route,
@@ -36,20 +36,24 @@ const reducer: ActionReducer<RouteDetailState> = createReducer(
     loadingPerformance: true,
     error: null,
   })),
-  on(RouteDetailActions.detailLoaded, (state, { detail }) => ({
+  on(RouteDetailActions.loadDetailSuccess, (state, { detail }) => ({
     ...state,
     detail,
     loadingDetail: false,
   })),
-  on(RouteDetailActions.performanceLoaded, (state, { route, performance }) =>
+  on(RouteDetailActions.loadPerformanceSuccess, (state, { route, performance }) =>
     route === state.route ? { ...state, performance, loadingPerformance: false } : state,
   ),
-  on(RouteDetailActions.failure, (state, { error }) => ({
-    ...state,
-    loadingDetail: false,
-    loadingPerformance: false,
-    error,
-  })),
+  on(
+    RouteDetailActions.loadRoutesFailure,
+    RouteDetailActions.selectFailure,
+    (state, { error }) => ({
+      ...state,
+      loadingDetail: false,
+      loadingPerformance: false,
+      error,
+    }),
+  ),
 );
 
 export const routeDetailFeature = createFeature({ name: 'routeDetail', reducer });

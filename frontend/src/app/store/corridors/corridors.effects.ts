@@ -12,9 +12,9 @@ export const load = createEffect(
       ofType(CorridorsActions.load),
       exhaustMap(() =>
         api.report().pipe(
-          map((report) => CorridorsActions.loaded({ report })),
+          map((report) => CorridorsActions.loadSuccess({ report })),
           catchError((err: HttpErrorResponse) =>
-            of(CorridorsActions.failure({ error: errorMessage(err) })),
+            of(CorridorsActions.loadFailure({ error: errorMessage(err) })),
           ),
         ),
       ),

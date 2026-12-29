@@ -1,6 +1,5 @@
 package com.transitanalytics.hotspots;
 
-import com.transitanalytics.data.Report;
 import com.transitanalytics.data.ReportPair;
 import com.transitanalytics.data.Reports;
 import com.transitanalytics.common.DaySummaries;
@@ -9,7 +8,6 @@ import com.transitanalytics.common.ReportWindow;
 import com.transitanalytics.common.ServiceDayCache;
 import com.transitanalytics.common.WarmUp;
 import com.transitanalytics.dto.HotspotDto;
-import com.transitanalytics.geo.Geo;
 import com.transitanalytics.hotspots.StandstillHotspots.Standstill;
 import com.transitanalytics.hotspots.StandstillHotspots.StopPoint;
 import com.transitanalytics.timetable.ServiceDay;
@@ -57,7 +55,7 @@ public class HotspotService {
             Duration.ofSeconds(2 * MAX_PAIR_SECONDS), Duration.ZERO);
 
     /** Raised whenever what is worked out for a day changes: stored days are out of date then. */
-    private static final String LOGIC = "1";
+    private static final String LOGIC = "2";
 
     private final JdbcTemplate jdbc;
     private final Reports reports;
@@ -138,11 +136,8 @@ public class HotspotService {
     /** Whether a pair of reports is the bus standing in one place. */
     static boolean still(ReportPair pair) {
         double seconds = pair.seconds();
-        Report a = pair.from();
-        Report b = pair.to();
-        double metres = Math.sqrt(Math.pow((b.lon() - a.lon()) * Math.cos(Math.toRadians(a.lat())) * Geo.M_PER_DEG, 2)
-                + Math.pow((b.lat() - a.lat()) * Geo.M_PER_DEG, 2));
-        return seconds >= MIN_PAIR_SECONDS && seconds <= MAX_PAIR_SECONDS && metres < STILL_METERS;
+        return seconds >= MIN_PAIR_SECONDS && seconds <= MAX_PAIR_SECONDS
+                && pair.from().metersTo(pair.to()) < STILL_METERS;
     }
 
     /** A run of still pairs as a standstill; none when it is empty or too long. */

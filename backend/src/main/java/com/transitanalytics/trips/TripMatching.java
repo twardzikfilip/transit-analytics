@@ -1,6 +1,5 @@
 package com.transitanalytics.trips;
 
-import com.transitanalytics.geo.Geo;
 import com.transitanalytics.data.Report;
 import com.transitanalytics.data.ScheduledTrip;
 
@@ -65,7 +64,7 @@ public final class TripMatching {
     /** Whether a bus has reached the trip's last stop: heading there, within {@link #AT_TERMINUS_METERS} of it. */
     static boolean arrived(ScheduledTrip trip, Report r) {
         return trip.lastStop() != null && r.nextSeq() != null && r.nextSeq() >= trip.seqs()[trip.size() - 1]
-                && Geo.meters(new double[] {r.lat(), r.lon()}, trip.lastStop()) <= AT_TERMINUS_METERS;
+                && r.metersTo(trip.lastStop()) <= AT_TERMINUS_METERS;
     }
 
     /**

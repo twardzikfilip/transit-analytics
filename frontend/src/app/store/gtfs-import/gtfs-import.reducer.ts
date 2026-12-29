@@ -18,19 +18,19 @@ export const gtfsImportFeature = createFeature({
   name: 'gtfsImport',
   reducer: createReducer(
     initialState,
-    on(GtfsImportActions.feedsLoaded, (state, { feeds }) => ({ ...state, feeds })),
-    on(GtfsImportActions.feedsFailure, (state, { error }) => ({ ...state, feeds: [], error })),
+    on(GtfsImportActions.loadFeedsSuccess, (state, { feeds }) => ({ ...state, feeds })),
+    on(GtfsImportActions.loadFeedsFailure, (state, { error }) => ({ ...state, feeds: [], error })),
     on(GtfsImportActions.importFeed, (state, { feed }) => ({
       ...state,
       running: feed,
       error: null,
     })),
-    on(GtfsImportActions.importSuccess, (state, { result }) => ({
+    on(GtfsImportActions.importFeedSuccess, (state, { result }) => ({
       ...state,
       running: null,
       result,
     })),
-    on(GtfsImportActions.importFailure, (state, { error }) => ({
+    on(GtfsImportActions.importFeedFailure, (state, { error }) => ({
       ...state,
       running: null,
       error,

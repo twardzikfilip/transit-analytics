@@ -81,7 +81,7 @@ describe('Important corridors page', () => {
     };
     const { el, store } = renderPage(
       Corridors,
-      stateAfter(corridorsFeature, CorridorsActions.loaded({ report })),
+      stateAfter(corridorsFeature, CorridorsActions.loadSuccess({ report })),
     );
 
     expect(store.dispatch).toHaveBeenCalledWith(CorridorsActions.load());
@@ -97,7 +97,11 @@ describe('Important corridors page', () => {
 describe('Position history (Home)', () => {
   const today = { day: '2026-11-16', from: '2026-11-16T02:20:00Z', end: '2026-11-16T23:14:00Z' };
   const withToday = (...actions: Action[]) =>
-    stateAfter(positionHistoryFeature, PositionHistoryActions.todayLoaded({ today }), ...actions);
+    stateAfter(
+      positionHistoryFeature,
+      PositionHistoryActions.loadTodaySuccess({ today }),
+      ...actions,
+    );
 
   it("loads today's service, then its figures for the map's lines and operators until now", () => {
     vi.useFakeTimers();
@@ -169,7 +173,7 @@ describe('Position history (Home)', () => {
     const { el, fixture } = renderPage(
       PositionHistory,
       withToday(
-        PositionHistoryActions.delaysLoaded({
+        PositionHistoryActions.loadDelaysSuccess({
           delays: [
             { fromMinutes: null, toMinutes: 2, vehicles: 90, reports: 900 },
             { fromMinutes: 2, toMinutes: 5, vehicles: 30, reports: 60 },
@@ -247,7 +251,7 @@ describe('Position history charts', () => {
             agencies: ['BKM'],
           },
         }),
-        PositionHistoryActions.fleetLoaded({ series: old }),
+        PositionHistoryActions.loadFleetSuccess({ series: old }),
         PositionHistoryActions.load({ query }),
       ),
     );
@@ -287,8 +291,8 @@ describe('Position history rankings and dwell', () => {
   ];
   const state = stateAfter(
     positionHistoryFeature,
-    PositionHistoryActions.routesLoaded({ routes }),
-    PositionHistoryActions.dwellLoaded({ dwell }),
+    PositionHistoryActions.loadRoutesSuccess({ routes }),
+    PositionHistoryActions.loadDwellSuccess({ dwell }),
   );
   const ranked = (el: HTMLElement) =>
     [...el.querySelectorAll('.ranking li')].map(
@@ -403,8 +407,8 @@ describe('Live map (Home)', () => {
       livePositionsFeature,
       LivePositionsActions.loadSuccess({ positions, loadedAt: '2026-11-16T12:00:00Z' }),
       // Turośń's buses aren't out now, but it has been recorded: it is offered all the same.
-      LivePositionsActions.agenciesLoaded({ agencies: ['BKM', 'TUROSN', 'WSCHODEXPRESS'] }),
-      LivePositionsActions.routesLoaded({
+      LivePositionsActions.loadAgenciesSuccess({ agencies: ['BKM', 'TUROSN', 'WSCHODEXPRESS'] }),
+      LivePositionsActions.loadRoutesSuccess({
         routes: [
           routeRef('2', 'urban', 'BKM'),
           routeRef('N1', 'night_urban', 'BKM'),
@@ -655,7 +659,7 @@ describe('Routes page', () => {
   it('lists every line, a row per kind and a column per geometry; choosing one opens its page', () => {
     const { el, store, fixture } = renderPage(
       RoutesOverview,
-      stateAfter(routeDetailFeature, RouteDetailActions.routesLoaded({ routes })),
+      stateAfter(routeDetailFeature, RouteDetailActions.loadRoutesSuccess({ routes })),
     );
     expect(store.dispatch).toHaveBeenCalledWith(RouteDetailActions.loadRoutes());
     expect(store.dispatch).toHaveBeenCalledWith(RouteStatsActions.load());
@@ -717,8 +721,8 @@ describe('Routes page', () => {
       ],
     } as RouteStatsReport;
     const { el, render } = renderPage(RoutesOverview, {
-      ...stateAfter(routeDetailFeature, RouteDetailActions.routesLoaded({ routes })),
-      ...stateAfter(routeStatsFeature, RouteStatsActions.loaded({ report })),
+      ...stateAfter(routeDetailFeature, RouteDetailActions.loadRoutesSuccess({ routes })),
+      ...stateAfter(routeStatsFeature, RouteStatsActions.loadSuccess({ report })),
     });
     const tiles = [...el.querySelectorAll('.rankings .ranking')];
     expect(tiles.map((t) => text(t.querySelector('h2')))).toEqual([
@@ -908,12 +912,12 @@ describe('Routes page', () => {
       {
         ...stateAfter(
           routeDetailFeature,
-          RouteDetailActions.routesLoaded({ routes }),
+          RouteDetailActions.loadRoutesSuccess({ routes }),
           RouteDetailActions.select({ route: '103' }),
-          RouteDetailActions.detailLoaded({ detail }),
-          RouteDetailActions.performanceLoaded({ route: '103', performance }),
+          RouteDetailActions.loadDetailSuccess({ detail }),
+          RouteDetailActions.loadPerformanceSuccess({ route: '103', performance }),
         ),
-        ...stateAfter(routeStatsFeature, RouteStatsActions.loaded({ report: routeStats })),
+        ...stateAfter(routeStatsFeature, RouteStatsActions.loadSuccess({ report: routeStats })),
       },
       {},
       [],
@@ -1063,10 +1067,10 @@ describe('Routes page', () => {
     } as unknown as RoutePerformance;
     const state = stateAfter(
       routeDetailFeature,
-      RouteDetailActions.routesLoaded({ routes: regional }),
+      RouteDetailActions.loadRoutesSuccess({ routes: regional }),
       RouteDetailActions.select({ route: '700' }),
-      RouteDetailActions.detailLoaded({ detail }),
-      RouteDetailActions.performanceLoaded({ route: '700', performance }),
+      RouteDetailActions.loadDetailSuccess({ detail }),
+      RouteDetailActions.loadPerformanceSuccess({ route: '700', performance }),
     );
     const overview = renderPage(RoutesOverview, state).el;
     expect([...overview.querySelectorAll('table.lines tbody th')].map(text)).toEqual([

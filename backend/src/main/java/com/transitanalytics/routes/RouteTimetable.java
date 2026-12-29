@@ -9,6 +9,7 @@ import com.transitanalytics.dto.RouteDetailDto.StopPoint;
 import com.transitanalytics.dto.RouteDetailDto.Variant;
 import com.transitanalytics.dto.RouteDetailDto.Zone2;
 import com.transitanalytics.dto.RouteDetailDto;
+import com.transitanalytics.geo.Geo;
 import com.transitanalytics.timetable.ServiceDay;
 import com.transitanalytics.timetable.TimetableMath;
 import com.transitanalytics.timetable.WeekdayTimetable;
@@ -258,8 +259,8 @@ public class RouteTimetable {
         return trips.stream().map(t -> {
             int direction = 0;
             if (t.first().located()) {
-                double toStart = meters(t.first().lat(), t.first().lon(), ref.first().lat(), ref.first().lon());
-                double toEnd = meters(t.first().lat(), t.first().lon(), ref.last().lat(), ref.last().lon());
+                double toStart = Geo.meters(t.first().lat(), t.first().lon(), ref.first().lat(), ref.first().lon());
+                double toEnd = Geo.meters(t.first().lat(), t.first().lon(), ref.last().lat(), ref.last().lon());
                 direction = toEnd < toStart ? 1 : 0;
             }
             return new TripRow(t.id(), t.duty(), direction, t.shapeId(), t.headsign(), t.start(), t.end(), t.km(),

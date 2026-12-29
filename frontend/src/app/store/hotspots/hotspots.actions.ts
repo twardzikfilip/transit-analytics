@@ -6,7 +6,7 @@ export const HotspotsActions = createActionGroup({
   events: {
     /** `line`: only that route's standstills; null for all routes. */
     Load: props<{ window: WindowQuery; route: string | null }>(),
-    Loaded: props<{ report: HotspotReport }>(),
-    Failure: props<{ error: string }>(),
+    'Load Success': props<{ report: HotspotReport }>(),
+    'Load Failure': props<{ error: string }>(),
   },
 });

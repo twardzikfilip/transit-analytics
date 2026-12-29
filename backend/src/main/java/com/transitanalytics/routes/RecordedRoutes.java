@@ -42,6 +42,10 @@ final class RecordedRoutes {
 
     /** One report. */
     public record Report(long vehicle, Instant time, double lat, double lon, String headsign, String nextStop) {
+
+        double metersTo(Report other) {
+            return Geo.meters(lat, lon, other.lat, other.lon);
+        }
     }
 
     /** A bus's reports in a row towards one destination. */
@@ -114,7 +118,7 @@ final class RecordedRoutes {
                 close(current, runs);
                 current = new ArrayList<>();
             }
-            if (current.isEmpty() || meters(current.get(current.size() - 1), r) > 5) {
+            if (current.isEmpty() || current.get(current.size() - 1).metersTo(r) > 5) {
                 current.add(r);
             }
             previous = r;
@@ -129,7 +133,7 @@ final class RecordedRoutes {
         }
         double length = 0;
         for (int i = 1; i < reports.size(); i++) {
-            length += meters(reports.get(i - 1), reports.get(i));
+            length += reports.get(i - 1).metersTo(reports.get(i));
         }
         if (length >= MIN_RUN_METERS) {
             runs.add(new Run(reports.get(0).headsign(), List.copyOf(reports), length));
@@ -198,10 +202,6 @@ final class RecordedRoutes {
             }
         }
         return out;
-    }
-
-    private static double meters(Report a, Report b) {
-        return Geo.meters(new double[] {a.lat(), a.lon()}, new double[] {b.lat(), b.lon()});
     }
 
     private static double medianMeters(List<Run> runs) {

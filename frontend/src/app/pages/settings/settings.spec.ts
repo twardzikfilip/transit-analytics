@@ -43,8 +43,8 @@ describe('Settings page', () => {
       ...stateAfter(versionsFeature),
       ...stateAfter(
         gtfsImportFeature,
-        GtfsImportActions.feedsLoaded({ feeds }),
-        GtfsImportActions.importSuccess({ result }),
+        GtfsImportActions.loadFeedsSuccess({ feeds }),
+        GtfsImportActions.importFeedSuccess({ result }),
       ),
     });
 
@@ -77,8 +77,8 @@ describe('Settings page', () => {
       ...stateAfter(versionsFeature),
       ...stateAfter(
         gtfsImportFeature,
-        GtfsImportActions.feedsLoaded({ feeds }),
-        GtfsImportActions.importSuccess({
+        GtfsImportActions.loadFeedsSuccess({ feeds }),
+        GtfsImportActions.importFeedSuccess({
           result: {
             ...result,
             feed: 'rail',
@@ -102,7 +102,7 @@ describe('Settings page', () => {
       ...stateAfter(versionsFeature),
       ...stateAfter(
         gtfsImportFeature,
-        GtfsImportActions.feedsLoaded({ feeds }),
+        GtfsImportActions.loadFeedsSuccess({ feeds }),
         GtfsImportActions.importFeed({ feed: 'rail' }),
       ),
     }).el;
@@ -126,7 +126,7 @@ describe('Settings page', () => {
       ...stateAfter(versionsFeature),
       ...stateAfter(
         gtfsImportFeature,
-        GtfsImportActions.importFailure({ error: 'Feed unavailable' }),
+        GtfsImportActions.importFeedFailure({ error: 'Feed unavailable' }),
       ),
     }).el;
     expect(text(failed)).not.toContain('Feed unavailable');
@@ -154,7 +154,7 @@ describe('Settings page', () => {
         ...renderPage(Settings, {
           ...signedIn('GUEST'),
           ...stateAfter(gtfsImportFeature),
-          ...stateAfter(versionsFeature, VersionsActions.loaded({ versions })),
+          ...stateAfter(versionsFeature, VersionsActions.loadSuccess({ versions })),
         }).el.querySelectorAll('.versions dd'),
       ].map(text);
     const app = expect.stringMatching(new RegExp(`^${APP_VERSION} · released \\w+ \\d+, \\d{4}$`));

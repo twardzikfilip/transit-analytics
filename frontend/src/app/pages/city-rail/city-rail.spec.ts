@@ -135,8 +135,8 @@ const COMPARISON: RailBusComparison = {
 const state = (report: CityRailReport, comparison: RailBusComparison | null = COMPARISON) =>
   stateAfter(
     cityRailFeature,
-    CityRailActions.loaded({ report }),
-    ...(comparison ? [CityRailActions.comparisonLoaded({ comparison })] : []),
+    CityRailActions.loadSuccess({ report }),
+    ...(comparison ? [CityRailActions.loadComparisonSuccess({ comparison })] : []),
   );
 
 async function render(
@@ -253,7 +253,7 @@ describe('City rail page', () => {
       CityRail,
       stateAfter(
         cityRailFeature,
-        CityRailActions.loaded({ report: REPORT }),
+        CityRailActions.loadSuccess({ report: REPORT }),
         CityRailActions.loadComparison(),
       ),
     );

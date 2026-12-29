@@ -4,9 +4,7 @@ import { Actions, createEffect, ofType } from '@ngrx/effects';
 import { catchError, exhaustMap, map, of, switchMap } from 'rxjs';
 import { PositionHistoryApi, RouteDetailApi, ZbiorkomApi } from '../../core/api/api.services';
 import { LivePositionsActions } from './live-positions.actions';
-
-const toFailure = (err: HttpErrorResponse) =>
-  of(LivePositionsActions.failure({ error: err.error?.detail ?? err.message ?? 'Request failed' }));
+import { errorMessage } from '../paged';
 
 export const loadLivePositions = createEffect(
   (actions$ = inject(Actions), api = inject(ZbiorkomApi)) =>
@@ -18,7 +16,9 @@ export const loadLivePositions = createEffect(
           map((positions) =>
             LivePositionsActions.loadSuccess({ positions, loadedAt: new Date().toISOString() }),
           ),
-          catchError(toFailure),
+          catchError((err: HttpErrorResponse) =>
+            of(LivePositionsActions.loadFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),
@@ -32,8 +32,10 @@ export const loadLiveAgencies = createEffect(
       ofType(LivePositionsActions.loadChoices),
       exhaustMap(() =>
         api.agencies().pipe(
-          map((agencies) => LivePositionsActions.agenciesLoaded({ agencies })),
-          catchError(toFailure),
+          map((agencies) => LivePositionsActions.loadAgenciesSuccess({ agencies })),
+          catchError((err: HttpErrorResponse) =>
+            of(LivePositionsActions.loadChoicesFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),
@@ -46,8 +48,10 @@ export const loadLiveRoutes = createEffect(
       ofType(LivePositionsActions.loadChoices),
       exhaustMap(() =>
         api.routes().pipe(
-          map((routes) => LivePositionsActions.routesLoaded({ routes })),
-          catchError(toFailure),
+          map((routes) => LivePositionsActions.loadRoutesSuccess({ routes })),
+          catchError((err: HttpErrorResponse) =>
+            of(LivePositionsActions.loadChoicesFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),

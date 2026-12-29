@@ -19,13 +19,13 @@ describe('GTFS import reducer', () => {
     let state = reduce(undefined, GtfsImportActions.importFeed({ feed: 'bialystok' }));
     expect(state.running).toBe('bialystok');
 
-    state = reduce(state, GtfsImportActions.importSuccess({ result }));
+    state = reduce(state, GtfsImportActions.importFeedSuccess({ result }));
     expect(state).toEqual({ feeds: null, running: null, result, error: null });
 
     state = reduce(state, GtfsImportActions.importFeed({ feed: 'rail' }));
     state = reduce(
       state,
-      GtfsImportActions.importFailure({ error: 'Live data source unavailable' }),
+      GtfsImportActions.importFeedFailure({ error: 'Live data source unavailable' }),
     );
     expect(state.running).toBeNull();
     expect(state.error).toBe('Live data source unavailable');
@@ -34,7 +34,7 @@ describe('GTFS import reducer', () => {
 
   it('keeps the feeds, and none after a failure', () => {
     const feeds = [{ key: 'rail', name: 'Trains', source: 'https://x', last: null }];
-    expect(reduce(undefined, GtfsImportActions.feedsLoaded({ feeds })).feeds).toBe(feeds);
-    expect(reduce(undefined, GtfsImportActions.feedsFailure({ error: 'x' })).feeds).toEqual([]);
+    expect(reduce(undefined, GtfsImportActions.loadFeedsSuccess({ feeds })).feeds).toBe(feeds);
+    expect(reduce(undefined, GtfsImportActions.loadFeedsFailure({ error: 'x' })).feeds).toEqual([]);
   });
 });

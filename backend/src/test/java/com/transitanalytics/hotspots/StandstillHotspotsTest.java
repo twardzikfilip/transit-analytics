@@ -3,9 +3,9 @@ package com.transitanalytics.hotspots;
 import com.transitanalytics.dto.HotspotDto.Approach;
 import com.transitanalytics.dto.HotspotDto.Hotspot;
 import com.transitanalytics.dto.HotspotDto.RouteTime;
+import com.transitanalytics.geo.Geo;
 import com.transitanalytics.hotspots.StandstillHotspots.Standstill;
 import com.transitanalytics.hotspots.StandstillHotspots.StopPoint;
-import com.transitanalytics.timetable.StopPlaces;
 import com.transitanalytics.timetable.TimetableMath;
 import org.junit.jupiter.api.Test;
 
@@ -94,7 +94,7 @@ class StandstillHotspotsTest {
     private static List<Integer> near(List<Standstill> points, int i) {
         List<Integer> near = new ArrayList<>();
         for (int j = 0; j < points.size(); j++) {
-            if (StopPlaces.meters(points.get(i).lat(), points.get(i).lon(), points.get(j).lat(), points.get(j).lon())
+            if (Geo.meters(points.get(i).lat(), points.get(i).lon(), points.get(j).lat(), points.get(j).lon())
                     <= StandstillHotspots.EPS_METERS) {
                 near.add(j);
             }

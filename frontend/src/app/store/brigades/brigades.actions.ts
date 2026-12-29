@@ -6,10 +6,11 @@ export const BrigadesActions = createActionGroup({
   events: {
     /** Every brigade of an agency; null: the city's. */
     'Load List': props<{ agency: string | null }>(),
-    'List Loaded': props<{ list: BrigadeList }>(),
+    'Load List Success': props<{ list: BrigadeList }>(),
+    'Load List Failure': props<{ error: string }>(),
     'Load Day': props<{ brigade: string; date: string | null }>(),
-    'Day Loaded': props<{ day: BrigadeDay }>(),
+    'Load Day Success': props<{ day: BrigadeDay }>(),
+    'Load Day Failure': props<{ error: string }>(),
     'Clear Day': emptyProps(),
-    Failure: props<{ error: string }>(),
   },
 });

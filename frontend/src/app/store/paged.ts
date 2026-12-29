@@ -31,7 +31,7 @@ type Creator<P extends object> = ActionCreator<string, (props: P) => P & Action<
 export interface PagedActions<T> {
   load: Creator<{ query: PageQuery }>;
   loadSuccess: Creator<{ result: Page<T> }>;
-  failure: Creator<{ error: string }>;
+  loadFailure: Creator<{ error: string }>;
 }
 
 export function initialPagedState<T>(adapter: EntityAdapter<T>): PagedState<T> {
@@ -46,7 +46,7 @@ export function pagedReducer<T>(actions: PagedActions<T>, adapter: EntityAdapter
     on(actions.loadSuccess, (state, { result }) =>
       adapter.setAll(result.content, { ...state, page: result.page, loading: false }),
     ),
-    on(actions.failure, (state, { error }) => ({ ...state, loading: false, error })),
+    on(actions.loadFailure, (state, { error }) => ({ ...state, loading: false, error })),
   );
 }
 
@@ -65,7 +65,9 @@ export function pagedLoadEffect<T>(
       switchMap(({ query }) =>
         fetch(query).pipe(
           map((result) => actions.loadSuccess({ result })),
-          catchError((err: HttpErrorResponse) => of(actions.failure({ error: errorMessage(err) }))),
+          catchError((err: HttpErrorResponse) =>
+            of(actions.loadFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     );

@@ -22,14 +22,14 @@ const state = (role: 'ADMIN' | 'GUEST') => ({
   ...signedIn(role),
   ...stateAfter(
     versionsFeature,
-    VersionsActions.loaded({
+    VersionsActions.loadSuccess({
       versions: {
         backend: { version: APP_VERSION, released: '2026-11-29' },
         recorder: { version: '1.0.3', released: '2026-11-20' },
       },
     }),
   ),
-  ...stateAfter(gtfsImportFeature, GtfsImportActions.feedsLoaded({ feeds })),
+  ...stateAfter(gtfsImportFeature, GtfsImportActions.loadFeedsSuccess({ feeds })),
 });
 
 const meta: Meta<Settings> = {

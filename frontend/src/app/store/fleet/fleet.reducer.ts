@@ -36,13 +36,13 @@ const reducer: ActionReducer<FleetState> = createReducer(
     loading: true,
     error: null,
   })),
-  on(FleetActions.loaded, (state, { report }) => ({
+  on(FleetActions.loadSuccess, (state, { report }) => ({
     ...state,
     report,
     reportAt: Date.now(),
     loading: false,
   })),
-  on(FleetActions.failure, (state, { error }) => ({
+  on(FleetActions.loadFailure, (state, { error }) => ({
     ...state,
     reportKey: null,
     loading: false,
@@ -54,12 +54,12 @@ const reducer: ActionReducer<FleetState> = createReducer(
     loadingVehicle: true,
     vehicleError: null,
   })),
-  on(FleetActions.vehicleLoaded, (state, { vehicle }) => ({
+  on(FleetActions.loadVehicleSuccess, (state, { vehicle }) => ({
     ...state,
     vehicle,
     loadingVehicle: false,
   })),
-  on(FleetActions.vehicleFailure, (state, { error }) => ({
+  on(FleetActions.loadVehicleFailure, (state, { error }) => ({
     ...state,
     loadingVehicle: false,
     vehicleError: error,

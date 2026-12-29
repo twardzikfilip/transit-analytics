@@ -34,7 +34,7 @@ describe('route detail effects', () => {
     const out = collect(loadRoutes(actions as unknown as Actions, api));
     actions.next(RouteDetailActions.loadRoutes());
     expect(out[0]).toEqual(
-      RouteDetailActions.routesLoaded({
+      RouteDetailActions.loadRoutesSuccess({
         routes: [
           {
             id: 1,
@@ -59,7 +59,7 @@ describe('route detail effects', () => {
     const actions2 = new Subject<unknown>();
     const out2 = collect(loadRoutes(actions2 as unknown as Actions, failing));
     actions2.next(RouteDetailActions.loadRoutes());
-    expect(out2[0]).toEqual(RouteDetailActions.failure({ error: 'Database down' }));
+    expect(out2[0]).toEqual(RouteDetailActions.loadRoutesFailure({ error: 'Database down' }));
   });
 
   it('cancels the previous line when another is picked', () => {
@@ -77,7 +77,7 @@ describe('route detail effects', () => {
     responses['5'].next({ route: '5' } as RouteDetail);
 
     expect(out).toEqual([
-      RouteDetailActions.detailLoaded({ detail: { route: '5' } as RouteDetail }),
+      RouteDetailActions.loadDetailSuccess({ detail: { route: '5' } as RouteDetail }),
     ]);
   });
 
@@ -87,6 +87,6 @@ describe('route detail effects', () => {
     const actions = new Subject<unknown>();
     const out = collect(loadPerformance(actions as unknown as Actions, api));
     actions.next(RouteDetailActions.select({ route: '10' }));
-    expect(out[0]).toEqual(RouteDetailActions.performanceLoaded({ route: '10', performance }));
+    expect(out[0]).toEqual(RouteDetailActions.loadPerformanceSuccess({ route: '10', performance }));
   });
 });

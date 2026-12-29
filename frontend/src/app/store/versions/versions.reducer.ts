@@ -13,8 +13,12 @@ const initialState: VersionsState = { versions: null, loading: false, error: nul
 const reducer: ActionReducer<VersionsState> = createReducer(
   initialState,
   on(VersionsActions.load, (state) => ({ ...state, loading: true, error: null })),
-  on(VersionsActions.loaded, (state, { versions }) => ({ ...state, versions, loading: false })),
-  on(VersionsActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
+  on(VersionsActions.loadSuccess, (state, { versions }) => ({
+    ...state,
+    versions,
+    loading: false,
+  })),
+  on(VersionsActions.loadFailure, (state, { error }) => ({ ...state, loading: false, error })),
 );
 
 export const versionsFeature = createFeature({ name: 'versions', reducer });

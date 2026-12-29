@@ -12,9 +12,9 @@ export const load = createEffect(
       ofType(VersionsActions.load),
       exhaustMap(() =>
         api.versions().pipe(
-          map((versions) => VersionsActions.loaded({ versions })),
+          map((versions) => VersionsActions.loadSuccess({ versions })),
           catchError((err: HttpErrorResponse) =>
-            of(VersionsActions.failure({ error: errorMessage(err) })),
+            of(VersionsActions.loadFailure({ error: errorMessage(err) })),
           ),
         ),
       ),

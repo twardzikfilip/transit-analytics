@@ -12,9 +12,9 @@ export const load = createEffect(
       ofType(CityRailActions.load),
       exhaustMap(() =>
         api.report().pipe(
-          map((report) => CityRailActions.loaded({ report })),
+          map((report) => CityRailActions.loadSuccess({ report })),
           catchError((err: HttpErrorResponse) =>
-            of(CityRailActions.failure({ error: errorMessage(err) })),
+            of(CityRailActions.loadFailure({ error: errorMessage(err) })),
           ),
         ),
       ),
@@ -28,9 +28,9 @@ export const loadComparison = createEffect(
       ofType(CityRailActions.loadComparison),
       exhaustMap(() =>
         api.comparison().pipe(
-          map((comparison) => CityRailActions.comparisonLoaded({ comparison })),
+          map((comparison) => CityRailActions.loadComparisonSuccess({ comparison })),
           catchError((err: HttpErrorResponse) =>
-            of(CityRailActions.comparisonFailure({ error: errorMessage(err) })),
+            of(CityRailActions.loadComparisonFailure({ error: errorMessage(err) })),
           ),
         ),
       ),
@@ -44,9 +44,9 @@ export const loadProposal = createEffect(
       ofType(CityRailActions.loadProposal),
       exhaustMap(() =>
         api.proposal().pipe(
-          map((proposal) => CityRailActions.proposalLoaded({ proposal })),
+          map((proposal) => CityRailActions.loadProposalSuccess({ proposal })),
           catchError((err: HttpErrorResponse) =>
-            of(CityRailActions.proposalFailure({ error: errorMessage(err) })),
+            of(CityRailActions.loadProposalFailure({ error: errorMessage(err) })),
           ),
         ),
       ),
@@ -61,9 +61,9 @@ export const loadVariant = createEffect(
       ofType(CityRailActions.loadVariant),
       switchMap(({ solution, frequency }) =>
         api.variant(solution, frequency).pipe(
-          map((variant) => CityRailActions.variantLoaded({ solution, variant })),
+          map((variant) => CityRailActions.loadVariantSuccess({ solution, variant })),
           catchError((err: HttpErrorResponse) =>
-            of(CityRailActions.variantFailure({ error: errorMessage(err) })),
+            of(CityRailActions.loadVariantFailure({ error: errorMessage(err) })),
           ),
         ),
       ),

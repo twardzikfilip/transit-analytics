@@ -40,7 +40,7 @@ describe('stops reducer (paged)', () => {
   });
 
   it('records failures and clears them on the next load', () => {
-    let state = reduce(undefined, StopsActions.failure({ error: 'Boom' }));
+    let state = reduce(undefined, StopsActions.loadFailure({ error: 'Boom' }));
     expect(state.error).toBe('Boom');
     state = reduce(state, StopsActions.load({ query }));
     expect(state.error).toBeNull();

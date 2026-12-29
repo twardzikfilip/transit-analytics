@@ -27,8 +27,14 @@ public final class Geo {
         return new double[] {y / M_PER_DEG, x / (M_PER_DEG * COS_LAT)};
     }
 
+    /** Metres between two points ([latitude, longitude]). */
     public static double meters(double[] a, double[] b) {
-        return Math.hypot((b[1] - a[1]) * M_PER_DEG * COS_LAT, (b[0] - a[0]) * M_PER_DEG);
+        return meters(a[0], a[1], b[0], b[1]);
+    }
+
+    /** Metres between two points. */
+    public static double meters(double lat1, double lon1, double lat2, double lon2) {
+        return Math.hypot((lon2 - lon1) * M_PER_DEG * COS_LAT, (lat2 - lat1) * M_PER_DEG);
     }
 
     /** Degrees clockwise from north, from a to b ([latitude, longitude]). */

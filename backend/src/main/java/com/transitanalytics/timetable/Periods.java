@@ -45,11 +45,7 @@ public final class Periods {
         }
 
         public RouteStatsDto.Period toDto() {
-            return new RouteStatsDto.Period(hhmm(from), hhmm(to));
-        }
-
-        private static String hhmm(int seconds) {
-            return "%02d:%02d".formatted(seconds / 3600, seconds / 60 % 60);
+            return new RouteStatsDto.Period(TimetableMath.hhmm(from), TimetableMath.hhmm(to));
         }
     }
 

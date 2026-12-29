@@ -41,7 +41,7 @@ public final class StopPlaces {
     /** Whether two stops are one place: closer than {@link #SAME_PLACE_METERS}, or, without positions, same name. */
     public static boolean samePlace(StopRef a, StopRef b) {
         if (a.located() && b.located()) {
-            return meters(a.lat(), a.lon(), b.lat(), b.lon()) < SAME_PLACE_METERS;
+            return Geo.meters(a.lat(), a.lon(), b.lat(), b.lon()) < SAME_PLACE_METERS;
         }
         return sameStop(a.name(), b.name());
     }
@@ -61,11 +61,6 @@ public final class StopPlaces {
             SELECT s.name, s.latitude, s.longitude, t.stop_id IS NOT NULL AS terminal
             FROM stop s LEFT JOIN terminals t ON t.stop_id = s.id
             WHERE s.latitude IS NOT NULL AND s.longitude IS NOT NULL AND s.feed <> '%s'""".formatted(TimetableFeed.RAIL);
-
-    /** Distance in metres (see {@link Geo#meters}). */
-    public static double meters(double lat1, double lon1, double lat2, double lon2) {
-        return Geo.meters(new double[] {lat1, lon1}, new double[] {lat2, lon2});
-    }
 
     /**
      * Whether a stop is one of the places' stops. Only the stops themselves count, not others nearby: a stop 400 m

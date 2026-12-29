@@ -13,9 +13,9 @@ export const load = createEffect(
       ofType(HotspotsActions.load),
       switchMap(({ window, route }) =>
         api.report(window, route).pipe(
-          map((report) => HotspotsActions.loaded({ report })),
+          map((report) => HotspotsActions.loadSuccess({ report })),
           catchError((err: HttpErrorResponse) =>
-            of(HotspotsActions.failure({ error: errorMessage(err) })),
+            of(HotspotsActions.loadFailure({ error: errorMessage(err) })),
           ),
         ),
       ),

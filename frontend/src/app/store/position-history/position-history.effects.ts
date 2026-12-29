@@ -6,9 +6,6 @@ import { PositionHistoryApi } from '../../core/api/api.services';
 import { errorMessage } from '../paged';
 import { PositionHistoryActions } from './position-history.actions';
 
-const toFailure = (err: HttpErrorResponse) =>
-  of(PositionHistoryActions.failure({ error: errorMessage(err) }));
-
 /** A newer window cancels a request still in flight. */
 export const loadFleet = createEffect(
   (actions$ = inject(Actions), api = inject(PositionHistoryApi)) =>
@@ -16,8 +13,10 @@ export const loadFleet = createEffect(
       ofType(PositionHistoryActions.load),
       switchMap(({ query }) =>
         api.fleet(query, query).pipe(
-          map((series) => PositionHistoryActions.fleetLoaded({ series })),
-          catchError(toFailure),
+          map((series) => PositionHistoryActions.loadFleetSuccess({ series })),
+          catchError((err: HttpErrorResponse) =>
+            of(PositionHistoryActions.loadFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),
@@ -30,8 +29,10 @@ export const loadDelays = createEffect(
       ofType(PositionHistoryActions.load),
       switchMap(({ query }) =>
         api.delays(query, query).pipe(
-          map((delays) => PositionHistoryActions.delaysLoaded({ delays })),
-          catchError(toFailure),
+          map((delays) => PositionHistoryActions.loadDelaysSuccess({ delays })),
+          catchError((err: HttpErrorResponse) =>
+            of(PositionHistoryActions.loadFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),
@@ -44,8 +45,10 @@ export const loadRoutes = createEffect(
       ofType(PositionHistoryActions.load),
       switchMap(({ query }) =>
         api.routes(query, query.agencies).pipe(
-          map((routes) => PositionHistoryActions.routesLoaded({ routes })),
-          catchError(toFailure),
+          map((routes) => PositionHistoryActions.loadRoutesSuccess({ routes })),
+          catchError((err: HttpErrorResponse) =>
+            of(PositionHistoryActions.loadFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),
@@ -59,8 +62,10 @@ export const loadDwell = createEffect(
       ofType(PositionHistoryActions.load),
       switchMap(({ query }) =>
         api.dwell(query, query).pipe(
-          map((dwell) => PositionHistoryActions.dwellLoaded({ dwell })),
-          catchError(toFailure),
+          map((dwell) => PositionHistoryActions.loadDwellSuccess({ dwell })),
+          catchError((err: HttpErrorResponse) =>
+            of(PositionHistoryActions.loadFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),
@@ -74,8 +79,10 @@ export const loadToday = createEffect(
       ofType(PositionHistoryActions.loadToday),
       switchMap(() =>
         api.today().pipe(
-          map((today) => PositionHistoryActions.todayLoaded({ today })),
-          catchError(toFailure),
+          map((today) => PositionHistoryActions.loadTodaySuccess({ today })),
+          catchError((err: HttpErrorResponse) =>
+            of(PositionHistoryActions.loadTodayFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),

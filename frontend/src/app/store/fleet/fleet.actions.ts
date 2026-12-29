@@ -9,11 +9,11 @@ export const FleetActions = createActionGroup({
      * page can tell whether the report it needs is loaded.
      */
     Load: props<{ window: WindowQuery; agencies: string[]; key?: string }>(),
-    Loaded: props<{ report: FleetReport }>(),
-    Failure: props<{ error: string }>(),
+    'Load Success': props<{ report: FleetReport }>(),
+    'Load Failure': props<{ error: string }>(),
     'Load Vehicle': props<{ id: number; window: WindowQuery }>(),
-    'Vehicle Loaded': props<{ vehicle: VehicleDetail }>(),
-    'Vehicle Failure': props<{ error: string }>(),
+    'Load Vehicle Success': props<{ vehicle: VehicleDetail }>(),
+    'Load Vehicle Failure': props<{ error: string }>(),
     'Clear Vehicle': emptyProps(),
   },
 });

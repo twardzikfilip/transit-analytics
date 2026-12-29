@@ -1,5 +1,6 @@
 package com.transitanalytics.data;
 
+import com.transitanalytics.geo.Geo;
 import com.transitanalytics.recording.DelayOutliers;
 
 import java.time.Instant;
@@ -12,6 +13,16 @@ public record Report(long vehicleId, String vehicle, Instant time, String route,
     public Instant scheduled() {
         return delay == null || Math.abs(delay) > DelayOutliers.THRESHOLD_SECONDS ? time
                 : time.minusSeconds(delay);
+    }
+
+    /** Metres to another report (a flat projection, fine across a city). */
+    public double metersTo(Report other) {
+        return Geo.meters(lat, lon, other.lat, other.lon);
+    }
+
+    /** Metres to a point ([latitude, longitude]). */
+    public double metersTo(double[] point) {
+        return Geo.meters(lat, lon, point[0], point[1]);
     }
 
     /** The delay, unless it is an outlier (a feed error). */

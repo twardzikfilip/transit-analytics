@@ -29,7 +29,7 @@ describe('Users page', () => {
   });
 
   it('lists every user, with no delete button for yourself', () => {
-    const { el, store } = renderPage(Users, state(UsersActions.loaded({ users: [ANN, BOB] })));
+    const { el, store } = renderPage(Users, state(UsersActions.loadSuccess({ users: [ANN, BOB] })));
 
     expect(store.dispatch).toHaveBeenCalledWith(UsersActions.load());
     const rows = [...el.querySelectorAll('tbody tr')];
@@ -47,9 +47,12 @@ describe('Users page', () => {
 
   it('adds the user the dialog closes with', () => {
     const user = { username: 'cat', password: 'Secret-pass1', role: 'GUEST' as const };
-    const { el, store } = renderPage(Users, state(UsersActions.loaded({ users: [ANN, BOB] })), {}, [
-      dialogClosingWith(user),
-    ]);
+    const { el, store } = renderPage(
+      Users,
+      state(UsersActions.loadSuccess({ users: [ANN, BOB] })),
+      {},
+      [dialogClosingWith(user)],
+    );
     const dialog = TestBed.inject(MatDialog) as unknown as { open: ReturnType<typeof vi.fn> };
 
     (el.querySelector('.add') as HTMLButtonElement).click();
@@ -64,29 +67,35 @@ describe('Users page', () => {
   });
 
   it('deletes a user only once confirmed', () => {
-    const confirmed = renderPage(Users, state(UsersActions.loaded({ users: [ANN, BOB] })), {}, [
-      dialogClosingWith(true),
-    ]);
+    const confirmed = renderPage(
+      Users,
+      state(UsersActions.loadSuccess({ users: [ANN, BOB] })),
+      {},
+      [dialogClosingWith(true)],
+    );
     (confirmed.el.querySelector('tbody button') as HTMLButtonElement).click();
     expect(confirmed.store.dispatch).toHaveBeenCalledWith(UsersActions.delete({ username: 'Bob' }));
   });
 
   it('keeps the user when the deletion is cancelled', () => {
-    const { el, store } = renderPage(Users, state(UsersActions.loaded({ users: [ANN, BOB] })), {}, [
-      dialogClosingWith(false),
-    ]);
+    const { el, store } = renderPage(
+      Users,
+      state(UsersActions.loadSuccess({ users: [ANN, BOB] })),
+      {},
+      [dialogClosingWith(false)],
+    );
     (el.querySelector('tbody button') as HTMLButtonElement).click();
     expect(store.dispatch).not.toHaveBeenCalledWith(UsersActions.delete({ username: 'Bob' }));
   });
 
   it('shows a user added or removed at once, by name', () => {
     const after = (...actions: Parameters<typeof usersFeature.reducer>[1][]) =>
-      [UsersActions.loaded({ users: [ANN, BOB] }), ...actions]
+      [UsersActions.loadSuccess({ users: [ANN, BOB] }), ...actions]
         .reduce(usersFeature.reducer, usersFeature.reducer(undefined, { type: '@@init' }))
         .users!.map((u) => u.username);
     const cat: AppUser = { username: 'cat', role: 'GUEST', createdAt: '2026-11-28T10:00:00Z' };
-    expect(after(UsersActions.created({ user: cat }))).toEqual(['ann', 'Bob', 'cat']);
-    expect(after(UsersActions.deleted({ username: 'Bob' }))).toEqual(['ann']);
+    expect(after(UsersActions.createSuccess({ user: cat }))).toEqual(['ann', 'Bob', 'cat']);
+    expect(after(UsersActions.deleteSuccess({ username: 'Bob' }))).toEqual(['ann']);
   });
 });
 

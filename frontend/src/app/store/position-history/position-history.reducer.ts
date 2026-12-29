@@ -57,29 +57,33 @@ export const positionHistoryFeature = createFeature({
       loadingDwell: true,
       error: null,
     })),
-    on(PositionHistoryActions.fleetLoaded, (state, { series }) => ({
+    on(PositionHistoryActions.loadFleetSuccess, (state, { series }) => ({
       ...state,
       series,
       loadingSeries: false,
     })),
-    on(PositionHistoryActions.routesLoaded, (state, { routes }) => ({
+    on(PositionHistoryActions.loadRoutesSuccess, (state, { routes }) => ({
       ...state,
       routes,
       loadingRoutes: false,
     })),
-    on(PositionHistoryActions.dwellLoaded, (state, { dwell }) => ({
+    on(PositionHistoryActions.loadDwellSuccess, (state, { dwell }) => ({
       ...state,
       dwell,
       loadingDwell: false,
     })),
-    on(PositionHistoryActions.delaysLoaded, (state, { delays }) => ({ ...state, delays })),
-    on(PositionHistoryActions.todayLoaded, (state, { today }) => ({ ...state, today })),
-    on(PositionHistoryActions.failure, (state, { error }) => ({
-      ...state,
-      loadingSeries: false,
-      loadingRoutes: false,
-      loadingDwell: false,
-      error,
-    })),
+    on(PositionHistoryActions.loadDelaysSuccess, (state, { delays }) => ({ ...state, delays })),
+    on(PositionHistoryActions.loadTodaySuccess, (state, { today }) => ({ ...state, today })),
+    on(
+      PositionHistoryActions.loadFailure,
+      PositionHistoryActions.loadTodayFailure,
+      (state, { error }) => ({
+        ...state,
+        loadingSeries: false,
+        loadingRoutes: false,
+        loadingDwell: false,
+        error,
+      }),
+    ),
   ),
 });
