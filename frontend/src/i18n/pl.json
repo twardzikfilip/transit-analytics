@@ -86,7 +86,7 @@
     "versionRecorder": "Rejestrator",
     "versionUnknown": "nieznana (nie odpowiada lub jest starszy niż wersje)",
     "gtfsTitle": "Dane rozkładu jazdy (GTFS)",
-    "gtfsIntro": "Pobiera aktualny rozkład jazdy ze źródła i zastępuje nim to, co wczytano z niego wcześniej: linie, przystanki, kursy i godziny odjazdów. Każde źródło jest importowane ponownie co noc. Plik taki sam jak przy ostatnim imporcie nie jest importowany ponownie. Import trwa do pół minuty; stary rozkład jest dostępny, dopóki nowy się nie wczyta.",
+    "gtfsIntro": "Pobiera aktualny rozkład jazdy ze źródła i zastępuje nim to, co wczytano z niego wcześniej: linie, przystanki, kursy i godziny odjazdów. Każde źródło jest importowane ponownie codziennie: miejskie w ciągu dnia, gdy kursy z minionych dni są już zapisane, pozostałe w nocy. Plik taki sam jak przy ostatnim imporcie nie jest importowany ponownie. Import może potrwać kilka minut; stary rozkład jest dostępny, dopóki nowy się nie wczyta.",
     "import": "Importuj",
     "importing": "Importowanie…",
     "unchanged": "{{feed}}: rozkład jest taki sam jak zaimportowany {{when}}, więc nic nie zaimportowano.",

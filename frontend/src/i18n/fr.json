@@ -86,7 +86,7 @@
     "versionRecorder": "Enregistreur",
     "versionUnknown": "inconnue (il ne répond pas ou date d’avant les versions)",
     "gtfsTitle": "Données horaires (GTFS)",
-    "gtfsIntro": "Télécharge l'horaire actuel d'une source et remplace par celui-ci ce qui en avait été chargé : lignes, arrêts, courses et horaires aux arrêts. Chaque source est importée à nouveau chaque nuit. Un téléchargement identique au dernier import n'est pas importé à nouveau. Un import prend jusqu'à une demi-minute ; l'ancien horaire reste disponible jusqu'au chargement du nouveau.",
+    "gtfsIntro": "Télécharge l'horaire actuel d'une source et remplace par celui-ci ce qui en avait été chargé : lignes, arrêts, courses et horaires aux arrêts. Chaque source est importée à nouveau chaque jour : celle de la ville en journée, une fois les courses des jours passés enregistrées, les autres la nuit. Un téléchargement identique au dernier import n'est pas importé à nouveau. Un import peut prendre quelques minutes ; l'ancien horaire reste disponible jusqu'au chargement du nouveau.",
     "import": "Importer",
     "importing": "Importation…",
     "unchanged": "{{feed}} : l'horaire est identique à celui importé le {{when}}, rien n'a donc été importé.",

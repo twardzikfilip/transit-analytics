@@ -194,6 +194,24 @@ public class TripAnomalyService {
     }
 
     /**
+     * Some of a day's stored outcomes are of trips the timetable has others in place of now: the day's new outcomes are
+     * stored instead, with the stored ones of trips it lacks altogether.
+     *
+     * @param superseded the replaced trips' keys
+     */
+    void superseded(LocalDate day, Set<String> superseded, List<Outcome> outcomes, long positions) {
+        Set<String> now = outcomes.stream().map(TripAnomalies::key).collect(Collectors.toSet());
+        List<Outcome> before = stored.kept(day);
+        if (before.stream().map(TripAnomalies::key).noneMatch(superseded::contains)) {
+            return;
+        }
+        List<Outcome> all = new ArrayList<>(outcomes);
+        before.stream().filter(o -> !superseded.contains(TripAnomalies.key(o)) && !now.contains(TripAnomalies.key(o)))
+                .forEach(all::add);
+        stored.replace(day, all, positions);
+    }
+
+    /**
      * Some brigades' trips of a day matched to their buses' reports so far, with the outcomes Abnormal trips shows when
      * it has the day current; else judged on their own, from the same reports (judging the whole day takes a while).
      *

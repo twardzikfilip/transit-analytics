@@ -160,6 +160,23 @@ class GtfsFeedServiceTest {
     }
 
     @Test
+    void importsOnlyATimetableThatCoversTheDay() throws Exception {
+        java.time.LocalDate day = java.time.LocalDate.of(2026, 12, 22);
+        String dates = "service_id,date,exception_type\nP,20261222,2\nP,20261223,1\n";
+        given(downloader.download(URL)).willReturn(zipWith("calendar_dates.txt", dates), zipWith("stops.txt", "a"),
+                zipWith("calendar_dates.txt", dates));
+        given(importer.load(any(), anyString())).willReturn(new GtfsImporter.Loaded(Map.of(), Map.of(), List.of()));
+
+        assertThatThrownBy(() -> service.importFeed("bialystok", day)).as("a service taken off that day")
+                .isInstanceOf(GtfsFeedException.class).hasMessageContaining("2026-12-22");
+        assertThatThrownBy(() -> service.importFeed("bialystok", day)).as("no calendar")
+                .isInstanceOf(GtfsFeedException.class);
+        org.mockito.Mockito.verifyNoInteractions(importer);
+
+        assertThat(service.importFeed("bialystok", day.plusDays(1)).unchanged()).isFalse();
+    }
+
+    @Test
     void theSelectionIsPartOfTheFingerprint() throws Exception {
         try (java.util.zip.ZipFile zip = new java.util.zip.ZipFile(zipWith("stops.txt", "a").toFile())) {
             assertThat(ImportedFeeds.fingerprint(zip, null)).isNotEqualTo(ImportedFeeds.fingerprint(zip,

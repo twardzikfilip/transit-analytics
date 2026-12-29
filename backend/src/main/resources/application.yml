@@ -115,6 +115,9 @@ app:
                      "24067", "24075", "24083", "24091", "24190", "24216", "24224", "24232", "264544", "24372", "264545",
                      "24364"]
     extra-refresh-cron: "0 50 4 * * *"
+    # The city's timetable: looked for once a day, after the day before has its trips recorded (06:20); every hour until
+    # it worked. "-": never.
+    city-refresh-cron: "0 50 7-22 * * *"
   # City Rail: the station in the city, and where the network ends (station ids of the feed "rail").
   city-rail:
     hub: "24000"                                  # Białystok

@@ -97,7 +97,7 @@ public final class TripBuilder {
         Integer maxDelay = running.stream().map(Report::usableDelay).filter(Objects::nonNull)
                 .max(Integer::compare).orElse(null);
         List<TripRunDto.DetailStop> stops = stops(trip, on, running, segments);
-        return new RecordedTrip(day, trip.route(), trip.tripId(), trip.brigade(), trip.headsign(),
+        return new RecordedTrip(day, trip.route(), trip.tripId(), trip.feed(), trip.brigade(), trip.headsign(),
                 trip.departure(), trip.arrival(), run.trip().kind(),
                 runs.stream().map(BrigadeDto.ActualRun::bus).distinct().toList(),
                 on.isEmpty() ? null : on.get(0).time(), on.isEmpty() ? null : on.get(on.size() - 1).time(),

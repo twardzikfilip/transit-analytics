@@ -86,7 +86,7 @@
     "versionRecorder": "Rekorder",
     "versionUnknown": "unbekannt (er antwortet nicht oder ist älter als die Versionen)",
     "gtfsTitle": "Fahrplandaten (GTFS)",
-    "gtfsIntro": "Lädt den aktuellen Fahrplan einer Quelle und ersetzt damit, was zuvor aus ihr geladen wurde: Linien, Haltestellen, Fahrten und Haltezeiten. Jede Quelle wird jede Nacht neu importiert. Ein Download, der dem letzten Import gleicht, wird nicht erneut importiert. Ein Import dauert bis zu einer halben Minute; der alte Fahrplan bleibt verfügbar, bis der neue geladen ist.",
+    "gtfsIntro": "Lädt den aktuellen Fahrplan einer Quelle und ersetzt damit, was zuvor aus ihr geladen wurde: Linien, Haltestellen, Fahrten und Haltezeiten. Jede Quelle wird täglich neu importiert: die der Stadt tagsüber, sobald die Fahrten der vergangenen Tage aufgezeichnet sind, die anderen nachts. Ein Download, der dem letzten Import gleicht, wird nicht erneut importiert. Ein Import kann einige Minuten dauern; der alte Fahrplan bleibt verfügbar, bis der neue geladen ist.",
     "import": "Importieren",
     "importing": "Wird importiert…",
     "unchanged": "{{feed}}: Der Fahrplan ist derselbe wie beim Import am {{when}}, daher wurde nichts importiert.",

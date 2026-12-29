@@ -30,6 +30,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZoneOffset;
 import java.util.List;
+import java.util.Set;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
@@ -169,9 +170,11 @@ class RecordedTripsIntegrationTest {
         assertThat(jdbc.queryForObject("SELECT delay_gain FROM recorded_trip WHERE trip_id = 'ITR-01_IT_RT_1'",
                 Integer.class)).isEqualTo(45);
 
-        // An import drops the cancelled trip from the timetable: built again, the day keeps it as it was kept.
+        // An import drops the cancelled trip, and the day: built again, the day keeps its trips as they were kept.
         jdbc.update("DELETE FROM trip WHERE gtfs_id = 'ITR-02_IT_RT_1'");
+        jdbc.update("UPDATE calendar_date SET exception_type = 2 WHERE date = ?", DAY);
         over.trips().build(DAY);
+        jdbc.update("UPDATE calendar_date SET exception_type = 1 WHERE date = ?", DAY);
         assertThat(store.keys(DAY)).contains("IT-RT|ITR-02_IT_RT_1", "IT-RT|ITR-01_IT_RT_3");
         assertThat(store.day(DAY)).hasValueSatisfying(d -> {
             assertThat(d.trips()).isEqualTo(4);
@@ -206,6 +209,239 @@ class RecordedTripsIntegrationTest {
         assertThat(over.runs().detail(DAY, "ITR-01", "ITR-01_IT_RT_1")).usingRecursiveComparison().isEqualTo(built);
         assertThatThrownBy(() -> over.runs().detail(DAY, "ITR-01", "no-such-trip"))
                 .isInstanceOf(NotFoundException.class);
+    }
+
+    @Test
+    void anImportThatGivesTripsNewIdsLeavesNoTripTwice() {
+        timetable();
+        Instant nextMorning = local("07:00:00").plusSeconds(86_400);
+        var summaries = new DaySummaries(jdbc, transactions, Clock.fixed(nextMorning, ZoneOffset.UTC), true);
+        try {
+            // Judged and stored, then recorded: both have the old ids.
+            at(nextMorning, RecordedTripStore.none(), summaries).anomalies()
+                    .outcomes(ServiceDay.start(DAY), ServiceDay.start(DAY.plusDays(1)));
+            var store = new RecordedTripStore(jdbc, transactions, true);
+            Services over = at(nextMorning, store, summaries);
+            over.trips().build(DAY);
+            over.trips().compare("bialystok");
+            assertThat(store.day(DAY)).as("the same timetable: nothing to do").isPresent();
+
+            newIds();
+            over.trips().compare("other");
+            assertThat(store.day(DAY)).as("another feed's import").isPresent();
+            over.trips().compare("bialystok");
+            assertThat(store.day(DAY)).as("to be built again").isEmpty();
+            // Until then only the new ones are listed.
+            assertThat(at(nextMorning, store, summaries).runs().day(DAY, "ITR-01").trips())
+                    .extracting(t -> t.trip().tripId()).allMatch(id -> id.endsWith("_NEW")).hasSize(3);
+
+            for (int build = 1; build <= 2; build++) {
+                over.trips().build(DAY);
+                assertThat(store.allKeys(DAY)).as("build %d", build).hasSize(4).allMatch(k -> k.endsWith("_NEW"));
+                assertThat(store.day(DAY).orElseThrow().complete()).as("build %d", build).isTrue();
+            }
+            assertThat(over.anomalies().outcomes(ServiceDay.start(DAY), ServiceDay.start(DAY.plusDays(1))))
+                    .extracting(Outcome::tripId).hasSize(4).allMatch(id -> id.endsWith("_NEW"));
+            assertThat(over.anomalies().storedOutcomeKeys(DAY)).hasSize(4).allMatch(k -> k.endsWith("_NEW"));
+        } finally {
+            removeStoredDay();
+        }
+    }
+
+    @Test
+    void theRunningDaysOldTripsMakeWayAtOnce() {
+        timetable();
+        var store = new RecordedTripStore(jdbc, transactions, true);
+        Instant nine = local("09:00:00");
+        Services running = at(nine, store);
+        assertThat(running.trips().storeSettled(DAY, nine)).isEqualTo(3);
+
+        newIds();
+        running.trips().compare("bialystok");
+        assertThat(store.allKeys(DAY)).isEmpty();
+        assertThat(running.trips().storeSettled(DAY, nine)).isEqualTo(3);
+        assertThat(store.allKeys(DAY)).hasSize(3).allMatch(k -> k.endsWith("_NEW"));
+    }
+
+    @Test
+    void aDayTheTimetableNoLongerCoversIsShownAsKept() {
+        timetable();
+        var store = new RecordedTripStore(jdbc, transactions, true);
+        Instant nextMorning = local("07:00:00").plusSeconds(86_400);
+        at(nextMorning, store).trips().build(DAY);
+        ReportWindow morning = new ReportWindow(local("06:30:00"), local("09:00:00"));
+        TripRunDto.Page listed = at(nextMorning, store).runs().page(morning, null, 0);
+        TripRunDto.Day day = at(nextMorning, store).runs().day(DAY, "ITR-01");
+        assertThat(day.trips()).hasSize(3);
+
+        // The new timetable starts the day after: of this day it has only a trip after midnight.
+        newIds();
+        jdbc.update("DELETE FROM calendar_date WHERE date = ?", DAY);
+        jdbc.update("UPDATE stop_time SET departure_time = '00:10:00', arrival_time = '00:10:00' "
+                + "WHERE stop_sequence = 1 AND trip_id = (SELECT id FROM trip WHERE gtfs_id = 'ITR-01_IT_RT_3_NEW')");
+        Services after = at(nextMorning, store);
+        after.trips().compare("bialystok");
+        assertThat(store.day(DAY)).as("nothing to build it from").isPresent();
+        assertThat(after.runs().page(morning, null, 0)).usingRecursiveComparison().isEqualTo(listed);
+        assertThat(after.runs().day(DAY, "ITR-01")).usingRecursiveComparison().isEqualTo(day);
+        assertThat(after.runs().page(morning, "it-rt 4", 0).trips()).as("by destination").hasSize(4);
+        assertThat(after.runs().page(morning, "IT-RT-B", 0).trips()).as("by bus")
+                .extracting(t -> t.trip().tripId()).containsExactly("ITR-01_IT_RT_3");
+
+        // Built again (positions turned up), or kept with older rules: the kept trips are still the day's.
+        after.trips().build(DAY);
+        assertThat(store.allKeys(DAY)).hasSize(4).noneMatch(k -> k.endsWith("_NEW"));
+        jdbc.update("UPDATE recorded_trip SET logic = 0 WHERE service_day = ?", DAY);
+        assertThat(at(nextMorning, store).runs().day(DAY, "ITR-01")).usingRecursiveComparison().isEqualTo(day);
+    }
+
+    @Test
+    void anImportNotComparedYetIsComparedByTheNextRun() {
+        timetable();
+        var store = new RecordedTripStore(jdbc, transactions, true);
+        Services over = at(local("07:00:00").plusSeconds(86_400), store);
+        over.trips().build(DAY);
+        jdbc.update("DELETE FROM gtfs_feed_import WHERE feed = 'bialystok'");
+        jdbc.update("INSERT INTO gtfs_feed_import (feed, fingerprint, imported_at, downloaded_bytes) "
+                + "VALUES ('bialystok', 'x', now(), 1)");
+        assertThat(store.notCompared()).containsKey("bialystok");
+        over.trips().comparePending();
+        assertThat(store.notCompared()).doesNotContainKey("bialystok");
+        assertThat(store.day(DAY)).as("the same timetable").isPresent();
+
+        // Imported, but the app stopped before it was compared.
+        newIds();
+        jdbc.update("UPDATE gtfs_feed_import SET imported_at = now() + interval '1 day' WHERE feed = 'bialystok'");
+        at(local("07:00:00").plusSeconds(86_400), store).trips().comparePending();
+        assertThat(store.day(DAY)).as("to be built again").isEmpty();
+        assertThat(store.notCompared()).doesNotContainKey("bialystok");
+    }
+
+    @Test
+    void aFailedComparisonIsTriedAgain() {
+        Timetables failing = mock(Timetables.class);
+        when(failing.records("bialystok")).thenReturn(true);
+        when(failing.feedsOn(DAY)).thenThrow(new IllegalStateException("gone"));
+        RecordedTripStore store = mock(RecordedTripStore.class);
+        when(store.notCompared()).thenReturn(java.util.Map.of("bialystok", new java.sql.Timestamp(0)));
+        when(store.days()).thenReturn(java.util.Map.of(DAY, new DayState(DAY, TripBuilder.LOGIC, 5, 1, true)));
+        Clock clock = Clock.fixed(local("09:00:00"), ZoneOffset.UTC);
+        new RecordedTrips(failing, reports, shapes, null, store, DaySummaries.none(), null, clock, false)
+                .comparePending();
+        org.mockito.Mockito.verify(store, org.mockito.Mockito.never()).compared(org.mockito.ArgumentMatchers.any(),
+                org.mockito.ArgumentMatchers.any());
+    }
+
+    @Test
+    void aDayWithOtherStopTimesIsBuiltAgain() {
+        timetable();
+        var store = new RecordedTripStore(jdbc, transactions, true);
+        Services over = at(local("07:00:00").plusSeconds(86_400), store);
+        over.trips().build(DAY);
+        // A stop renamed (maybe by another feed that shares it) is no other schedule.
+        assertThat(jdbc.update("UPDATE stop SET name = 'Renamed' WHERE id IN (SELECT st.stop_id FROM stop_time st "
+                + "JOIN trip t ON t.id = st.trip_id WHERE t.gtfs_id = 'ITR-01_IT_RT_1')")).isPositive();
+        over.trips().compare("bialystok");
+        assertThat(store.day(DAY)).isPresent();
+        // The same id and departure; only a later stop's time differs.
+        assertThat(jdbc.update("UPDATE stop_time SET departure_time = '07:06:00' WHERE stop_sequence = 2 "
+                + "AND trip_id = (SELECT id FROM trip WHERE gtfs_id = 'ITR-01_IT_RT_1')")).isEqualTo(1);
+        over.trips().compare("bialystok");
+        assertThat(store.day(DAY)).isEmpty();
+    }
+
+    @Test
+    void yesterdaysOldTripsAreLeftToItsBuild() {
+        timetable();
+        Instant early = ServiceDay.start(DAY.plusDays(1)).plusSeconds(2 * 3600);
+        var summaries = new DaySummaries(jdbc, transactions, Clock.fixed(early, ZoneOffset.UTC), true);
+        try {
+            var store = new RecordedTripStore(jdbc, transactions, true);
+            Services services = at(early, store, summaries);
+            assertThat(services.trips().storeSettled(DAY, early)).isEqualTo(4);
+            // Its outcomes are stored before it is built, with the old ids.
+            services.anomalies().outcomes(ServiceDay.start(DAY), ServiceDay.start(DAY.plusDays(1)));
+            assertThat(services.anomalies().storedOutcomeKeys(DAY)).hasSize(4);
+
+            newIds();
+            services.trips().compare("bialystok");
+            assertThat(store.allKeys(DAY)).hasSize(4).noneMatch(k -> k.endsWith("_NEW"));
+            assertThat(services.trips().storeSettled(DAY, early)).as("no new ones beside them").isZero();
+            services.trips().build(DAY);
+            assertThat(store.allKeys(DAY)).hasSize(4).allMatch(k -> k.endsWith("_NEW"));
+            assertThat(store.day(DAY).orElseThrow().complete()).isTrue();
+            assertThat(services.anomalies().storedOutcomeKeys(DAY)).hasSize(4).allMatch(k -> k.endsWith("_NEW"));
+        } finally {
+            removeStoredDay();
+        }
+    }
+
+    @Test
+    void theListFollowsAnImportAtOnce() {
+        timetable();
+        Services live = at(local("09:00:00"), RecordedTripStore.none());
+        ReportWindow morning = new ReportWindow(local("06:30:00"), local("09:00:00"));
+        live.runs().page(morning, null, 0);
+        newIds();
+        live.runs().afterImport(new com.transitanalytics.gtfs.GtfsImported("bialystok", local("09:00:00")));
+        assertThat(live.runs().page(morning, "IT-RT", 0).trips()).isNotEmpty()
+                .allMatch(t -> t.trip().tripId().endsWith("_NEW"));
+    }
+
+    @Test
+    void aBuiltDayWithNewPositionsWaitsAgain() {
+        timetable();
+        var store = new RecordedTripStore(jdbc, transactions, true);
+        Services over = at(local("07:00:00").plusSeconds(86_400), store);
+        over.trips().build(DAY);
+        over.trips().forgetChanged();
+        assertThat(store.day(DAY)).isPresent();
+        long bus = jdbc.queryForObject("SELECT min(vehicle_id) FROM position_sample WHERE observed_at >= ? "
+                + "AND observed_at < ?", Long.class, java.sql.Timestamp.from(ServiceDay.start(DAY)),
+                java.sql.Timestamp.from(ServiceDay.start(DAY.plusDays(1))));
+        report(bus, "ITR-01", local("12:00:00"), 0, 2);
+        over.trips().forgetChanged();
+        assertThat(store.day(DAY)).isEmpty();
+    }
+
+    @Test
+    void anOldDayThatKeepsFailingIsNoLongerWaitedFor() {
+        Timetables failing = mock(Timetables.class);
+        when(failing.trips(org.mockito.ArgumentMatchers.any(), org.mockito.ArgumentMatchers.isNull()))
+                .thenThrow(new IllegalStateException("broken day"));
+        ReportWindows windows = mock(ReportWindows.class);
+        when(windows.firstRecording()).thenReturn(ServiceDay.start(DAY));
+        // DAY is 3 days back, the two after it more recent.
+        Clock clock = Clock.fixed(ServiceDay.start(DAY.plusDays(3)).plusSeconds(4 * 3600), ZoneOffset.UTC);
+        var store = new RecordedTripStore(jdbc, transactions, true);
+        var anomalies = new TripAnomalyService(failing, reports, shapes, clock, DaySummaries.none(), store);
+        var trips = new RecordedTrips(failing, reports, shapes, anomalies, store, DaySummaries.none(), windows, clock,
+                false);
+        for (int run = 1; run <= RecordedTrips.GIVE_UP_AFTER; run++) {
+            assertThat(trips.waiting()).as("before run %d", run).isEqualTo(3);
+            trips.buildOverDays();
+        }
+        assertThat(trips.waiting()).isEqualTo(2);
+    }
+
+    @Test
+    void countsTheDaysStillToBeBuilt() {
+        timetable();
+        ReportWindows windows = mock(ReportWindows.class);
+        when(windows.firstRecording()).thenReturn(ServiceDay.start(DAY.minusDays(1)));
+        Clock clock = Clock.fixed(local("07:00:00").plusSeconds(86_400), ZoneOffset.UTC);
+        var store = new RecordedTripStore(jdbc, transactions, true);
+        var anomalies = new TripAnomalyService(timetables, reports, shapes, clock, DaySummaries.none(), store);
+        var trips = new RecordedTrips(timetables, reports, shapes, anomalies, store, DaySummaries.none(), windows,
+                clock, false);
+        assertThat(trips.waiting()).isEqualTo(2);
+        trips.build(DAY);
+        assertThat(trips.waiting()).isEqualTo(1);
+    }
+
+    /** As an import of a new timetable with the same trips does: new ids, the old ones gone. */
+    private void newIds() {
+        jdbc.update("UPDATE trip SET gtfs_id = gtfs_id || '_NEW' WHERE gtfs_id LIKE 'ITR-0%'");
     }
 
     @Test
@@ -291,7 +527,7 @@ class RecordedTripsIntegrationTest {
         assertThat(off.keys(DAY)).isEmpty();
         assertThat(off.outcomes(DAY)).isEmpty();
         assertThat(off.trip(DAY, "x", "y")).isEmpty();
-        off.replace(DAY, List.of(), 0, true);
+        off.replace(DAY, List.of(), Set.of(), 0, true);
         off.add(DAY, List.of());
         off.forget(DAY);
         RecordedTrips trips = at(local("09:00:00"), off).trips();
