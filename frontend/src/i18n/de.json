@@ -726,7 +726,7 @@
     "showFirst": "Die ersten {{n}} zeigen",
     "showAll": "Alle {{n}} zeigen",
     "how": "Wie das gemessen wird",
-    "how1": "<strong>Busspuren</strong> sind alle Straßenabschnitte, die OpenStreetMap mit einer Spur für Busse markiert (busway, bus:lanes, psv:lanes, lanes:bus), jeden Monat neu geladen. Die Länge zählt die Spur jeder Richtung. Busbuchten und Wendeschleifen sind keine Spuren und bleiben außen vor.",
+    "how1": "<strong>Busspuren</strong> sind alle Straßenabschnitte, die OpenStreetMap mit einer Spur für Busse markiert (busway, bus:lanes, psv:lanes, lanes:bus). Die Länge zählt die Spur jeder Richtung. Busbuchten und Wendeschleifen sind keine Spuren und bleiben außen vor.",
     "how2": "<strong>Auf einer Busspur:</strong> Jedes Paar aufeinanderfolgender Positionsmeldungen eines Busses (5–90 s auseinander) zählt dort, wo seine Mitte liegt: auf einer Spur, wenn höchstens 15 m davon entfernt und in ihrer Richtung (bis 45°). Bis 30 m von einer Spur in Gegenrichtung ist es dieselbe Straße in der anderen Richtung.",
     "how3": "<strong>Geschwindigkeit</strong> ist die gefahrene Strecke durch die benötigte Zeit, Halte und Wartezeiten eingeschlossen, wie Fahrgäste sie erleben. Wendezeiten an Endstellen, Lücken über 90 s und GPS-Sprünge bleiben außen vor; nur Fahrplanlinien innerhalb der Stadt zählen.",
     "how4": "<strong>Verspätungsänderung</strong> ist, wie sich die gemeldete Verspätung zwischen zwei Meldungen innerhalb einer Fahrt pro gefahrenem km änderte: positiv heißt, die Busse fielen dort weiter hinter den Fahrplan zurück, negativ, dass sie Zeit aufholten (Fahrpläne rechnen mit Verkehr, daher holen Busse auf freier Strecke oft auf).",
@@ -974,7 +974,7 @@
       "name": "OpenStreetMap",
       "gives": "Grundkarte; Stadtgrenze, Stadtteile, Wälder, umliegende Dörfer, Busspuren und Depotumrisse (über Overpass).",
       "usedOn": "Alle Karten, Netzabdeckung, Busspuren, Linienklassen",
-      "refreshed": "Busspuren monatlich; der Rest von Hand"
+      "refreshed": "Von Hand"
     },
     "worldcover": {
       "name": "ESA WorldCover 2021",

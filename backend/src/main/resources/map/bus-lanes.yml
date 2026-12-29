@@ -1,14 +1,15 @@
 # Bus lanes (buspasy), drawn on the maps, measured along each line's route and compared with the rest of the
 # streets on the Bus lanes page. The lanes come from OpenStreetMap (© OpenStreetMap contributors, ODbL): every way in
 # the city tagged with a lane for buses (busway=*, busway:left/right/both, bus:lanes*, psv:lanes*, lanes:bus,
-# highway=busway). The built-in copy is places/osm/bus-lanes.json; a refresh (at `refresh-cron`, or POST
-# /api/bus-lanes/refresh as an admin) fetches them again from Overpass and saves them to `file`, which is used from
-# then on (also after a restart). Edit and restart; a copy in ./config/map/ overrides this one.
+# highway=busway). They are in places/osm/bus-lanes.json, updated by hand: start the backend at home with
+# --app.bus-lanes.file=src/main/resources/places/osm/bus-lanes.json, POST /api/bus-lanes/refresh as an admin, and commit
+# the file. Edit and restart; a copy of these settings in ./config/map/ overrides this one.
 app:
   bus-lanes:
-    file: "./config/map/bus-lanes.json"
-    # On the 1st of every month at 04:15 (Warsaw time); "-": never (refresh by hand).
-    refresh-cron: "0 15 4 1 * *"
+    # Where a refresh saves the lanes, read instead of the built-in ones. Empty: nowhere (used until the next restart).
+    file: ""
+    # When to refresh by itself (cron, Warsaw time); "-": never.
+    refresh-cron: "-"
     # Overpass servers, tried in order; and the area: the OpenStreetMap relation of the city limits.
     overpass:
       - "https://overpass-api.de/api/interpreter"

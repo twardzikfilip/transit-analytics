@@ -242,12 +242,13 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   null where it isn't on the route). An analysis of the timetable as it is, not a live view: worked out once, in the
   background at startup, and stored in `city_rail_proposal_variant`; worked out again only when the network file or
   `CityRailProposal.MODEL` changes (or, while none is stored, after the trains' timetable is imported).
-- `GET /api/bus-lanes` — the city's bus lanes from OpenStreetMap (`places/osm/bus-lanes.json`, or the refreshed copy in
-  `./config/map/bus-lanes.json`): each street section with how many lanes run each way and whether buses have a lane
-  the other way too (on the section or the other carriageway), the sections grouped by street and direction, the
-  length of bus lane (24.8 km) and the city's own figure (24 km, January 2025) for comparison.
-  `POST /api/bus-lanes/refresh` (admin) fetches them again from Overpass (also monthly, `refresh-cron` in
-  `map/bus-lanes.yml`; servers tried in turn; on failure the lanes stay as they are).
+- `GET /api/bus-lanes` — the city's bus lanes from OpenStreetMap (`places/osm/bus-lanes.json`): each street section
+  with how many lanes run each way and whether buses have a lane the other way too (on the section or the other
+  carriageway), the sections grouped by street and direction, the length of bus lane (24.8 km) and the city's own
+  figure (24 km, January 2025) for comparison.
+  `POST /api/bus-lanes/refresh` (admin) fetches them again from Overpass (servers tried in turn; on failure the lanes
+  stay as they are), only until the next restart: nothing is saved or refreshed by itself. To update the file in the
+  repository, see `map/bus-lanes.yml`.
 - `GET /api/bus-lanes/report?from=&to=` — speeds and delays on bus lanes and elsewhere: each pair of consecutive
   reports of a bus (5–90 s apart, timetable lines, inside the city, layovers at termini left out) counts as on a bus
   lane when its middle is within 15 m of one and the bus heads its way (45°); within 30 m of a lane running the other
