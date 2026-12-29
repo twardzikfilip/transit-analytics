@@ -130,6 +130,11 @@ public final class TripAnomalies {
         boolean abnormal() {
             return judged() && this != COMPLETED;
         }
+
+        /** Whether it rests on a bus not having been seen on (part of) the trip. */
+        boolean unseen() {
+            return this == CANCELLED || this == MISSED || this == NO_SIGNAL || this == SHORT_TURNED || this == LOST;
+        }
     }
 
 
@@ -171,14 +176,34 @@ public final class TripAnomalies {
     /** The minutes with at least one report; a run of {@link #GAP_MINUTES} without any is a gap. */
     static final class Recording {
         private final Set<Long> minutes;
+        private final Map<String, Set<Long>> silent;
 
         Recording(Set<Long> minutes) {
-            this.minutes = minutes;
+            this(minutes, Map.of());
         }
 
-        static Recording of(List<Report> reports) {
+        /** @param silent the minutes when a feed told nothing of its trips, by feed ({@code Reports.silentMinutes}) */
+        Recording(Set<Long> minutes, Map<String, Set<Long>> silent) {
+            this.minutes = minutes;
+            this.silent = silent;
+        }
+
+        static Recording of(List<Report> reports, Map<String, Set<Long>> silent) {
             return new Recording(reports.stream().map(r -> r.time().getEpochSecond() / 60)
-                    .collect(Collectors.toCollection(HashSet::new)));
+                    .collect(Collectors.toCollection(HashSet::new)), silent);
+        }
+
+        /** Whether a feed told nothing of its trips for {@link #GAP_MINUTES} or more in a row in {@code [from, to]}. */
+        boolean silent(String feed, Instant from, Instant to) {
+            Set<Long> its = feed == null ? null : silent.get(feed);
+            int inRow = 0;
+            for (long m = from.getEpochSecond() / 60; its != null && m <= to.getEpochSecond() / 60; m++) {
+                inRow = its.contains(m) ? inRow + 1 : 0;
+                if (inRow >= GAP_MINUTES) {
+                    return true;
+                }
+            }
+            return false;
         }
 
         /** Whether recording went on throughout {@code [from, to]}: no gap of {@link #GAP_MINUTES} or more. */
@@ -257,7 +282,10 @@ public final class TripAnomalies {
             }
             boolean settled = !now.isBefore(trip.arrival().plus(SETTLE));
             List<Report> reports = matched.getOrDefault(trip, List.of());
-            return reports.isEmpty() ? notRun(trip, settled) : run(trip, reports);
+            Outcome outcome = reports.isEmpty() ? notRun(trip, settled) : run(trip, reports);
+            // Not seen while the feed told nothing of any bus's trip: that doesn't say what the bus did.
+            return outcome.kind().unseen() && recording.silent(trip.feed(), trip.departure(), until)
+                    ? outcome(trip, Kind.NOT_RECORDED) : outcome;
         }
 
         private Outcome notRun(ScheduledTrip trip, boolean settled) {

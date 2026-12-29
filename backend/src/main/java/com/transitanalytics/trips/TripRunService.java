@@ -9,10 +9,11 @@ import com.transitanalytics.common.RecentCache;
 import com.transitanalytics.common.ReportWindow;
 import com.transitanalytics.dto.BrigadeDto;
 import com.transitanalytics.dto.TripRunDto;
+import com.transitanalytics.gtfs.GtfsImported;
 import com.transitanalytics.timetable.ServiceDay;
-import com.transitanalytics.trips.TripAnomalies.Outcome;
 import com.transitanalytics.data.Report;
 import com.transitanalytics.data.ScheduledTrip;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -20,6 +21,7 @@ import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -28,7 +30,10 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
+import java.util.stream.Stream;
 
 import static com.transitanalytics.timetable.TimetableMath.ROUTE_ORDER;
 import static com.transitanalytics.trips.TripAnomalies.MATCH_TOLERANCE;
@@ -57,18 +62,33 @@ public class TripRunService {
     private final Reports reports;
     private final Shapes shapes;
     private final TripAnomalyService anomalies;
+    private final RecordedTripStore recorded;
     private final Clock clock;
     /** Each service day's scheduled trips: the timetable changes only on an import. */
-    private final RecentCache<LocalDate, List<ScheduledTrip>> dayTrips;
+    private final RecentCache<ListedDay, DayTrips.Trips> dayTrips;
+    /** Counts the imports: days listed before one aren't used after it. */
+    private final AtomicLong imports = new AtomicLong();
+    private final DayTrips tripsOfDay;
 
     public TripRunService(Timetables timetables, Reports reports, Shapes shapes, TripAnomalyService anomalies,
-                          Clock clock) {
+                          RecordedTripStore recorded, Clock clock) {
         this.timetables = timetables;
         this.reports = reports;
         this.shapes = shapes;
         this.anomalies = anomalies;
+        this.recorded = recorded;
         this.clock = clock;
+        this.tripsOfDay = new DayTrips(timetables, recorded);
         this.dayTrips = new RecentCache<>(clock, Duration.ofMinutes(10), 4);
+    }
+
+    /** A day's trips as of an import. */
+    private record ListedDay(LocalDate day, long imports) {
+    }
+
+    @EventListener
+    public void afterImport(GtfsImported imported) {
+        imports.incrementAndGet();
     }
 
     /**
@@ -84,22 +104,23 @@ public class TripRunService {
         String query = q == null || q.isBlank() ? null : q.trim();
         Instant now = clock.instant();
 
-        Map<LocalDate, List<ScheduledTrip>> days = new LinkedHashMap<>();
+        Map<LocalDate, DayTrips.Trips> days = new LinkedHashMap<>();
         for (LocalDate day = ServiceDay.serviceDay(from).minusDays(1); !day.isAfter(ServiceDay.serviceDay(to));
              day = day.plusDays(1)) {
             LocalDate d = day;
-            days.put(day, dayTrips.get(day, () -> timetables.trips(d, null)));
+            days.put(day, dayTrips.get(new ListedDay(day, imports.get()), () -> tripsOfDay.of(d, null)));
         }
         // Trips of the brigades the bus ran then are candidates: whether it ran them shows once they are matched.
         Set<String> busBrigades = query == null ? Set.of()
                 : reports.brigadesOf(query, from.minus(MATCH_TOLERANCE), to.plus(MATCH_TOLERANCE));
         List<Candidate> candidates = new ArrayList<>();
         days.forEach((day, trips) -> {
-            for (ScheduledTrip trip : trips) {
+            for (Candidate c : candidates(day, trips)) {
+                ScheduledTrip trip = c.trip();
                 if (trip.departure().isBefore(to) && !trip.arrival().isBefore(from)) {
                     boolean named = query == null || named(trip, query);
                     if (named || busBrigades.contains(trip.brigade())) {
-                        candidates.add(new Candidate(day, trip, named));
+                        candidates.add(new Candidate(day, trip, named, c.dropped()));
                     }
                 }
             }
@@ -133,16 +154,22 @@ public class TripRunService {
     public TripRunDto.Day day(LocalDate day, String brigade) {
         Instant now = clock.instant();
         LocalDate serviceDay = day == null ? ServiceDay.serviceDay(now) : day;
-        List<ScheduledTrip> trips = timetables.trips(serviceDay, brigade);
-        List<Candidate> candidates = trips.stream().sorted(Comparator.comparing(ScheduledTrip::departure))
-                .map(trip -> new Candidate(serviceDay, trip, true)).toList();
+        DayTrips.Trips trips = tripsOfDay.of(serviceDay, brigade);
+        List<Candidate> candidates = candidates(serviceDay, trips).stream()
+                .sorted(Comparator.comparing(c -> c.trip().departure())).toList();
         Map<Candidate, TripRunDto.Trip> built = build(candidates, Map.of(serviceDay, trips), now);
         List<TripRunDto.Trip> runs = candidates.stream().map(built::get).toList();
         return new TripRunDto.Day(serviceDay, brigade,
                 BrigadeDayService.summary(runs.stream().map(TripRunDto.Trip::trip).toList()), runs);
     }
 
-    private record Candidate(LocalDate day, ScheduledTrip trip, boolean named) {
+    /** @param dropped the timetable lacks it now ({@link DayTrips}): it is shown as kept */
+    private record Candidate(LocalDate day, ScheduledTrip trip, boolean named, boolean dropped) {
+    }
+
+    private static List<Candidate> candidates(LocalDate day, DayTrips.Trips trips) {
+        return Stream.concat(trips.current().stream().map(t -> new Candidate(day, t, true, false)),
+                trips.dropped().stream().map(t -> new Candidate(day, t, true, true))).toList();
     }
 
     /** A bus that moved less than this between two reports (and under {@link #STANDING_MPS}) stood still… */
@@ -156,46 +183,36 @@ public class TripRunService {
 
     /**
      * One trip in detail: every report of its buses while they ran it, with how late and how fast they were; its
-     * route; and its stops, with how long a bus stood at each. The brigade's day so far is matched as on its day page.
+     * route; and its stops, with when a bus passed each and how long it stood there. A trip kept in
+     * {@code recorded_trip} is read from there; else the brigade's day so far is matched as on its day page.
      *
      * @throws NotFoundException when the brigade has no such trip that day
      */
     public TripRunDto.Detail detail(LocalDate day, String brigade, String tripId) {
+        Optional<RecordedTrip> kept = recorded.trip(day, brigade, tripId);
+        if (kept.isPresent()) {
+            return detail(kept.get());
+        }
         List<ScheduledTrip> trips = timetables.trips(day, brigade);
-        ScheduledTrip trip = trips.stream().filter(t -> t.tripId().equals(tripId)).findFirst()
-                .orElseThrow(() -> new NotFoundException("Trip", tripId + " of " + brigade + " on " + day));
-        Instant now = clock.instant();
-        Instant start = ServiceDay.start(day);
-        Instant end = TripAnomalyService.reportsEnd(day, trips);
-        if (end.isAfter(now)) {
-            end = now;
+        ScheduledTrip trip = trips.stream().filter(t -> t.tripId().equals(tripId)).findFirst().orElse(null);
+        if (trip == null) {
+            // Dropped by an import: it can't be worked out again, so it is shown as kept, even with older rules.
+            return recorded.tripOfAnyRules(day, brigade, tripId).map(TripRunService::detail)
+                    .orElseThrow(() -> new NotFoundException("Trip", tripId + " of " + brigade + " on " + day));
         }
-        List<Report> reports = start.isBefore(end) ? this.reports.ofBrigades(start, end, List.of(brigade)) : List.of();
-        Map<ScheduledTrip, List<Report>> matched = TripMatching.matchReports(TripMatching.byBrigade(trips),
-                TripMatching.withBrigades(reports));
-        List<Report> on = matched.getOrDefault(trip, List.of()).stream()
-                .sorted(Comparator.comparing(Report::time)).toList();
-        List<BrigadeDto.ActualRun> runs = BrigadeDayService.runs(trip, on);
-        List<Report> running = running(on, runs);
+        TripBuilder.Day matched = anomalies.soFar(day, trips, Set.of(brigade), clock.instant());
+        TripRunDto.Trip run = matched.run(trip);
+        List<Report> running = running(matched.on(trip), run.trip().runs());
         List<Segment> segments = segments(running);
-        List<StopTime> times = stopTimes(trip, running, runs);
-        Integer[] kmh = speeds(running, segments);
-        List<TripRunDto.DetailPoint> points = new ArrayList<>();
-        for (int i = 0; i < running.size(); i++) {
-            Report r = running.get(i);
-            points.add(new TripRunDto.DetailPoint(r.time(), r.vehicle(), r.lat(), r.lon(), r.usableDelay(), kmh[i]));
-        }
-        List<double[]> route = shapes.ofTrip(trip.route(), tripId);
-        List<Timetables.Stop> planned = timetables.stops(trip.route(), tripId);
-        List<TripRunDto.DetailStop> stops = new ArrayList<>();
-        for (int i = 0; i < planned.size(); i++) {
-            Timetables.Stop stop = planned.get(i);
-            double[] at = {stop.lat(), stop.lon()};
-            StopTime time = i < times.size() ? times.get(i) : new StopTime(null, null, null);
-            stops.add(new TripRunDto.DetailStop(i + 1, stop.name(), at[0], at[1], time.scheduled(), time.passed(),
-                    time.delay(), dwell(running, segments, at)));
-        }
-        return new TripRunDto.Detail(tripId, points, route, stops);
+        return new TripRunDto.Detail(tripId, run, TripBuilder.points(running), shapes.ofTrip(trip.route(), tripId),
+                TripBuilder.stops(trip, matched.on(trip), running, segments));
+    }
+
+    /** A kept trip in detail. */
+    private static TripRunDto.Detail detail(RecordedTrip trip) {
+        List<Report> running = running(trip.reports(), trip.run().trip().runs());
+        return new TripRunDto.Detail(trip.tripId(), trip.run(), TripBuilder.points(running), trip.shape(),
+                trip.stops());
     }
 
     /**
@@ -258,19 +275,43 @@ public class TripRunService {
         return kmh;
     }
 
-    /** How long a bus halted near a place ({lat, lon}), from its usable steps there ({@link Dwell}). */
-    static Integer dwell(List<Report> reports, List<Segment> segments, double[] place) {
-        Dwell.Visit visit = new Dwell.Visit();
+    /**
+     * How long a bus halted at each stop of the trip, from its usable steps there ({@link Dwell}); each step counts at
+     * one stop only ({@link #stopAt}). Null where that can't be told.
+     */
+    static Integer[] dwells(ScheduledTrip trip, List<Report> reports, List<Segment> segments) {
+        Dwell.Visit[] visits = new Dwell.Visit[trip.size()];
+        Arrays.setAll(visits, i -> new Dwell.Visit());
         for (Segment s : segments) {
-            Report a = reports.get(s.from());
-            Report b = reports.get(s.to());
-            boolean aNear = a.metersTo(place) <= Dwell.AT_STOP_METRES;
-            boolean bNear = b.metersTo(place) <= Dwell.AT_STOP_METRES;
-            if (s.valid() && (aNear || bNear)) {
-                visit.add(s.metres(), s.seconds());
+            int stop = s.valid() ? stopAt(trip, reports.get(s.from()), reports.get(s.to())) : -1;
+            if (stop >= 0) {
+                visits[stop].add(s.metres(), s.seconds());
             }
         }
-        return visit.seconds();
+        return Arrays.stream(visits).map(Dwell.Visit::seconds).toArray(Integer[]::new);
+    }
+
+    /**
+     * The stop (0-based) a bus was at between two reports: the nearest within {@link Dwell#AT_STOP_METRES} of either;
+     * of a stop served twice, the time closest to where it was heading. -1 when at none, or the stops' places are
+     * unknown.
+     */
+    static int stopAt(ScheduledTrip trip, Report a, Report b) {
+        if (trip.places() == null) {
+            return -1;
+        }
+        int heading = b.nextSeq() == null ? 0 : trip.index(b.nextSeq());
+        int nearest = -1;
+        double least = Dwell.AT_STOP_METRES;
+        for (int i = 0; i < trip.size(); i++) {
+            double metres = Math.min(a.metersTo(trip.places()[i]), b.metersTo(trip.places()[i]));
+            if (metres < least || metres == least
+                    && (nearest < 0 || Math.abs(i - heading) < Math.abs(nearest - heading))) {
+                nearest = i;
+                least = metres;
+            }
+        }
+        return nearest;
     }
 
     /**
@@ -298,34 +339,6 @@ public class TripRunService {
         return millis == 0 ? null : (int) Math.round(metres / millis * 3600);
     }
 
-    /**
-     * Each stop of the trip, when it was due and when a bus passed it: its first report heading beyond the stop (the
-     * last stop: the last bus's arrival, when it got there).
-     */
-    /**
-     * When a bus was due to leave a stop of the trip, when one was first seen heading beyond it (for the last stop:
-     * the last bus's arrival, when it got there; null when no bus was seen past it), and the feed's delay then.
-     */
-    record StopTime(Instant scheduled, Instant passed, Integer delay) {
-    }
-
-    /** Each stop's times, in the trip's order. */
-    static List<StopTime> stopTimes(ScheduledTrip trip, List<Report> running, List<BrigadeDto.ActualRun> runs) {
-        List<StopTime> stops = new ArrayList<>();
-        BrigadeDto.ActualRun last = runs.isEmpty() ? null : runs.get(runs.size() - 1);
-        for (int i = 0; i < trip.size(); i++) {
-            int index = i;
-            Report past = running.stream().filter(r -> r.nextSeq() != null && trip.index(r.nextSeq()) > index)
-                    .findFirst().orElse(null);
-            Instant passed = past != null ? past.time()
-                    : i == trip.size() - 1 && last != null && last.toStop() == trip.size() ? last.arrival() : null;
-            Integer delay = past != null ? past.usableDelay()
-                    : passed != null ? last.endDelay() : null;
-            stops.add(new StopTime(trip.departure().plusSeconds(trip.offsets()[i]), passed, delay));
-        }
-        return stops;
-    }
-
     /** Whether the search names the trip: its brigade or route, or part of its destination. */
     static boolean named(ScheduledTrip trip, String q) {
         String lower = q.toLowerCase(Locale.ROOT);
@@ -340,47 +353,43 @@ public class TripRunService {
     }
 
     /**
-     * What ran on some trips: their days' reports around them, matched to all of each day's trips. Their outcomes are
-     * the ones Abnormal trips shows when it has the day current; else these trips judged on their own, from the same
-     * reports (judging the whole day takes a while).
+     * What ran on some trips: kept ones as kept ({@code recorded_trip}); the others from their days' reports around
+     * them, matched to all their brigades' trips that day. Their outcomes are the ones Abnormal trips shows when it has
+     * the day current; else these trips judged on their own, from the same reports (judging the whole day takes a
+     * while).
      */
-    private Map<Candidate, TripRunDto.Trip> build(List<Candidate> candidates, Map<LocalDate, List<ScheduledTrip>> days,
+    private Map<Candidate, TripRunDto.Trip> build(List<Candidate> candidates, Map<LocalDate, DayTrips.Trips> days,
                                                  Instant now) {
         Map<Candidate, TripRunDto.Trip> built = new HashMap<>();
         Map<LocalDate, List<Candidate>> byDay = new LinkedHashMap<>();
         candidates.forEach(c -> byDay.computeIfAbsent(c.day(), k -> new ArrayList<>()).add(c));
         byDay.forEach((day, wanted) -> {
+            Map<String, TripRunDto.Trip> kept = new HashMap<>(recorded.runs(day, keys(wanted, false)));
+            kept.putAll(recorded.runsOfAnyRules(day, keys(wanted, true)));
+            List<Candidate> live = new ArrayList<>();
+            for (Candidate c : wanted) {
+                TripRunDto.Trip trip = kept.get(TripAnomalies.key(c.trip()));
+                if (trip != null) {
+                    built.put(c, trip);
+                } else {
+                    live.add(c);
+                }
+            }
+            if (live.isEmpty()) {
+                return;
+            }
             // The day so far of the buses on these trips' brigades: what they did before and after tells their
             // outcomes (a trip not run while the brigade ran others is missed, not cancelled).
             Set<String> brigades = new HashSet<>();
-            wanted.forEach(c -> brigades.add(c.trip().brigade()));
-            List<ScheduledTrip> trips = days.get(day).stream().filter(t -> brigades.contains(t.brigade())).toList();
-            Instant start = ServiceDay.start(day);
-            Instant end = TripAnomalyService.reportsEnd(day, trips);
-            if (end.isAfter(now)) {
-                end = now;
-            }
-            List<Report> reports = start.isBefore(end) ? this.reports.ofBrigades(start, end, brigades) : List.of();
-            Map<String, List<ScheduledTrip>> byBrigade = TripMatching.byBrigade(trips);
-            Map<ScheduledTrip, List<Report>> matched = TripMatching.matchReports(byBrigade,
-                    TripMatching.withBrigades(reports));
-            Map<String, Outcome> outcomes = new HashMap<>();
-            for (Outcome o : anomalies.currentOutcomes(day).orElseGet(() -> anomalies.judge(trips, reports, day, now))) {
-                outcomes.put(TripAnomalies.key(o), o);
-            }
-            for (Candidate c : wanted) {
-                ScheduledTrip trip = c.trip();
-                List<Report> on = matched.getOrDefault(trip, List.of()).stream()
-                        .sorted(Comparator.comparing(Report::time)).toList();
-                BrigadeDto.Trip run = BrigadeDayService.trip(trip,
-                        outcomes.get(TripAnomalies.key(trip)), on,
-                        byBrigade.get(trip.brigade()).get(0));
-                List<Report> running = running(on, run.runs());
-                built.put(c, new TripRunDto.Trip(day, trip.brigade(), run, samples(trip, running),
-                        stands(trip, running), averageKmh(running)));
-            }
+            live.forEach(c -> brigades.add(c.trip().brigade()));
+            TripBuilder.Day matched = anomalies.soFar(day, days.get(day).current(), brigades, now);
+            live.forEach(c -> built.put(c, matched.run(c.trip())));
         });
         return built;
+    }
+
+    private static List<String> keys(List<Candidate> candidates, boolean dropped) {
+        return candidates.stream().filter(c -> c.dropped() == dropped).map(c -> TripAnomalies.key(c.trip())).toList();
     }
 
     /**
@@ -444,8 +453,7 @@ public class TripRunService {
                 long minutes = Duration.between(start.time(), end.time()).toMinutes();
                 int index = trip.index(end.nextSeq());
                 boolean atEnd = index == trip.size() - 1 && trip.lastStop() != null
-                        && end.metersTo(trip.lastStop())
-                        <= AT_END_METERS;
+                        && end.metersTo(trip.lastStop()) <= AT_END_METERS;
                 if (minutes >= STAND_MINUTES && trip.index(start.nextSeq()) > 0 && !atEnd) {
                     Integer growth = start.usableDelay() == null || end.usableDelay() == null ? null
                             : end.usableDelay() - start.usableDelay();

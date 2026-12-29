@@ -31,7 +31,7 @@ class BrigadeDayServiceTest {
     }
 
     @Test
-    void splitsWhatRanWhereTheBusChangesAndPlacesItByTheDelays() {
+    void splitsWhatRanWhereTheBusChangesAndTimesItByTheReports() {
         List<BrigadeDto.ActualRun> runs = BrigadeDayService.runs(TRIP, List.of(
                 // Bus 1 waiting at the first stop, then off 45 s late, to stop 3; reports without a stop are left out.
                 report(1, -60, 0, 1), report(1, 50, 45, 2), report(1, 170, 50, 3), report(1, 200, null, null),
@@ -47,24 +47,46 @@ class BrigadeDayServiceTest {
         assertThat(first.toName()).isEqualTo("C");
         assertThat(first.startDelay()).as("once it left the first stop").isEqualTo(45);
         assertThat(first.endDelay()).isEqualTo(50);
-        assertThat(first.departure()).isEqualTo(T.plusSeconds(45));
-        assertThat(first.arrival()).isEqualTo(T.plusSeconds(240 + 50));
+        assertThat(first.departure()).as("between its reports before and after leaving").isEqualTo(T.plusSeconds(-5));
+        assertThat(first.arrival()).as("its last report").isEqualTo(T.plusSeconds(170));
         BrigadeDto.ActualRun second = runs.get(1);
         assertThat(second.bus()).isEqualTo("B2");
         assertThat(second.fromStop()).isEqualTo(5);
         assertThat(second.startDelay()).as("once it left its first stop").isEqualTo(30);
-        assertThat(second.departure()).isEqualTo(T.plusSeconds(480 + 30));
-        assertThat(second.arrival()).isEqualTo(T.plusSeconds(600 + 30));
+        assertThat(second.departure()).as("first seen on the way").isEqualTo(T.plusSeconds(560));
+        assertThat(second.arrival()).isEqualTo(T.plusSeconds(630));
 
-        // Without delays: the reports' own times; an arrival never before the departure.
         BrigadeDto.ActualRun bare = BrigadeDayService.runs(TRIP, List.of(report(3, 100, null, 2),
                 report(3, 90, null, 2))).get(0);
         assertThat(bare.departure()).isEqualTo(T.plusSeconds(90));
         assertThat(bare.arrival()).isEqualTo(T.plusSeconds(100));
-        BrigadeDto.ActualRun backwards = BrigadeDayService.runs(TRIP, List.of(report(4, 0, 300, 1),
+        BrigadeDto.ActualRun waiting = BrigadeDayService.runs(TRIP, List.of(report(4, 0, 300, 1),
                 report(4, 10, -200, 1))).get(0);
-        assertThat(backwards.arrival()).isEqualTo(backwards.departure());
+        assertThat(waiting.departure()).as("never left").isEqualTo(waiting.arrival()).isEqualTo(T.plusSeconds(10));
         assertThat(BrigadeDayService.runs(TRIP, List.of())).isEmpty();
+    }
+
+    @Test
+    void timesADepartureByTheReportsWhenTheFeedHasAnotherTimetable() {
+        // The feed's timetable has the trip 10 min earlier: on time by its delay, 10 min before ours.
+        BrigadeDto.ActualRun early = BrigadeDayService.runs(TRIP, List.of(report(1, -610, 0, 1), report(1, -590, 0, 2),
+                report(1, -470, 0, 3))).get(0);
+        assertThat(early.departure()).isEqualTo(T.plusSeconds(-600));
+        assertThat(early.arrival()).isEqualTo(T.plusSeconds(-470));
+    }
+
+    @Test
+    void placesADepartureNobodySawByTheDelayButWithinTheGap() {
+        // Silent for 10 min around leaving.
+        assertThat(leftInAGap(100)).isEqualTo(T.plusSeconds(100));
+        assertThat(leftInAGap(-300)).as("not before its last report there").isEqualTo(T.plusSeconds(-60));
+        assertThat(leftInAGap(900)).as("not after it was seen on the way").isEqualTo(T.plusSeconds(540));
+        assertThat(leftInAGap(null)).isEqualTo(T.plusSeconds(540));
+    }
+
+    private static Instant leftInAGap(Integer delay) {
+        return BrigadeDayService.runs(TRIP, List.of(report(1, -90, null, 1), report(1, -60, null, 1),
+                report(1, 540, delay, 5))).get(0).departure();
     }
 
     @Test
@@ -90,7 +112,7 @@ class BrigadeDayServiceTest {
         BrigadeDto.ActualRun run = BrigadeDayService.runs(trip, kept).stream()
                 .filter(r -> r.bus().equals("B1")).findFirst().orElseThrow();
         assertThat(run.endDelay()).isEqualTo(-60);
-        assertThat(run.arrival()).isEqualTo(T.plusSeconds(540));
+        assertThat(run.arrival()).as("when it was seen there").isEqualTo(T.plusSeconds(570));
 
         // Without the last stop's position, nothing is left out.
         assertThat(TripMatching.withoutLayover(TRIP, reports)).isSameAs(reports);

@@ -78,7 +78,7 @@ export function stopTooltip(stop: TripDetailStop, total: number): string {
     <div
       #map
       class="map"
-      role="img"
+      role="region"
       [attr.aria-label]="t('trips.map.label', { route: run().trip.route })"
     ></div>
     <app-legend class="legend muted">

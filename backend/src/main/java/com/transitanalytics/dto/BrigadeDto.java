@@ -76,8 +76,9 @@ public final class BrigadeDto {
      * Part of a trip one bus ran: from the first stop it was seen heading to, to the last.
      *
      * @param fromStop   the first stop (1-based) it ran, {@code toStop} the last
-     * @param departure  when it left: the scheduled time at {@code fromStop} plus its delay then (the report's time
-     *                   when the feed gave no delay); {@code arrival} likewise at {@code toStop}
+     * @param departure  when it left the trip's first stop, by its reports; first seen further on: its first report
+     *                   heading to {@code fromStop}
+     * @param arrival    its last report: when it reached the trip's last stop (within 150 m), or was last seen on it
      * @param startDelay seconds late (negative: early) when it set off; {@code endDelay} at its last report
      */
     public record ActualRun(String bus, int fromStop, int toStop, String fromName, String toName, Instant departure,

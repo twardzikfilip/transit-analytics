@@ -344,7 +344,7 @@ public class RailBusComparison {
         List<CityRailDto.Leg> legs = journey.legs().stream().map(l -> new CityRailDto.Leg(l.ride().route(),
                 name(network, l.on().stop()), name(network, l.off().stop()), TimetableMath.hhmm(l.on().departure()),
                 TimetableMath.hhmm(l.off().arrival()))).toList();
-        return new CityRailDto.Journey((int) Math.round(journey.seconds() / 60.0), TimetableMath.hhmm(journey.departure()),
-                TimetableMath.hhmm(journey.arrival()), legs);
+        return new CityRailDto.Journey((int) Math.round(journey.seconds() / 60.0),
+                TimetableMath.hhmm(journey.departure()), TimetableMath.hhmm(journey.arrival()), legs);
     }
 }

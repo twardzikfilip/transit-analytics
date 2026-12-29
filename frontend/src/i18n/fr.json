@@ -1,5 +1,6 @@
 {
   "nav": {
+    "backToBrigadeDay": "Retour à la journée du service",
     "dashboard": "Tableau de bord",
     "operation": "Exploitation",
     "network": "Réseau",
@@ -36,6 +37,7 @@
     "subpages": "{{name}} : pages"
   },
   "titles": {
+    "trip": "Course du service {{value}}",
     "dashboard": "Tableau de bord",
     "brigades": "Services",
     "brigade": "Service {{value}}",
@@ -84,7 +86,7 @@
     "versionRecorder": "Enregistreur",
     "versionUnknown": "inconnue (il ne répond pas ou date d’avant les versions)",
     "gtfsTitle": "Données horaires (GTFS)",
-    "gtfsIntro": "Télécharge l'horaire actuel d'une source et remplace par celui-ci ce qui en avait été chargé : lignes, arrêts, courses et horaires aux arrêts. Chaque source est importée à nouveau chaque nuit. Un téléchargement identique au dernier import n'est pas importé à nouveau. Un import prend jusqu'à une demi-minute ; l'ancien horaire reste disponible jusqu'au chargement du nouveau.",
+    "gtfsIntro": "Télécharge l'horaire actuel d'une source et remplace par celui-ci ce qui en avait été chargé : lignes, arrêts, courses et horaires aux arrêts. Chaque source est importée à nouveau chaque jour : celle de la ville en journée, une fois les courses des jours passés enregistrées, les autres la nuit. Un téléchargement identique au dernier import n'est pas importé à nouveau. Un import peut prendre quelques minutes ; l'ancien horaire reste disponible jusqu'au chargement du nouveau.",
     "import": "Importer",
     "importing": "Importation…",
     "unchanged": "{{feed}} : l'horaire est identique à celui importé le {{when}}, rien n'a donc été importé.",
@@ -736,7 +738,7 @@
     "showFirst": "Afficher les {{n}} premiers",
     "showAll": "Afficher les {{n}}",
     "how": "Comment c'est mesuré",
-    "how1": "<strong>Les couloirs de bus</strong> sont tous les tronçons de rue qu'OpenStreetMap marque d'une voie pour les bus (busway, bus:lanes, psv:lanes, lanes:bus), récupérés chaque mois. La longueur compte le couloir de chaque sens. Les arrêts en encoche et les boucles de terminus ne sont pas des couloirs et sont exclus.",
+    "how1": "<strong>Les couloirs de bus</strong> sont tous les tronçons de rue qu'OpenStreetMap marque d'une voie pour les bus (busway, bus:lanes, psv:lanes, lanes:bus). La longueur compte le couloir de chaque sens. Les arrêts en encoche et les boucles de terminus ne sont pas des couloirs et sont exclus.",
     "how2": "<strong>Dans un couloir :</strong> chaque paire de relevés de position consécutifs d'un bus (espacés de 5 à 90 s) compte là où se trouve son milieu : dans un couloir s'il est à moins de 15 m de celui-ci et va dans son sens (à 45° près). À moins de 30 m d'un couloir de sens opposé, il est sur la même rue dans l'autre sens.",
     "how3": "<strong>La vitesse</strong> est la distance parcourue divisée par le temps mis, arrêts et attentes compris, comme les voyageurs la vivent. Les battements aux terminus, les intervalles de plus de 90 s et les sauts de GPS sont exclus ; seules les lignes de l'horaire dans la ville comptent.",
     "how4": "<strong>La variation du retard</strong> est l'évolution du retard indiqué par les données entre les deux relevés, au sein d'une course, par km parcouru : positive, les bus y ont pris davantage de retard sur l'horaire ; négative, ils ont rattrapé du temps (les horaires tiennent compte de la circulation, donc les bus rattrapent souvent du temps sur route dégagée).",
@@ -985,7 +987,7 @@
       "name": "OpenStreetMap",
       "gives": "Fond de carte ; limites de la ville, quartiers, bois, villages voisins, couloirs de bus et contours des dépôts (via Overpass).",
       "usedOn": "Toutes les cartes, Couverture du réseau, Couloirs de bus, classes de lignes",
-      "refreshed": "Couloirs de bus chaque mois ; le reste à la main"
+      "refreshed": "À la main"
     },
     "worldcover": {
       "name": "ESA WorldCover 2021",
@@ -1549,6 +1551,8 @@
     }
   },
   "trips": {
+    "loadingTrip": "Chargement de la course",
+    "ownPage": "La course sur sa propre page",
     "scheduledWindow": "Courses prévues {{from}} – {{to}}",
     "search": "Rechercher",
     "searchExample": "Bus, service, ligne ou destination",

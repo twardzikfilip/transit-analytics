@@ -43,6 +43,10 @@ class TripAnomaliesTest {
     }
 
     private static Recording recording() {
+        return new Recording(minutes());
+    }
+
+    private static Set<Long> minutes() {
         Set<Long> minutes = new HashSet<>();
         for (long m = at("05:00").getEpochSecond() / 60; m < at("13:00").getEpochSecond() / 60; m++) {
             minutes.add(m);
@@ -50,7 +54,7 @@ class TripAnomaliesTest {
         for (long m = at("09:30").getEpochSecond() / 60; m < at("09:40").getEpochSecond() / 60; m++) {
             minutes.remove(m);
         }
-        return new Recording(minutes);
+        return minutes;
     }
 
     private static ScheduledTrip trip(String brigade, String headsign, String departure) {
@@ -559,5 +563,40 @@ class TripAnomaliesTest {
         assertThat(Kind.PENDING.judged()).isFalse();
         assertThat(Set.of(Kind.values()).stream().map(k -> k.key).collect(Collectors.toSet()))
                 .contains("short-turned", "no-signal");
+    }
+
+    @Test
+    void tripsNotSeenWhileTheFeedToldNothingOfTripsAreNotRecorded() {
+        ScheduledTrip ran = of("bialystok", trip("009-01", "North", "07:00"));
+        ScheduledTrip cutShort = of("bialystok", trip("009-01", "South", "07:15"));
+        ScheduledTrip missed = of("bialystok", trip("009-01", "North", "07:45"));
+        ScheduledTrip cancelled = of("bialystok", trip("009-02", "North", "07:45"));
+        ScheduledTrip later = of("bialystok", trip("009-02", "North", "09:00"));
+        ScheduledTrip others = of("wschodexpress", trip("009-03", "North", "07:45"));
+        List<ScheduledTrip> trips = List.of(ran, cutShort, missed, cancelled, later, others);
+        List<Report> reports = new ArrayList<>(drive(1, ran, 0, 1, 2, 3, 4));
+        reports.addAll(drive(1, cutShort, 0, 1));
+        // From 07:18 the bus goes on reporting, but without brigade, headsign and next stop.
+        for (Instant t = at("07:18"); t.isBefore(at("08:30")); t = t.plusSeconds(20)) {
+            reports.add(new Report(1, "V1", t, "9", "", null, null, null, 53.106, LON));
+        }
+        Set<Long> silent = new HashSet<>();
+        for (long m = at("07:18").getEpochSecond() / 60; m < at("08:30").getEpochSecond() / 60; m++) {
+            silent.add(m);
+        }
+
+        Function<Recording, List<Kind>> kinds = recording -> TripAnomalies.judge(trips, reports, recording, SHAPES, NOON)
+                .stream().map(Outcome::kind).toList();
+
+        assertThat(kinds.apply(RECORDING)).as("were the feed all right").containsExactly(Kind.COMPLETED,
+                Kind.NO_SIGNAL, Kind.MISSED, Kind.CANCELLED, Kind.CANCELLED, Kind.CANCELLED);
+        assertThat(kinds.apply(new Recording(minutes(), Map.of("bialystok", silent))))
+                .containsExactly(Kind.COMPLETED, Kind.NOT_RECORDED, Kind.NOT_RECORDED, Kind.NOT_RECORDED,
+                        Kind.CANCELLED, Kind.CANCELLED);
+    }
+
+    private static ScheduledTrip of(String feed, ScheduledTrip t) {
+        return new ScheduledTrip(t.tripId(), t.route(), t.brigade(), t.headsign(), t.departure(), t.arrival(), t.seqs(),
+                t.stops(), t.offsets(), t.shapeId(), t.lastStop(), t.places(), t.direction(), feed);
     }
 }

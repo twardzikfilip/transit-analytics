@@ -27,8 +27,10 @@ import java.lang.annotation.Target;
         "management.logging.export.enabled=false",
         "app.warm-up.enabled=false",
         "app.day-summaries.enabled=false",
+        "app.recorded-trips.enabled=false",
         "app.map.routing.enabled=false",
         "app.bus-lanes.refresh-cron=-",
+        "app.gtfs.city-refresh-cron=-",
         "app.bus-lanes.file=",
         "spring.datasource.url=${TEST_DB_URL:jdbc:postgresql://localhost:5432/transit_test}"
 })

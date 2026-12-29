@@ -67,6 +67,8 @@ export interface TripRunQuery {
  */
 export interface TripRunDetail {
   tripId: string;
+  /** The trip as the list gives it. */
+  run: TripRun;
   /** Every report while a bus ran its part, in time order. */
   points: TripDetailPoint[];
   /** The route shape, [lat, lon]; empty when the timetable has none. */

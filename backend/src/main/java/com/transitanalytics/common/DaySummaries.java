@@ -47,8 +47,9 @@ import java.util.zip.GZIPOutputStream;
 
 /**
  * Reports' rows of service days that are over, stored in {@code day_summary}: worked out once from the recorded
- * positions and read from there after a restart. A stored day stays as it was worked out, whatever timetable is
- * imported later (imports drop past trips); it is worked out again when the report's fingerprint changes, or when
+ * positions and read from there after a restart. A stored day stays as it was worked out when a later
+ * import drops its trips; trips an import has others in place of are replaced once the day's recorded trips are built
+ * again ({@link Store#replace}). It is worked out again when the report's fingerprint changes, or when
  * positions of that day turn up later ({@link #check}). Days are worked out one at a time, as each keeps a processor
  * and the database busy for seconds.
  */
@@ -159,7 +160,7 @@ public class DaySummaries {
             if (!enabled) {
                 return rows;
             }
-            List<T> before = key == null ? List.of() : stored(day);
+            List<T> before = key == null ? List.of() : kept(day);
             if (!before.isEmpty() && !keys(rows).containsAll(keys(before))) {
                 log.info("{} of {} stays as stored: some of it can't be worked out any more", report, day);
                 transaction.executeWithoutResult(status -> jdbc.update(
@@ -173,12 +174,22 @@ public class DaySummaries {
             return rows;
         }
 
+        /** Stores a day's rows in place of any stored before: what those had besides was replaced by these. */
+        public void replace(LocalDate day, List<T> rows, long positions) {
+            if (enabled && !rows.isEmpty()) {
+                write(day, rows, positions);
+            }
+        }
+
         private Set<String> keys(List<T> rows) {
             return rows.stream().map(key).collect(Collectors.toSet());
         }
 
         /** The day's rows as stored, up to date or not; none when they can't be read. */
-        private List<T> stored(LocalDate day) {
+        public List<T> kept(LocalDate day) {
+            if (!enabled) {
+                return List.of();
+            }
             try {
                 return jdbc.queryForList("SELECT content FROM day_summary WHERE report = ? AND day = ?",
                         byte[].class, report, Date.valueOf(day)).stream().findFirst().map(this::read).orElse(List.of());

@@ -61,6 +61,12 @@ public final class TripMatching {
     /** A bus heading to a trip's last stop this close to it has arrived. */
     static final double AT_TERMINUS_METERS = 150;
 
+    /** Whether a bus has reached the trip's last stop: heading there, within {@link #AT_TERMINUS_METERS} of it. */
+    static boolean arrived(ScheduledTrip trip, Report r) {
+        return trip.lastStop() != null && r.nextSeq() != null && r.nextSeq() >= trip.seqs()[trip.size() - 1]
+                && r.metersTo(trip.lastStop()) <= AT_TERMINUS_METERS;
+    }
+
     /**
      * A trip's reports up to each bus's arrival at its last stop: the first report heading there from within
      * {@link #AT_TERMINUS_METERS}. The feed often keeps a bus waiting at the terminus on the trip it finished, its delay
@@ -72,7 +78,6 @@ public final class TripMatching {
         if (trip.lastStop() == null) {
             return reports;
         }
-        int last = trip.seqs()[trip.size() - 1];
         Set<Long> arrived = new HashSet<>();
         List<Report> kept = new ArrayList<>(reports.size());
         for (Report r : reports) {
@@ -80,8 +85,7 @@ public final class TripMatching {
                 continue;
             }
             kept.add(r);
-            if (r.nextSeq() != null && r.nextSeq() >= last
-                    && r.metersTo(trip.lastStop()) <= AT_TERMINUS_METERS) {
+            if (arrived(trip, r)) {
                 arrived.add(r.vehicleId());
             }
         }

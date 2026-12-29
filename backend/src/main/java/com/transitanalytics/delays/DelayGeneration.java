@@ -26,6 +26,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.TreeSet;
 import java.util.function.Function;
+import java.util.function.ToIntFunction;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 
@@ -253,8 +254,12 @@ public final class DelayGeneration {
         return stretches;
     }
 
-    /** Each route's gain per run, with its worst stretch; routes in route order. */
-    static List<RouteSummary> routes(List<Run> runs, int days) {
+    /**
+     * Each route's gain per run, with its worst stretch; routes in route order.
+     *
+     * @param days how many days a route's per-day figures are over
+     */
+    static List<RouteSummary> routes(List<Run> runs, ToIntFunction<String> days) {
         Map<String, List<Run>> byRoute = runs.stream().collect(Collectors.groupingBy(Run::route));
         List<RouteSummary> routes = new ArrayList<>();
         for (Map.Entry<String, List<Run>> e : byRoute.entrySet()) {
@@ -272,7 +277,8 @@ public final class DelayGeneration {
                     .orElse(null);
             routes.add(new RouteSummary(e.getKey(), gains.length, round(mean, 1),
                     (int) percentile(Arrays.stream(gains).asDoubleStream().toArray(), 0.5),
-                    round((double) gaining / gains.length, 2), round(mean * gains.length / days / 60, 1),
+                    round((double) gaining / gains.length, 2),
+                    round(mean * gains.length / days.applyAsInt(e.getKey()) / 60, 1),
                     worst == null ? null : worst.from(), worst == null ? null : worst.to(),
                     worst == null ? null : worst.meanSeconds().get(0)));
         }

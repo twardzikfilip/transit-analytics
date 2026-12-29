@@ -44,6 +44,8 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
 - Position history (recorded time series), each with a window `from`/`to` (ISO-8601, `to` exclusive, at most a year;
   see *Time windows* below), optional `route`s (lines) and `agency`s (operators, e.g. `BKM`), each repeatable (all
   when left out; `PositionFilter`). The Dashboard asks for today's service with the live map's operators and lines:
+  A position without a next stop has no delay (`Reports.delaySql`, here and in every other report and on the live map):
+  the feed doesn't know the bus's trip then, and gives 0.
   - `GET /api/positions/fleet` — per bucket of polls: vehicles running (average per poll), the most at once,
     reports and mean delay. Buckets are 10 s (one poll) for windows up to an hour, 1 minute up to 24 h, and
     coarser beyond, keeping ≤ 1,500 points. The totals separate *running now* (latest poll) and *most at once* (peak poll) from *different
@@ -85,12 +87,54 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   bus-lane half hours, Fleet hours and trip outcomes), so a restart reads them instead of the positions. They are
   worked out one at a time. A stored day is worked out again when the report's logic or the bus
   lanes change, or when positions of it turn up later (checked every night at 06:30). Trip outcomes also need the
-  timetable, whose imports drop past trips: a stored day's outcomes stay when some of its trips are gone, and neither
-  an import nor newly learnt brigades change them. The other reports can always be worked out again from the
+  timetable, whose imports drop past trips: a stored day's outcomes stay when some of its trips are gone, and newly
+  learnt brigades don't change them. An import changes them only for a day it still covers with other trips, once that
+  day's recorded trips are built again (below). The other reports can always be worked out again from the
   positions; **don't empty the table by hand**, old days' trip outcomes would be lost. Nothing is stored with less than
   5 GB free on the backend's disk, with a table over 1 GB, or with `DAY_SUMMARIES_ENABLED=false`.
+- **Recorded trips** (`trips/RecordedTrips`, tables `recorded_trip`, `recorded_trip_shape`, `recorded_trip_day`):
+  every scheduled trip of a service day, built once from the positions (`TripBuilder`, the same code the live answers
+  use) and kept with what Trips, a trip's detail, a brigade's day and Abnormal trips show: its outcome (as Abnormal
+  trips judges it), what ran (`run`, as `/api/trip-runs` gives it), its stops with when a bus passed each, its route
+  shape (shared between trips, by hash) and every report of its buses while it ran (`path`, the `TripPath` codec:
+  deltas as varints, coordinates in millionths of a degree, so exactly what the feed gave; about 9 bytes a report).
+  Summary columns for SQL: buses, first and last seen, start, end and largest delay, average speed, distance (GPS
+  jumps left out), report count; and those of `TripStats`, for statistics over many trips: `direction` (the
+  timetable's; null for feeds without; the one in `run` is relative to the brigade's first trip), `from_stop` (first
+  seen heading to) and `to_stop` (last passed or reached), `actual_departure`, `actual_arrival` (first seen within
+  150 m of the last stop, never estimated) and `actual_seconds` (seen at both ends only), `scheduled_seconds`,
+  `delay_gain` (end less start, generated), `min_delay`, `standing_seconds` and the part of it over 50 m from every
+  stop, `standing_away_seconds`, `dwell_seconds` and `dwell_stops` (of the stops where it is known; steps under 7 km/h,
+  so not comparable with standing), `max_gap_s` (long: badly recorded), `stop_delay`, `stop_dwell` and `stop_passed`
+  (arrays in stop order; the last in seconds from the scheduled departure), `vehicle_changed` and `detoured` (also when
+  `kind` names another problem; null: not judged, or no route shape). Null is not known, never 0. Trips dropped by an
+  import before they were built with these rules have only `delay_gain`. A value gets a column when SQL filters,
+  groups or averages by it; the rest stays in JSON. About 4,000 trips and 20 MB a day.
+  - A stop's passing time is spread between the two reports of a bus around it (`data/StopPasses`, also used by
+    Routes' run tracker): halfway for one stop, by distance along the stops for several; not known across a gap of
+    over 3 min. The last stop is passed when a bus heading there is first seen
+    within 150 m of it (`TripMatching.arrived`), else not known.
+  - A day that is over is built whole 3 hours into the next (`app.recorded-trips.build-cron`, hourly; also at startup,
+    newest day first, back to the first recording), and again when its positions change (checked every night,
+    `app.recorded-trips.check-cron`) or its rules do (`TripBuilder.LOGIC`, kept per trip and per day: raise it when a
+    rule changes; trips kept with older rules are worked out live, or shown as kept when the timetable lacks them). A
+    day that fails to build is logged and tried again an hour later; the others are built all the same. A weekday takes
+    about 30 s. An import drops past trips from the timetable: a day it no longer covers keeps its trips as they were
+    kept, and Trips and a brigade's day list those (`trips/DayTrips`; of such a day a timetable starting the next date
+    still has the trips after midnight: left out). A built day it still covers, with other trips, times or stops' places
+    (the city's feed gives its trips new ids), is forgotten after the import (`RecordedTrips.compare`) and built again
+    by the hourly run: the feed's kept trips (`recorded_trip.feed`) make way for the new ones, also in `day_summary`.
+    The running day's are dropped at once and kept anew. `gtfs_feed_import.trips_compared_at` says which import was
+    compared last: one cut short is done at the next start or hourly run. A day with trips judged before but never kept
+    (from before recorded trips) takes its outcomes from `day_summary` (`complete = false`).
+  - The running day's trips are kept once they are due to have ended an hour ago and their buses' last report on them is
+    10 min old (`app.recorded-trips.settled-every`, every 5 min; not while days are built or compared), from the reports
+    in memory; the whole day is built again once it is over.
+  - Answers read kept trips first and work out only the rest: `/api/trip-runs` (list and detail), a brigade's day and
+    Abnormal trips for a whole built day. With `app.recorded-trips.enabled=false` (the database tests' default)
+    nothing is kept or read; with `app.read-only` nothing is built.
 - `DELETE /api/admin/day-summaries?from=&to=&report=` (admin): drops stored days (service days, both included) of one
-  report (`hotspots`, `delay-generation`, `bus-lanes`, `fleet`, `trip-outcomes`) or of all, to work them out again (trip outcomes are kept until they have been).
+  report (`hotspots`, `delay-generation`, `bus-lanes`, `fleet`, `trip-outcomes`) or of all, to work them out again (trip outcomes are kept until they have been). Recorded trips aren't dropped by it.
 - Routes (`{route}` is the route's GTFS id, e.g. `103`):
   - `GET /api/routes` — all routes in numeric order, with their subtype, `geometry` and `capacityClass` (see
     *Vehicle and line classes*): the timetable's, and the routes only seen on the live feed (other operators' regional
@@ -146,7 +190,8 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
 - `GET /api/fleet/vehicles/{id}?from=&to=` — one bus: its runs (consecutive reports on one route, brigade and headsign)
   and breaks of 30 min or more per service day, hours per day, and the abnormal trips it was involved in (trips it
   was changed on, each with its short `note` and `timeline` as on Abnormal trips and the `paths` of both buses over
-  that time from their recorded positions, and its brigade's trips it missed).
+  that time from their recorded positions, and its brigade's trips it missed); each with its `tripId`, for the
+  trip's own page.
 - `GET /api/fleet/vehicles/{id}/info` — one bus: its number, model, class and companies (the title of its page).
 - `GET /api/hotspots?from=&to=[&route=21]` — Stop hotspots: where buses of the timetable's lines stand
   still away from stops. A standstill is two or more reports in a row within 10 m (up to 5 min; longer ones are
@@ -197,12 +242,13 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   null where it isn't on the route). An analysis of the timetable as it is, not a live view: worked out once, in the
   background at startup, and stored in `city_rail_proposal_variant`; worked out again only when the network file or
   `CityRailProposal.MODEL` changes (or, while none is stored, after the trains' timetable is imported).
-- `GET /api/bus-lanes` — the city's bus lanes from OpenStreetMap (`places/osm/bus-lanes.json`, or the refreshed copy in
-  `./config/map/bus-lanes.json`): each street section with how many lanes run each way and whether buses have a lane
-  the other way too (on the section or the other carriageway), the sections grouped by street and direction, the
-  length of bus lane (24.8 km) and the city's own figure (24 km, January 2025) for comparison.
-  `POST /api/bus-lanes/refresh` (admin) fetches them again from Overpass (also monthly, `refresh-cron` in
-  `map/bus-lanes.yml`; servers tried in turn; on failure the lanes stay as they are).
+- `GET /api/bus-lanes` — the city's bus lanes from OpenStreetMap (`places/osm/bus-lanes.json`): each street section
+  with how many lanes run each way and whether buses have a lane the other way too (on the section or the other
+  carriageway), the sections grouped by street and direction, the length of bus lane (24.8 km) and the city's own
+  figure (24 km, January 2025) for comparison.
+  `POST /api/bus-lanes/refresh` (admin) fetches them again from Overpass (servers tried in turn; on failure the lanes
+  stay as they are), only until the next restart: nothing is saved or refreshed by itself. To update the file in the
+  repository, see `map/bus-lanes.yml`.
 - `GET /api/bus-lanes/report?from=&to=` — speeds and delays on bus lanes and elsewhere: each pair of consecutive
   reports of a bus (5–90 s apart, timetable lines, inside the city, layovers at termini left out) counts as on a bus
   lane when its middle is within 15 m of one and the bus heads its way (45°); within 30 m of a lane running the other
@@ -221,7 +267,8 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   evening, after 20:00), and each line's gain per run (first stop to last, runs of 5 stops or more) with its worst
   stretch. Feed stop names are matched to the timetable's by name (without the stop code and "NŻ") and the nearest
   position. Service days that are over are read once and kept; the last month is read at startup in the
-  background. Cached for 2 minutes.
+  background. Cached for 2 minutes. Per-day figures are over the days with runs of the line's operator, without days
+  with under 5% of its busiest day's (hardly recorded).
 - `GET /api/delay-generation/routes/{route}?from=&to=` — one route: per headsign, its stretches in route order with
   the average, median and 90th percentile change, the share of buses gaining a minute or more, the delay on leaving,
   and the average by hour of the day; its brigades by delay gained per run; and example runs (the most delay gained
@@ -249,7 +296,8 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   reporting partway but was back for its brigade's next trip), lost (it stopped reporting midway and didn't come
   back within 15 min), missed (not run while the brigade ran other trips; with where the brigade's bus was instead)
   and cancelled (no bus on the brigade all day). Trips during gaps in recording (3+ minutes without any report)
-  aren't judged; trips are judged as soon as it's clear what the bus did. Counts overall and per line, and the
+  aren't judged; nor are trips not seen, or seen only in part, while the feed told nothing of their operator's trips for
+  3+ minutes (`Reports.silentMinutes`: most of its reports without a next stop, as for BKM all of 24 December 2026); trips are judged as soon as it's clear what the bus did. Counts overall and per line, and the
   abnormal trips (the latest 2000) with brigade, buses, stops seen, delays and a note. The `note` is one to three
   short phrases (`trips/AnomalyNotes`), `{key, params}`, e.g. "Lost at stop 8/25" or "Bus 230 → 412 at stop 4/5 ·
   230 not used again": the page writes them in the reader's language from `tripNotes.<key>` in its
@@ -267,14 +315,18 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   arrived at the last), with how much later it was afterwards, and its average speed (the way its buses drove over the time
   it took, stops and waits included; gaps over 3 min and GPS jumps left out). `q` finds a bus by its number (the trips it ran), a
   brigade or a line (exactly), or part of a destination. The outcomes are Abnormal trips' when it has the day
-  current; else the page's brigades are judged on their own, from the day's reports of their buses.
-- `GET /api/trip-runs/{date}/{brigade}/{tripId}` — one trip in detail, asked for when it is opened: every report of
+  current; else the page's brigades are judged on their own, from the day's reports of their buses. Kept trips
+  (*Recorded trips* above) are read as kept.
+- `GET /api/trip-runs/{date}/{brigade}/{tripId}` — one trip in detail, asked for when it is opened and on its own page:
+  the trip as the list gives it (`run`), every report of
   its buses while they ran it (about every 10 s) with its delay and speed — 0 when the bus stood still (moved under
   5 m, or 0.4 m/s over a longer interval: GPS jitter), else the average over 15 s either side; none for a bus's first
   report, after a 2 min gap or across a GPS jump — the trip's route shape, and its stops with where they are, when
-  each was due and when a bus passed it (its first report heading beyond the stop), and how long a bus halted within
+  each was due and when a bus passed it (spread between its reports around the stop, with the delay then; see
+  *Recorded trips*), and how long a bus halted within
   50 m of each (the stop's pole is often across a junction from where buses halt): its steps
-  there under 7 km/h, as reports come every 10 s, longer than a short halt (to about 10 s); 0 when every step there was
+  there under 7 km/h, as reports come every 10 s, longer than a short halt (to about 10 s), each step at
+  the nearest stop only; 0 when every step there was
   12 km/h or more; null when that can't be told. 404 when the brigade
   has no such trip that day.
 - `GET /api/brigades?date=&agency=` — the brigades of an operator (default: the city's, BKM) on a service day (default:
@@ -283,7 +335,8 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   Other operators' brigades are learnt from the recordings (see below).
 - `GET /api/brigades/{brigade}/day?date=` — a brigade's day (today's without `date`), its trips in departure order,
   each as in the Trips list (`/api/trip-runs`), and a summary: each trip as scheduled with what actually ran (a part per
-  bus, from the first to the last stop it was seen heading to, timed by the reported delays), the parts not run (lost,
+  bus, from the first to the last stop it was seen heading to, timed by its reports: from leaving the
+  first stop, or first seen further on, to arriving within 150 m of the last, or last seen), the parts not run (lost,
   missed, cancelled, turned short, skipped at a bus change) or not seen (the bus stopped reporting), its outcome as on
   Abnormal trips, and a summary (trips run in full, left on time between 1 min early and 3 min late, median start
   delay, buses).
@@ -372,12 +425,19 @@ with the same timetable is the same.
 - Code: `gtfs/GtfsImporter` (generic loader: files are streamed from the zip into temporary tables with PostgreSQL
   `COPY`, then merged with SQL) and `gtfs/GtfsFeedService` (download + import of each feed).
 
+**The city's timetable** is looked for once a day (`trips/CityTimetableRefresh`, `app.gtfs.city-refresh-cron`: from
+07:50, every hour until it worked; `-` never) and imported when it changed. Not while a day that is over still waits to
+have its trips recorded, or to have them built again as its positions changed (its trips would be lost: a warning says
+how many wait), nor when the new one has no service today (published ahead). A day at least 3 days back whose build
+failed 3 times in a row no longer holds it back (an error in the log names it). An import by hand (Settings) checks
+neither.
+
 **Other operators' lines** (`app.gtfs.extra` in `application.yml`): each feed is loaded into its own share of the
 timetable. Every timetable row has a `feed` column (`bialystok` for the city's, else the key below) and keeps its ids
 as the feed gives them; feeds reuse each other's ids (stop `536`, service `319`, agency `1`), so ids are unique per
 feed and the import looks them up within the feed. An import replaces only that feed's rows (the city's import leaves
 the others alone too). Imported with `POST /api/gtfs/<key>/import` and again every night at 04:50
-(`extra-refresh-cron`), as these feeds cover about two weeks at a time. When no newer one is published, a feed is
+(`extra-refresh-cron`), as these feeds cover about two weeks at a time (the city's: see above). When no newer one is published, a feed is
 continued after its last day, up to a week ahead and for at most eight weeks: each day gets the services of the same
 weekday in its last known week. These days are marked as assumed (`assumed_timetable_day`) and an import that has them
 replaces them. Public holidays (Christmas Eve included) get the last known Sunday's services.
@@ -483,6 +543,8 @@ deploying the backend loses nothing.
   most vehicles send a new report every few seconds, so nearly every poll stores a new row per vehicle.
 - **Polling:** every 10 seconds (`cron`), never closer than 8 s (`min-interval` guard). Recorded every minute until
   November 2026, then every 20 seconds, then every 10.
+  Polling faster gains nothing: zbiorkom.live publishes a new snapshot every 10 s (checked December 2026 with 5 s
+  polls: every second poll was identical).
 - **Vehicles running** at a poll are the vehicles that reported in the minute up to it, so a vehicle that skips a poll
   still counts, and the figure doesn't depend on the polling interval.
 - **Aggregates (refresh in the background, include the newest rows):**

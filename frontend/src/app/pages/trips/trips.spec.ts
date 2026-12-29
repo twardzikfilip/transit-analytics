@@ -216,8 +216,11 @@ describe('Trips page', () => {
     chart.querySelectorAll('.stop-hit')[2].dispatchEvent(new MouseEvent('mouseenter'));
     fixture.detectChanges();
     expect(text(chart.querySelector('.tooltip'))).toContain('Not seen passing');
-    expect(detail.querySelector('a')!.getAttribute('href')).toBe(
+    expect(detail.querySelector('a.brigade-link')!.getAttribute('href')).toBe(
       '/brigades/103-05?date=2026-11-23',
+    );
+    expect(detail.querySelector('a.page-link')!.getAttribute('href')).toBe(
+      '/trips/2026-11-23/103-05/t1',
     );
   });
 
@@ -241,6 +244,7 @@ describe('Trips page', () => {
     const detail = vi.fn(() =>
       of({
         tripId: 't1',
+        run: r,
         route: [
           [53.1, 23.1],
           [53.2, 23.2],
@@ -304,6 +308,7 @@ describe('Trips page', () => {
     });
     const segments = delayPath({
       tripId: 't',
+      run: run(),
       route: [],
       stops: [],
       points: [

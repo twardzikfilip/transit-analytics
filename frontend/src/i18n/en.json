@@ -1,5 +1,6 @@
 {
   "nav": {
+    "backToBrigadeDay": "Back to the brigade's day",
     "dashboard": "Dashboard",
     "operation": "Operation",
     "network": "Network",
@@ -36,6 +37,7 @@
     "subpages": "{{name}}: pages"
   },
   "titles": {
+    "trip": "Trip of brigade {{value}}",
     "dashboard": "Dashboard",
     "brigades": "Brigades",
     "brigade": "Brigade {{value}}",
@@ -84,7 +86,7 @@
     "versionRecorder": "Recorder",
     "versionUnknown": "unknown (it doesn't answer, or is older than versions)",
     "gtfsTitle": "Timetable data (GTFS)",
-    "gtfsIntro": "Downloads a feed's current timetable and replaces what it loaded before with it: routes, stops, trips and stop times. Each feed is imported again every night. A download that is the same as the last import is not imported again. An import takes up to half a minute; the old timetable stays available until the new one is loaded.",
+    "gtfsIntro": "Downloads a feed's current timetable and replaces what it loaded before with it: routes, stops, trips and stop times. Each feed is imported again every day: the city's during the day, once the past days' trips are recorded, the others at night. A download that is the same as the last import is not imported again. An import can take a few minutes; the old timetable stays available until the new one is loaded.",
     "import": "Import",
     "importing": "Importing…",
     "unchanged": "{{feed}}: the feed is the same as imported {{when}}, so nothing was imported.",
@@ -724,7 +726,7 @@
     "showFirst": "Show the first {{n}}",
     "showAll": "Show all {{n}}",
     "how": "How this is measured",
-    "how1": "<strong>Bus lanes</strong> are every street section OpenStreetMap tags with a lane for buses (busway, bus:lanes, psv:lanes, lanes:bus), fetched again every month. Length counts each direction's lane. Bus bays and terminus loops aren't lanes and are left out.",
+    "how1": "<strong>Bus lanes</strong> are every street section OpenStreetMap tags with a lane for buses (busway, bus:lanes, psv:lanes, lanes:bus). Length counts each direction's lane. Bus bays and terminus loops aren't lanes and are left out.",
     "how2": "<strong>On a bus lane:</strong> each pair of consecutive position reports of a bus (5–90 s apart) counts where its middle is: on a lane when within 15 m of one and heading its way (within 45°). Within 30 m of a lane running the opposite way, it is on the same street the other way.",
     "how3": "<strong>Speed</strong> is the distance driven over the time taken, stops and waits included, as passengers ride it. Layovers at termini, gaps over 90 s and GPS jumps are left out; only the timetable's lines inside the city count.",
     "how4": "<strong>Delay change</strong> is how the delay the feed reports changed between the two reports, within one trip, per km driven: positive means buses fell further behind the timetable there, negative that they made up time (timetables allow for traffic, so buses often make up time on open roads).",
@@ -972,7 +974,7 @@
       "name": "OpenStreetMap",
       "gives": "Base map; city border, districts, woods, nearby villages, bus lanes and depot outlines (via Overpass).",
       "usedOn": "All maps, Network coverage, Bus lanes, line classes",
-      "refreshed": "Bus lanes monthly; the rest by hand"
+      "refreshed": "By hand"
     },
     "worldcover": {
       "name": "ESA WorldCover 2021",
@@ -1530,6 +1532,8 @@
     }
   },
   "trips": {
+    "loadingTrip": "Loading the trip",
+    "ownPage": "The trip on its own page",
     "scheduledWindow": "Trips scheduled {{from}} – {{to}}",
     "search": "Search",
     "searchExample": "Bus, brigade, line or destination",

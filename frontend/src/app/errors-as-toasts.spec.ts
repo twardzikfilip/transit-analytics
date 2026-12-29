@@ -40,6 +40,7 @@ const PAGES = [
   '/network-coverage',
   '/stops',
   '/trips',
+  '/trips/2026-11-20/103-05/t1',
   '/stop-times',
   '/city-rail/current',
   '/city-rail/proposal-1',

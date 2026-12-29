@@ -21,9 +21,15 @@ import org.springframework.stereotype.Service;
 import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
+import java.util.function.Function;
+import java.util.function.ToIntFunction;
+import java.util.stream.Collectors;
 
 /** Delay generation: where on the network, and when, buses gain or recover delay between stops. */
 @Service
@@ -80,7 +86,8 @@ public class DelayGenerationService {
             List<Run> all = runs(window);
             int days = days(all);
             return new DelayGenerationDto.Report(window.from(), window.to(), days, all.size(),
-                    DelayGeneration.BANDS, DelayGeneration.stretches(all), DelayGeneration.routes(all, days));
+                    DelayGeneration.BANDS, DelayGeneration.stretches(all),
+                    DelayGeneration.routes(all, daysOfRoutes(all)));
         });
     }
 
@@ -96,9 +103,30 @@ public class DelayGenerationService {
         return windowRuns.get(window, () -> runs.get(window.from(), window.to()));
     }
 
-    /** Service days with runs; per-day figures are over these, not the window (recording may have gaps). */
-    private static int days(List<Run> runs) {
-        return (int) Math.max(1, runs.stream().map(Run::day).distinct().count());
+    /** A service day with less than this share of the busiest day's runs isn't counted: it was hardly recorded. */
+    static final double COUNTED_DAY_SHARE = 0.05;
+
+    /**
+     * Service days with runs; per-day figures are over these, not the window (recording may have gaps). Not a day with
+     * hardly any ({@link #COUNTED_DAY_SHARE}): just begun, or the live feed told nothing of the buses' trips.
+     */
+    static int days(List<Run> runs) {
+        Map<LocalDate, Long> perDay = runs.stream().collect(Collectors.groupingBy(Run::day, Collectors.counting()));
+        double least = perDay.values().stream().mapToLong(n -> n).max().orElse(0) * COUNTED_DAY_SHARE;
+        return (int) Math.max(1, perDay.values().stream().filter(n -> n >= least).count());
+    }
+
+    /** By route: the days ({@link #days}) of all its operator's runs, as one operator can be missing on a day. */
+    private ToIntFunction<String> daysOfRoutes(List<Run> all) {
+        Map<String, String> feeds = new HashMap<>();
+        jdbc.query("SELECT gtfs_id, feed FROM route ORDER BY feed = ?", rs -> {
+            feeds.put(rs.getString("gtfs_id"), rs.getString("feed"));
+        }, TimetableFeed.MAIN);
+        Function<String, String> feedOf = route -> feeds.getOrDefault(route, "");
+        Map<String, Integer> days = new HashMap<>();
+        all.stream().collect(Collectors.groupingBy(r -> feedOf.apply(r.route())))
+                .forEach((feed, runs) -> days.put(feed, days(runs)));
+        return route -> days.get(feedOf.apply(route));
     }
 
     /**

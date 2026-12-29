@@ -1,5 +1,6 @@
 {
   "nav": {
+    "backToBrigadeDay": "Wróć do dnia brygady",
     "dashboard": "Pulpit",
     "operation": "Eksploatacja",
     "network": "Sieć",
@@ -36,6 +37,7 @@
     "subpages": "{{name}}: strony"
   },
   "titles": {
+    "trip": "Kurs brygady {{value}}",
     "dashboard": "Pulpit",
     "brigades": "Brygady",
     "brigade": "Brygada {{value}}",
@@ -84,7 +86,7 @@
     "versionRecorder": "Rejestrator",
     "versionUnknown": "nieznana (nie odpowiada lub jest starszy niż wersje)",
     "gtfsTitle": "Dane rozkładu jazdy (GTFS)",
-    "gtfsIntro": "Pobiera aktualny rozkład jazdy ze źródła i zastępuje nim to, co wczytano z niego wcześniej: linie, przystanki, kursy i godziny odjazdów. Każde źródło jest importowane ponownie co noc. Plik taki sam jak przy ostatnim imporcie nie jest importowany ponownie. Import trwa do pół minuty; stary rozkład jest dostępny, dopóki nowy się nie wczyta.",
+    "gtfsIntro": "Pobiera aktualny rozkład jazdy ze źródła i zastępuje nim to, co wczytano z niego wcześniej: linie, przystanki, kursy i godziny odjazdów. Każde źródło jest importowane ponownie codziennie: miejskie w ciągu dnia, gdy kursy z minionych dni są już zapisane, pozostałe w nocy. Plik taki sam jak przy ostatnim imporcie nie jest importowany ponownie. Import może potrwać kilka minut; stary rozkład jest dostępny, dopóki nowy się nie wczyta.",
     "import": "Importuj",
     "importing": "Importowanie…",
     "unchanged": "{{feed}}: rozkład jest taki sam jak zaimportowany {{when}}, więc nic nie zaimportowano.",
@@ -748,7 +750,7 @@
     "showFirst": "Pokaż pierwsze {{n}}",
     "showAll": "Pokaż wszystkie ({{n}})",
     "how": "Jak to jest mierzone",
-    "how1": "<strong>Buspasy</strong> to każdy odcinek ulicy, który OpenStreetMap oznacza pasem dla autobusów (busway, bus:lanes, psv:lanes, lanes:bus), pobierany co miesiąc. Długość liczy pas w każdym kierunku. Zatoki autobusowe i pętle nie są buspasami i są pomijane.",
+    "how1": "<strong>Buspasy</strong> to każdy odcinek ulicy, który OpenStreetMap oznacza pasem dla autobusów (busway, bus:lanes, psv:lanes, lanes:bus). Długość liczy pas w każdym kierunku. Zatoki autobusowe i pętle nie są buspasami i są pomijane.",
     "how2": "<strong>Na buspasie:</strong> każda para kolejnych odczytów pozycji autobusu (odstęp 5–90 s) liczy się tam, gdzie wypada jej środek: na buspasie, gdy jest do 15 m od niego i jedzie w jego kierunku (do 45°). Do 30 m od buspasa w przeciwnym kierunku liczy się jako ta sama ulica w drugą stronę.",
     "how3": "<strong>Prędkość</strong> to przejechany dystans podzielony przez czas, z przystankami i postojami, tak jak jadą pasażerowie. Postoje na pętlach, przerwy ponad 90 s i skoki GPS są pomijane; liczą się tylko linie z rozkładu w granicach miasta.",
     "how4": "<strong>Zmiana opóźnienia</strong> to zmiana opóźnienia podawanego przez źródło danych między dwoma odczytami, w ramach jednego kursu, na przejechany km: dodatnia oznacza, że autobusy bardziej odstawały od rozkładu, ujemna, że odrabiały czas (rozkłady uwzględniają ruch, więc na wolnej drodze autobusy często odrabiają czas).",
@@ -998,7 +1000,7 @@
       "name": "OpenStreetMap",
       "gives": "Mapa podkładowa; granica miasta, osiedla, lasy, okoliczne wsie, buspasy i obrysy zajezdni (przez Overpass).",
       "usedOn": "Wszystkie mapy, Pokrycie siecią, Buspasy, klasy linii",
-      "refreshed": "Buspasy co miesiąc; reszta ręcznie"
+      "refreshed": "Ręcznie"
     },
     "worldcover": {
       "name": "ESA WorldCover 2021",
@@ -1568,6 +1570,8 @@
     }
   },
   "trips": {
+    "loadingTrip": "Wczytywanie kursu",
+    "ownPage": "Kurs na osobnej stronie",
     "scheduledWindow": "Kursy zaplanowane {{from}} – {{to}}",
     "search": "Szukaj",
     "searchExample": "Autobus, brygada, linia lub kierunek",

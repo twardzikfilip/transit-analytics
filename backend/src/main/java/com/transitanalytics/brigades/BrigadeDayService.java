@@ -8,12 +8,14 @@ import com.transitanalytics.trips.TripAnomalies.Kind;
 import com.transitanalytics.trips.TripAnomalies.Outcome;
 import com.transitanalytics.data.Report;
 import com.transitanalytics.data.ScheduledTrip;
+import com.transitanalytics.data.StopPasses;
 import com.transitanalytics.zbiorkom.BialystokFeed;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -128,15 +130,45 @@ public class BrigadeDayService {
                 .orElse(part.stream().map(Report::usableDelay).filter(Objects::nonNull).findFirst().orElse(null));
         Integer endDelay = part.stream().map(Report::usableDelay).filter(Objects::nonNull)
                 .reduce((a, b) -> b).orElse(null);
-        Instant departure = startDelay == null ? part.get(0).time()
-                : trip.scheduledAt(trip.seqs()[from]).plusSeconds(startDelay);
-        Instant arrival = endDelay == null ? part.get(part.size() - 1).time()
-                : trip.scheduledAt(trip.seqs()[to]).plusSeconds(endDelay);
-        if (arrival.isBefore(departure)) {
-            arrival = departure;
-        }
+        // Up to its last report: the one arriving, when it got to the last stop (TripMatching.withoutLayover).
+        Instant arrival = part.get(part.size() - 1).time();
+        Instant departure = departure(trip, part, from, startDelay);
         return new BrigadeDto.ActualRun(part.get(0).vehicle(), from + 1, to + 1, trip.stops()[from], trip.stops()[to],
                 departure, arrival, startDelay, endDelay);
+    }
+
+    /**
+     * When a bus set off on its part: when it left the trip's first stop ({@link StopPasses}), or, first seen further
+     * on, its first report heading to stop {@code from}. By the reports, not by the timetable and the delay: the feed
+     * may measure the delay against another timetable than ours.
+     */
+    private static Instant departure(ScheduledTrip trip, List<Report> part, int from, Integer startDelay) {
+        List<Report> atFrom = part.stream().filter(r -> trip.index(r.nextSeq()) == from).toList();
+        if (from > 0) {
+            return atFrom.get(0).time();
+        }
+        double[][] places = trip.places();
+        StopPasses.Pass left = StopPasses.of(trip, part,
+                places == null ? null : StopPasses.metres(Arrays.asList(places)))[0];
+        if (left != null) {
+            return left.at();
+        }
+        // It left while it wasn't reporting: by its delay, but within the gap. Never seen leaving: it ran nothing.
+        Report waiting = atFrom.get(0);
+        Report gone = null;
+        for (Report r : part) {
+            if (trip.index(r.nextSeq()) == 0) {
+                waiting = r;
+            } else if (!r.time().isBefore(atFrom.get(0).time())) {
+                gone = r;
+                break;
+            }
+        }
+        if (gone == null) {
+            return part.get(part.size() - 1).time();
+        }
+        Instant due = startDelay == null ? gone.time() : trip.departure().plusSeconds(startDelay);
+        return due.isBefore(waiting.time()) ? waiting.time() : due.isAfter(gone.time()) ? gone.time() : due;
     }
 
     /**

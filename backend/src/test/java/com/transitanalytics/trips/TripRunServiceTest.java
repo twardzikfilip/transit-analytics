@@ -88,9 +88,9 @@ class TripRunServiceTest {
         assertThat(kmh[9]).isEqualTo(36);
         assertThat(kmh[11]).as("after a gap").isNull();
         assertThat(kmh[12]).as("a GPS jump").isNull();
-        assertThat(TripRunService.dwell(reports, segments, new double[] {53.1027, 23.15})).isEqualTo(40);
-        assertThat(TripRunService.dwell(reports, segments, new double[] {53.1009, 23.15})).as("went past").isZero();
-        assertThat(TripRunService.dwell(reports, segments, new double[] {53.2, 23.15})).as("never near").isNull();
+        assertThat(dwell(reports, segments, new double[] {53.1027, 23.15})).isEqualTo(40);
+        assertThat(dwell(reports, segments, new double[] {53.1009, 23.15})).as("went past").isZero();
+        assertThat(dwell(reports, segments, new double[] {53.2, 23.15})).as("never near").isNull();
     }
 
     @Test
@@ -99,35 +99,69 @@ class TripRunServiceTest {
         List<Report> halt = List.of(report(0, 53.1, 2, 0), report(10, 53.1009, 2, 0),
                 report(20, 53.101035, 3, 0), report(30, 53.101935, 3, 0));
         var segments = TripRunService.segments(halt);
-        assertThat(TripRunService.dwell(halt, segments, new double[] {53.10097, 23.15})).isEqualTo(10);
+        assertThat(dwell(halt, segments, new double[] {53.10097, 23.15})).isEqualTo(10);
         // 25 m in 10 s (9 km/h) near the stop: may have halted for a moment, or not.
         List<Report> crawl = List.of(report(0, 53.1, 2, 0), report(10, 53.1009, 2, 0),
                 report(20, 53.101125, 3, 0), report(30, 53.102025, 3, 0));
-        assertThat(TripRunService.dwell(crawl, TripRunService.segments(crawl), new double[] {53.10101, 23.15}))
+        assertThat(dwell(crawl, TripRunService.segments(crawl), new double[] {53.10101, 23.15}))
                 .isNull();
     }
 
     @Test
-    void tellsWhenTheBusPassedEachStop() {
+    void tellsWhenTheBusPassedEachStopBetweenItsReports() {
         // Heading to B from 06:00:30, to C from 06:03 (3 min late), then gone before D.
         List<Report> reports = List.of(report(30, 53.1, 2, 0), report(180, 53.103, 3, 180),
                 report(200, 53.103, 3, 180));
-        var run = new com.transitanalytics.dto.BrigadeDto.ActualRun("230", 1, 3, "A", "C", T0, T0.plusSeconds(300),
-                0, 180);
-        List<TripRunService.StopTime> stops = TripRunService.stopTimes(TRIP, reports, List.of(run));
+        List<TripRunDto.DetailStop> stops = TripBuilder.stops(TRIP, reports, reports, TripRunService.segments(reports));
         assertThat(stops).hasSize(5);
         assertThat(stops.get(1).scheduled()).isEqualTo(T0.plusSeconds(150));
-        assertThat(stops).extracting(TripRunService.StopTime::passed)
-                .containsExactly(T0.plusSeconds(30), T0.plusSeconds(180), null, null, null);
-        assertThat(stops.get(1).delay()).isEqualTo(180);
-        // A run to the last stop: it got there on arrival.
-        var full = new com.transitanalytics.dto.BrigadeDto.ActualRun("230", 1, 5, "A", "Kościelna", T0,
-                T0.plusSeconds(700), 0, 100);
-        assertThat(TripRunService.stopTimes(TRIP, reports, List.of(full)).get(4))
-                .satisfies(s -> {
-                    assertThat(s.passed()).isEqualTo(T0.plusSeconds(700));
-                    assertThat(s.delay()).isEqualTo(100);
-                });
+        // B was passed between the reports at 06:00:30 and 06:03, half way; A before the first report: not seen.
+        assertThat(stops).extracting(TripRunDto.DetailStop::passed)
+                .containsExactly(null, T0.plusSeconds(105), null, null, null);
+        assertThat(stops.get(1).delay()).as("the reports' delays in proportion").isEqualTo(90);
+        // Heading to the last stop: it got there once seen within 150 m of it, not while still 330 m away.
+        List<Report> away = List.of(report(500, 53.106, 5, 100), report(510, 53.109, 5, 100));
+        assertThat(last(away)).satisfies(stop -> {
+            assertThat(stop.passed()).isNull();
+            assertThat(stop.delay()).isNull();
+        });
+        List<Report> there = List.of(report(500, 53.106, 5, 100), report(510, 53.109, 5, 100),
+                report(520, 53.111, 5, 110));
+        assertThat(last(there)).satisfies(stop -> {
+            assertThat(stop.passed()).isEqualTo(T0.plusSeconds(520));
+            assertThat(stop.delay()).isEqualTo(110);
+        });
+    }
+
+    private static TripRunDto.DetailStop last(List<Report> reports) {
+        return TripBuilder.stops(TRIP, reports, reports, TripRunService.segments(reports)).get(4);
+    }
+
+    /** How long the bus halted at a trip's only stop with a place. */
+    private static Integer dwell(List<Report> reports, List<TripRunService.Segment> segments, double[] place) {
+        return TripRunService.dwells(withPlaces(place), reports, segments)[0];
+    }
+
+    private static ScheduledTrip withPlaces(double[]... places) {
+        int n = places.length;
+        int[] seqs = java.util.stream.IntStream.rangeClosed(1, n).toArray();
+        return new ScheduledTrip("t", "103", "103-05", "Choroszcz", T0, T0.plusSeconds(600), seqs, new String[n],
+                new int[n], null, places[n - 1], places, 0);
+    }
+
+    @Test
+    void countsAHaltAtOneStopOnly() {
+        // Halts for 20 s at 53.1, with another stop 33 m on.
+        List<Report> halt = List.of(report(0, 53.1, 1, 0), report(10, 53.1, 1, 0), report(20, 53.1, 1, 0));
+        var segments = TripRunService.segments(halt);
+        double[] here = {53.1, 23.15};
+        assertThat(TripRunService.dwells(withPlaces(here, new double[] {53.1003, 23.15}), halt, segments))
+                .as("the nearest").containsExactly(20, null);
+        // The same stop at the start and the end of a loop: where the bus was on its way to.
+        double[] far = {53.2, 23.15};
+        assertThat(TripRunService.dwells(withPlaces(here, far, here), halt, segments)).containsExactly(20, null, null);
+        List<Report> end = List.of(report(0, 53.1, 3, 0), report(10, 53.1, 3, 0), report(20, 53.1, 3, 0));
+        assertThat(TripRunService.dwells(withPlaces(here, far, here), end, segments)).containsExactly(null, null, 20);
     }
 
     @Test
