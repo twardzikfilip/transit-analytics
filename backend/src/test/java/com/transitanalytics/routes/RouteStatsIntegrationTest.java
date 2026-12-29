@@ -98,7 +98,7 @@ class RouteStatsIntegrationTest {
         var at = LocalDateTime.of(day, LocalTime.parse(time)).atZone(ZONE).toOffsetDateTime();
         jdbc.update("""
                 INSERT INTO position_sample (observed_at, vehicle_id, route_name, brigade, latitude, longitude,
-                                             delay_seconds)
-                VALUES (?, ?, 'IT-D1', 'IT-D1-01', 53.1, 23.1, ?)""", at, bus, delay);
+                                             delay_seconds, next_stop_sequence)
+                VALUES (?, ?, 'IT-D1', 'IT-D1-01', 53.1, 23.1, ?, 2)""", at, bus, delay);
     }
 }

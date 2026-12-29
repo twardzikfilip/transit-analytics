@@ -1,5 +1,6 @@
 package com.transitanalytics.recording;
 
+import com.transitanalytics.data.Reports;
 import com.transitanalytics.common.RecentCache;
 import com.transitanalytics.common.ServiceDayCache;
 import com.transitanalytics.common.WarmUp;
@@ -169,9 +170,9 @@ public class PositionHistoryService {
             JdbcTemplate streaming = new JdbcTemplate(jdbc.getDataSource());
             streaming.setFetchSize(10_000);
             streaming.query("""
-                    SELECT coalesce(fetched_at, observed_at) AS poll, observed_at, vehicle_id, delay_seconds
+                    SELECT coalesce(fetched_at, observed_at) AS poll, observed_at, vehicle_id, %s AS delay_seconds
                     FROM position_sample
-                    WHERE %s""".formatted(windowCondition("", filter)),
+                    WHERE %s""".formatted(Reports.delaySql(""), windowCondition("", filter)),
                     (org.springframework.jdbc.core.RowCallbackHandler) rs -> reports.add(new FleetPolls.Report(
                             rs.getTimestamp("poll").getTime(), rs.getTimestamp("observed_at").getTime(),
                             rs.getLong("vehicle_id"), (Integer) rs.getObject("delay_seconds", Integer.class))),
@@ -206,7 +207,7 @@ public class PositionHistoryService {
         jdbc.query("""
                 SELECT %s AS band, count(DISTINCT vehicle_id) AS vehicles, count(*) AS reports
                 FROM position_sample
-                WHERE %s AND delay_seconds IS NOT NULL
+                WHERE %s AND delay_seconds IS NOT NULL AND next_stop_sequence IS NOT NULL
                 GROUP BY band""".formatted(band, windowCondition("", filter)),
                 rs -> {
                     int i = rs.getInt("band");
@@ -244,11 +245,12 @@ public class PositionHistoryService {
         // The mean delay leaves out outliers (feed errors), as the route pages do.
         List<PositionHistoryDto.RouteActivity> routes = jdbc.query("""
                 SELECT route_name, count(*) AS samples,
-                       avg(delay_seconds) FILTER (WHERE abs(delay_seconds) <= %2$d) AS mean_delay,
-                       count(delay_seconds) FILTER (WHERE abs(delay_seconds) <= %2$d) AS delay_samples
+                       avg(%3$s) FILTER (WHERE abs(delay_seconds) <= %2$d) AS mean_delay,
+                       count(%3$s) FILTER (WHERE abs(delay_seconds) <= %2$d) AS delay_samples
                 FROM position_sample
                 WHERE %1$s AND route_name IS NOT NULL
-                GROUP BY route_name""".formatted(windowCondition("", filter), DelayOutliers.THRESHOLD_SECONDS),
+                GROUP BY route_name""".formatted(windowCondition("", filter), DelayOutliers.THRESHOLD_SECONDS,
+                        Reports.delaySql("")),
                 (rs, i) -> new PositionHistoryDto.RouteActivity(rs.getString("route_name"), rs.getLong("samples"),
                         rs.getObject("mean_delay") == null ? null : Math.round(rs.getDouble("mean_delay")),
                         rs.getLong("delay_samples")),

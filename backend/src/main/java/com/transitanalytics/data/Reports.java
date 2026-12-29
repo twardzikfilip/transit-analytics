@@ -12,8 +12,10 @@ import java.time.Clock;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.Collection;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.function.Consumer;
 
@@ -37,10 +39,27 @@ public class Reports {
     public static final String BRIGADE_SQL = "coalesce(lb.brigade, p.brigade)";
 
     /**
+     * A feed told nothing of its buses' trips in a minute with at least this many reports (a couple of buses'), most of
+     * them without a next stop ({@link #silentMinutes}).
+     */
+    static final int SILENT_REPORTS = 10;
+
+    /**
      * Two consecutive reports of a bus further apart than this aren't a pair: the time between is missing data. The
      * features that need a closer pair (hotspots, bus lanes) ask for it on top.
      */
     public static final Duration PAIR_GAP = Duration.ofMinutes(3);
+
+    /**
+     * SQL: a recorded position's delay; null without a next stop. The feed doesn't know the bus's trip then, and gives
+     * 0, which would read as on time.
+     *
+     * @param alias of {@code position_sample}; empty: none
+     */
+    public static String delaySql(String alias) {
+        String p = alias.isEmpty() ? "" : alias + ".";
+        return "CASE WHEN %1$snext_stop_sequence IS NOT NULL THEN %1$sdelay_seconds END".formatted(p);
+    }
 
     private final JdbcTemplate jdbc;
     private final JdbcTemplate streaming;
@@ -54,7 +73,8 @@ public class Reports {
         this.streaming.setFetchSize(10_000);
         this.transaction = new TransactionTemplate(new DataSourceTransactionManager(jdbc.getDataSource()));
         this.transaction.setReadOnly(true);
-        this.recent = new RecentReports(clock, this::read, this::readMinutes, ServiceDayCache.positionCount(jdbc));
+        this.recent = new RecentReports(clock, this::read, this::readMinutes, this::readSilent,
+                ServiceDayCache.positionCount(jdbc));
     }
 
     /** Reports on the timetable's routes in {@code [from, to)}, by vehicle and time. */
@@ -85,6 +105,15 @@ public class Reports {
         return recent.read(from, to, () -> recent.minutes(from, to)).orElseGet(() -> readMinutes(from, to));
     }
 
+    /**
+     * The minutes (epoch / 60) in {@code [from, to)} when a timetable's buses reported, but most without what trip they
+     * were on (no brigade, headsign or next stop), by feed: nothing can be told of its trips then. The live feed did
+     * this for BKM all of 24 December 2026.
+     */
+    public Map<String, Set<Long>> silentMinutes(Instant from, Instant to) {
+        return recent.read(from, to, () -> recent.silentMinutes(from, to)).orElseGet(() -> readSilent(from, to));
+    }
+
     /** The brigades a bus (by number) reported in {@code [from, to)}, as the timetable names them. */
     public Set<String> brigadesOf(String bus, Instant from, Instant to) {
         return new HashSet<>(jdbc.queryForList("""
@@ -112,11 +141,11 @@ public class Reports {
     public void pairs(Instant from, Instant to, Consumer<ReportPair> each) {
         transaction.executeWithoutResult(status -> streaming.query("""
                 WITH r AS (
-                    SELECT vehicle_id, observed_at AS t, route_name, brigade, headsign, delay_seconds,
+                    SELECT vehicle_id, observed_at AS t, route_name, brigade, headsign, %s AS delay_seconds,
                            next_stop_sequence, next_stop_name, latitude, longitude, bearing,
                            lead(observed_at) OVER w AS n_t, lead(route_name) OVER w AS n_route,
                            lead(brigade) OVER w AS n_brigade, lead(headsign) OVER w AS n_headsign,
-                           lead(delay_seconds) OVER w AS n_delay, lead(next_stop_sequence) OVER w AS n_seq,
+                           lead(%s) OVER w AS n_delay, lead(next_stop_sequence) OVER w AS n_seq,
                            lead(latitude) OVER w AS n_lat, lead(longitude) OVER w AS n_lon
                     FROM position_sample
                     WHERE observed_at >= ? AND observed_at < ? AND route_name <> ''
@@ -130,7 +159,7 @@ public class Reports {
                             ON nlb.agency = v.agency AND nlb.line = r.route_name AND nlb.live_brigade = r.n_brigade
                 WHERE r.n_route = r.route_name AND r.n_t > r.t AND r.n_t - r.t <= interval '%d seconds'
                   AND r.route_name IN (SELECT gtfs_id FROM route)
-                ORDER BY r.vehicle_id, r.t""".formatted(PAIR_GAP.toSeconds()),
+                ORDER BY r.vehicle_id, r.t""".formatted(delaySql(""), delaySql(""), PAIR_GAP.toSeconds()),
                 (RowCallbackHandler) rs -> {
                     long vehicle = rs.getLong("vehicle_id");
                     String number = rs.getString("vehicle_number");
@@ -169,6 +198,20 @@ public class Reports {
                 WHERE observed_at >= ? AND observed_at < ?""", Long.class, Timestamp.from(from), Timestamp.from(to)));
     }
 
+    private Map<String, Set<Long>> readSilent(Instant from, Instant to) {
+        Map<String, Set<Long>> silent = new HashMap<>();
+        jdbc.query("""
+                SELECT r.feed, floor(extract(epoch FROM p.observed_at) / 60)::bigint AS minute
+                FROM position_sample p JOIN route r ON r.gtfs_id = p.route_name
+                WHERE p.observed_at >= ? AND p.observed_at < ?
+                GROUP BY 1, 2
+                HAVING count(*) >= ? AND count(p.next_stop_sequence) * 2 < count(*)""",
+                rs -> {
+                    silent.computeIfAbsent(rs.getString("feed"), k -> new HashSet<>()).add(rs.getLong("minute"));
+                }, Timestamp.from(from), Timestamp.from(to), SILENT_REPORTS);
+        return silent;
+    }
+
     /**
      * Reports on the timetable's routes in a time window (the first two arguments), meeting a condition, by vehicle
      * and time.
@@ -179,11 +222,11 @@ public class Reports {
         // Filtering on observed_at alone (the hypertable's time column) gives the planner good estimates.
         return jdbc.query("""
                 SELECT p.vehicle_id, v.vehicle_number, p.observed_at, p.route_name, %s AS brigade, p.headsign,
-                       p.delay_seconds, p.next_stop_sequence, p.latitude, p.longitude
+                       %s AS delay_seconds, p.next_stop_sequence, p.latitude, p.longitude
                 FROM %s
                 WHERE p.observed_at >= ? AND p.observed_at < ? AND p.route_name IN (SELECT gtfs_id FROM route)
                   AND %s
-                ORDER BY p.vehicle_id, p.observed_at""".formatted(brigade, REPORTS_FROM, condition),
+                ORDER BY p.vehicle_id, p.observed_at""".formatted(brigade, delaySql("p"), REPORTS_FROM, condition),
                 (rs, i) -> new Report(rs.getLong("vehicle_id"), rs.getString("vehicle_number"),
                         rs.getTimestamp("observed_at").toInstant(), rs.getString("route_name"),
                         rs.getString("brigade"), rs.getString("headsign"),

@@ -235,7 +235,7 @@ public class RecordedTrips {
             List<ScheduledTrip> trips = dayTrips.of(day, null).current();
             List<Report> read = trips.isEmpty() ? List.of()
                     : reports.of(ServiceDay.start(day), TripAnomalyService.reportsEnd(day, trips));
-            List<Outcome> outcomes = anomalies.judgeDay(trips, read, clock.instant());
+            List<Outcome> outcomes = anomalies.judgeDay(day, trips, read, clock.instant());
             TripBuilder.Day matched = new TripBuilder.Day(day, trips, read, outcomes);
             Map<String, List<double[]>> byShape = busShapes();
             List<RecordedTrip> built = trips.stream().map(t -> matched.record(t, byShape.get(t.shapeId()))).toList();

@@ -1,5 +1,6 @@
 package com.transitanalytics.routes;
 
+import com.transitanalytics.data.Reports;
 import com.transitanalytics.buslanes.BusLaneMatcher;
 import com.transitanalytics.buslanes.BusLanes;
 import com.transitanalytics.classification.OperatorProperties;
@@ -350,7 +351,7 @@ public class RouteDetailService {
                     variants, trips, groupRuns));
         }
         List<RouteDetailDto.DelaySlot> delays = delaySlots("""
-                p.delay_seconds <= %d AND coalesce(p.next_stop_sequence, 1) > 0 AND %s"""
+                p.delay_seconds <= %d AND p.next_stop_sequence > 0 AND %s"""
                 .formatted(DelayOutliers.THRESHOLD_SECONDS, ofRoute),
                 route.gtfsId(), liveAgency(route));
 
@@ -362,13 +363,16 @@ public class RouteDetailService {
                 vehicles(route.gtfsId(), liveAgency(route)));
     }
 
-    /** The average delay in each quarter of an hour of the service day, of the reports matching {@code where}. */
+    /**
+     * The average delay in each quarter of an hour of the service day, of the reports matching {@code where} that
+     * have one ({@link Reports#delaySql}).
+     */
     private List<RouteDetailDto.DelaySlot> delaySlots(String where, Object... args) {
         return jdbc.query("""
                 SELECT (extract(epoch FROM %s::time)::int / 900) * 15 + %d * 60 AS minute,
                        avg(p.delay_seconds) AS delay, count(*) AS samples
                 FROM position_sample p
-                WHERE p.delay_seconds IS NOT NULL AND %s
+                WHERE p.delay_seconds IS NOT NULL AND p.next_stop_sequence IS NOT NULL AND %s
                 GROUP BY 1 ORDER BY 1""".formatted(ServiceDay.serviceTimeSql("p.observed_at"), DAY_START_HOUR, where),
                 (rs, i) -> new RouteDetailDto.DelaySlot(rs.getInt("minute"),
                         TimetableMath.round(rs.getDouble("delay"), 0), rs.getLong("samples")),

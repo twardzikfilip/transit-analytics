@@ -726,7 +726,7 @@
     "showFirst": "Show the first {{n}}",
     "showAll": "Show all {{n}}",
     "how": "How this is measured",
-    "how1": "<strong>Bus lanes</strong> are every street section OpenStreetMap tags with a lane for buses (busway, bus:lanes, psv:lanes, lanes:bus), fetched again every month. Length counts each direction's lane. Bus bays and terminus loops aren't lanes and are left out.",
+    "how1": "<strong>Bus lanes</strong> are every street section OpenStreetMap tags with a lane for buses (busway, bus:lanes, psv:lanes, lanes:bus). Length counts each direction's lane. Bus bays and terminus loops aren't lanes and are left out.",
     "how2": "<strong>On a bus lane:</strong> each pair of consecutive position reports of a bus (5–90 s apart) counts where its middle is: on a lane when within 15 m of one and heading its way (within 45°). Within 30 m of a lane running the opposite way, it is on the same street the other way.",
     "how3": "<strong>Speed</strong> is the distance driven over the time taken, stops and waits included, as passengers ride it. Layovers at termini, gaps over 90 s and GPS jumps are left out; only the timetable's lines inside the city count.",
     "how4": "<strong>Delay change</strong> is how the delay the feed reports changed between the two reports, within one trip, per km driven: positive means buses fell further behind the timetable there, negative that they made up time (timetables allow for traffic, so buses often make up time on open roads).",
@@ -974,7 +974,7 @@
       "name": "OpenStreetMap",
       "gives": "Base map; city border, districts, woods, nearby villages, bus lanes and depot outlines (via Overpass).",
       "usedOn": "All maps, Network coverage, Bus lanes, line classes",
-      "refreshed": "Bus lanes monthly; the rest by hand"
+      "refreshed": "By hand"
     },
     "worldcover": {
       "name": "ESA WorldCover 2021",

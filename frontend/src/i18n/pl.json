@@ -750,7 +750,7 @@
     "showFirst": "Pokaż pierwsze {{n}}",
     "showAll": "Pokaż wszystkie ({{n}})",
     "how": "Jak to jest mierzone",
-    "how1": "<strong>Buspasy</strong> to każdy odcinek ulicy, który OpenStreetMap oznacza pasem dla autobusów (busway, bus:lanes, psv:lanes, lanes:bus), pobierany co miesiąc. Długość liczy pas w każdym kierunku. Zatoki autobusowe i pętle nie są buspasami i są pomijane.",
+    "how1": "<strong>Buspasy</strong> to każdy odcinek ulicy, który OpenStreetMap oznacza pasem dla autobusów (busway, bus:lanes, psv:lanes, lanes:bus). Długość liczy pas w każdym kierunku. Zatoki autobusowe i pętle nie są buspasami i są pomijane.",
     "how2": "<strong>Na buspasie:</strong> każda para kolejnych odczytów pozycji autobusu (odstęp 5–90 s) liczy się tam, gdzie wypada jej środek: na buspasie, gdy jest do 15 m od niego i jedzie w jego kierunku (do 45°). Do 30 m od buspasa w przeciwnym kierunku liczy się jako ta sama ulica w drugą stronę.",
     "how3": "<strong>Prędkość</strong> to przejechany dystans podzielony przez czas, z przystankami i postojami, tak jak jadą pasażerowie. Postoje na pętlach, przerwy ponad 90 s i skoki GPS są pomijane; liczą się tylko linie z rozkładu w granicach miasta.",
     "how4": "<strong>Zmiana opóźnienia</strong> to zmiana opóźnienia podawanego przez źródło danych między dwoma odczytami, w ramach jednego kursu, na przejechany km: dodatnia oznacza, że autobusy bardziej odstawały od rozkładu, ujemna, że odrabiały czas (rozkłady uwzględniają ruch, więc na wolnej drodze autobusy często odrabiają czas).",
@@ -1000,7 +1000,7 @@
       "name": "OpenStreetMap",
       "gives": "Mapa podkładowa; granica miasta, osiedla, lasy, okoliczne wsie, buspasy i obrysy zajezdni (przez Overpass).",
       "usedOn": "Wszystkie mapy, Pokrycie siecią, Buspasy, klasy linii",
-      "refreshed": "Buspasy co miesiąc; reszta ręcznie"
+      "refreshed": "Ręcznie"
     },
     "worldcover": {
       "name": "ESA WorldCover 2021",

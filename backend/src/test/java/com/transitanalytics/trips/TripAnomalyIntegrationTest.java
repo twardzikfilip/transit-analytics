@@ -7,6 +7,8 @@ import com.transitanalytics.dto.TripAnomalyDto;
 import com.transitanalytics.recording.PositionSampleWriter;
 import com.transitanalytics.timetable.ServiceDay;
 import com.transitanalytics.zbiorkom.FeedPosition;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -38,16 +40,19 @@ class TripAnomalyIntegrationTest {
     @Autowired
     JdbcTemplate jdbc;
 
+    /** The service keeps the day it judged; other tests, sharing it, use the same day. */
+    @BeforeEach
+    @AfterEach
+    void forgetOutcomes() {
+        anomalies.forgetOutcomes();
+    }
+
     @Test
     void judgesTheDaysTripsFromTheDatabase() {
         var timetable = new TimetableFixture(jdbc, "IT_TA");
         long route = timetable.route("IT-TA", "IT-TA");
         timetable.shape("IT-TA-S");
-        for (int i = 1; i <= 4; i++) {
-            double at = 53.10 + (i - 1) * 0.02;
-            jdbc.update("INSERT INTO stop (gtfs_id, code, name, latitude, longitude) VALUES (?, ?, ?, ?, ?)",
-                    "IT-TA" + i, "IT-TA" + i, "IT-TA " + i + " (99" + i + ")", at, 23.10 + (i - 1) * 0.02);
-        }
+        stops();
         timetable.trip(route, "ITA-01_IT_TA_1", 0, "IT-TA 4", "IT-TA-S", "07:00", 6, "IT-TA1", "IT-TA2", "IT-TA3",
                 "IT-TA4");
         timetable.trip(route, "ITA-01_IT_TA_2", 0, "IT-TA 4", "IT-TA-S", "07:30", 6, "IT-TA1", "IT-TA2", "IT-TA3",
@@ -95,6 +100,14 @@ class TripAnomalyIntegrationTest {
                 .isEqualTo(1);
     }
 
+    private void stops() {
+        for (int i = 1; i <= 4; i++) {
+            double at = 53.10 + (i - 1) * 0.02;
+            jdbc.update("INSERT INTO stop (gtfs_id, code, name, latitude, longitude) VALUES (?, ?, ?, ?, ?)",
+                    "IT-TA" + i, "IT-TA" + i, "IT-TA " + i + " (99" + i + ")", at, 23.10 + (i - 1) * 0.02);
+        }
+    }
+
     private long vehicle(String number) {
         return jdbc.queryForObject(
                 "INSERT INTO vehicle (vehicle_number, type, agency) VALUES (?, 'BUS', 'BKM') RETURNING id",
@@ -123,5 +136,35 @@ class TripAnomalyIntegrationTest {
         writer.write(List.of(new FeedPosition(vehicle, "x", "BUS", "BKM", null, "IT-TA", null, brigade, "IT-TA 4",
                 lat, lon, 0.0, 0L, t, List.of(new FeedPosition.UpcomingStop(nextStop, "IT-TA " + nextStop, null,
                 null)))), t);
+    }
+
+    @Test
+    void aFeedWithoutTripsLeavesThemNotRecorded() {
+        var timetable = new TimetableFixture(jdbc, "IT_TA");
+        long route = timetable.route("IT-TA", "IT-TA");
+        timetable.shape("IT-TA-S");
+        stops();
+        timetable.trip(route, "ITA-01_IT_TA_1", 0, "IT-TA 4", "IT-TA-S", "07:00", 6, "IT-TA1", "IT-TA2");
+        timetable.trip(route, "ITA-02_IT_TA_1", 0, "IT-TA 4", "IT-TA-S", "09:00", 6, "IT-TA1", "IT-TA2");
+        long a = vehicle("IT-TA-A");
+        long b = vehicle("IT-TA-B");
+        // Two buses all morning; until 08:00 the feed gives neither's trip, only a delay of 0.
+        for (Instant t = local("06:00:00"); t.isBefore(local("10:00:00")); t = t.plusSeconds(10)) {
+            for (long bus : List.of(a, b)) {
+                if (t.isBefore(local("08:00:00"))) {
+                    writer.write(List.of(new FeedPosition(bus, "x", "BUS", "BKM", null, "IT-TA", null, "", null, 53.1,
+                            23.1, 0.0, 0L, t, List.of())), t);
+                } else {
+                    report(bus, "ITA-99", t, 1, 53.10, 23.10);
+                }
+            }
+        }
+        // Then the feed is all right again: 09:00 is run and seen.
+        drive(vehicle("IT-TA-C"), "ITA-02", "08:59:40", 0, 1, 2, 2, 2);
+
+        TripAnomalyDto.Report report = anomalies.report(local("06:00:00"), local("11:00:00"), local("11:00:00"));
+
+        assertThat(report.summary().notRecorded()).as("07:00, while the feed gave no trips").isEqualTo(1);
+        assertThat(report.trips()).extracting(TripAnomalyDto.Trip::tripId).doesNotContain("ITA-01_IT_TA_1");
     }
 }
