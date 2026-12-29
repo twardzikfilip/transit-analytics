@@ -15,6 +15,8 @@ import org.springframework.transaction.support.TransactionTemplate;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.json.JsonMapper;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
@@ -37,6 +39,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.IntStream;
 
 /** Recorded trips ({@code recorded_trip}, {@code recorded_trip_shape}, {@code recorded_trip_day}): read and written. */
 @Repository
@@ -135,16 +138,55 @@ public class RecordedTripStore {
                 Date.valueOf(day)));
     }
 
-    /** When a feed's kept trips of a day were due to leave, by key. */
-    public Map<String, Instant> departures(LocalDate day, String feed) {
-        Map<String, Instant> departures = new HashMap<>();
+    /** A feed's kept trips of a day as they were scheduled ({@link #schedule(ScheduledTrip)}), by key. */
+    public Map<String, String> schedules(LocalDate day, String feed) {
+        Map<String, String> schedules = new HashMap<>();
         if (enabled) {
-            jdbc.query("SELECT " + KEY + ", departure FROM recorded_trip WHERE service_day = ? AND feed = ?",
+            jdbc.query("SELECT " + KEY + """
+                    , arrival, (SELECT string_agg(concat_ws(' ', s->>'scheduled', round((s->>'lat')::numeric, 4),
+                                                  round((s->>'lon')::numeric, 4)), ',' ORDER BY i)
+                                FROM jsonb_array_elements(stops) WITH ORDINALITY AS e(s, i))
+                    FROM recorded_trip WHERE service_day = ? AND feed = ?""",
                     rs -> {
-                        departures.put(rs.getString(1), rs.getTimestamp(2).toInstant());
+                        schedules.put(rs.getString(1), rs.getTimestamp(2).toInstant() + "|" + rs.getString(3));
                     }, Date.valueOf(day), feed);
         }
-        return departures;
+        return schedules;
+    }
+
+    /**
+     * A trip's arrival and its stops' times and places (to about 10 m): the same text for the same schedule. Without the
+     * stops' names: a feed may rename a stop that other feeds' trips share.
+     */
+    static String schedule(ScheduledTrip trip) {
+        return trip.arrival() + "|" + IntStream.range(0, trip.size())
+                .mapToObj(i -> trip.departure().plusSeconds(trip.offsets()[i]) + " " + degrees(trip, i, 0) + " "
+                        + degrees(trip, i, 1))
+                .collect(Collectors.joining(","));
+    }
+
+    private static String degrees(ScheduledTrip trip, int stop, int axis) {
+        double value = trip.places() == null ? 0 : trip.places()[stop][axis];
+        return BigDecimal.valueOf(value).setScale(4, RoundingMode.HALF_UP).toPlainString();
+    }
+
+    /** The feeds whose last import the kept trips weren't compared with yet, with when that import was. */
+    public Map<String, Timestamp> notCompared() {
+        Map<String, Timestamp> feeds = new HashMap<>();
+        if (enabled) {
+            jdbc.query("""
+                    SELECT feed, imported_at FROM gtfs_feed_import
+                    WHERE trips_compared_at IS DISTINCT FROM imported_at""",
+                    rs -> {
+                        feeds.put(rs.getString(1), rs.getTimestamp(2));
+                    });
+        }
+        return feeds;
+    }
+
+    /** Remembers that the kept trips were compared with a feed's import. */
+    public void compared(String feed, Timestamp importedAt) {
+        jdbc.update("UPDATE gtfs_feed_import SET trips_compared_at = ? WHERE feed = ?", importedAt, feed);
     }
 
     /** Some feeds' kept trips of a day as they were scheduled, with only their last stop; of one brigade (null: all). */

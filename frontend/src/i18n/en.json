@@ -86,7 +86,7 @@
     "versionRecorder": "Recorder",
     "versionUnknown": "unknown (it doesn't answer, or is older than versions)",
     "gtfsTitle": "Timetable data (GTFS)",
-    "gtfsIntro": "Downloads a feed's current timetable and replaces what it loaded before with it: routes, stops, trips and stop times. Each feed is imported again every night. A download that is the same as the last import is not imported again. An import takes up to half a minute; the old timetable stays available until the new one is loaded.",
+    "gtfsIntro": "Downloads a feed's current timetable and replaces what it loaded before with it: routes, stops, trips and stop times. Each feed is imported again every day: the city's during the day, once the past days' trips are recorded, the others at night. A download that is the same as the last import is not imported again. An import can take a few minutes; the old timetable stays available until the new one is loaded.",
     "import": "Import",
     "importing": "Importing…",
     "unchanged": "{{feed}}: the feed is the same as imported {{when}}, so nothing was imported.",

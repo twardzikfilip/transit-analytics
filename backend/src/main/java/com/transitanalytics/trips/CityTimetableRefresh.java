@@ -45,6 +45,8 @@ public class CityTimetableRefresh {
         if (readOnly || today.equals(checked)) {
             return;
         }
+        // Positions may have been added to a built day since: it waits to be built again too.
+        recorded.forgetChanged();
         int waiting = recorded.waiting();
         if (waiting > 0) {
             log.warn("The city's timetable isn't looked for yet: the trips of {} days are still to be recorded", waiting);

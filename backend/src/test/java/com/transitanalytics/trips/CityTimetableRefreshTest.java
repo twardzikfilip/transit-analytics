@@ -55,6 +55,9 @@ class CityTimetableRefreshTest {
         when(recorded.waiting()).thenReturn(3, 0);
         refresh.refresh();
         verifyNoInteractions(feeds);
+        var inOrder = org.mockito.Mockito.inOrder(recorded);
+        inOrder.verify(recorded).forgetChanged();
+        inOrder.verify(recorded).waiting();
         refresh.refresh();
         verify(feeds).importFeed("bialystok", TODAY);
     }

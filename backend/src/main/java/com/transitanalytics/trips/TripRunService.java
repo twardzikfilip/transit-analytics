@@ -10,9 +10,11 @@ import com.transitanalytics.common.ReportWindow;
 import com.transitanalytics.dto.BrigadeDto;
 import com.transitanalytics.dto.TripRunDto;
 import com.transitanalytics.geo.Geo;
+import com.transitanalytics.gtfs.GtfsImported;
 import com.transitanalytics.timetable.ServiceDay;
 import com.transitanalytics.data.Report;
 import com.transitanalytics.data.ScheduledTrip;
+import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Service;
 
 import java.time.Clock;
@@ -31,6 +33,7 @@ import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
+import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
 
 import static com.transitanalytics.timetable.TimetableMath.ROUTE_ORDER;
@@ -63,7 +66,9 @@ public class TripRunService {
     private final RecordedTripStore recorded;
     private final Clock clock;
     /** Each service day's scheduled trips: the timetable changes only on an import. */
-    private final RecentCache<LocalDate, DayTrips.Trips> dayTrips;
+    private final RecentCache<ListedDay, DayTrips.Trips> dayTrips;
+    /** Counts the imports: days listed before one aren't used after it. */
+    private final AtomicLong imports = new AtomicLong();
     private final DayTrips tripsOfDay;
 
     public TripRunService(Timetables timetables, Reports reports, Shapes shapes, TripAnomalyService anomalies,
@@ -76,6 +81,15 @@ public class TripRunService {
         this.clock = clock;
         this.tripsOfDay = new DayTrips(timetables, recorded);
         this.dayTrips = new RecentCache<>(clock, Duration.ofMinutes(10), 4);
+    }
+
+    /** A day's trips as of an import. */
+    private record ListedDay(LocalDate day, long imports) {
+    }
+
+    @EventListener
+    public void afterImport(GtfsImported imported) {
+        imports.incrementAndGet();
     }
 
     /**
@@ -95,7 +109,7 @@ public class TripRunService {
         for (LocalDate day = ServiceDay.serviceDay(from).minusDays(1); !day.isAfter(ServiceDay.serviceDay(to));
              day = day.plusDays(1)) {
             LocalDate d = day;
-            days.put(day, dayTrips.get(day, () -> tripsOfDay.of(d, null)));
+            days.put(day, dayTrips.get(new ListedDay(day, imports.get()), () -> tripsOfDay.of(d, null)));
         }
         // Trips of the brigades the bus ran then are candidates: whether it ran them shows once they are matched.
         Set<String> busBrigades = query == null ? Set.of()
