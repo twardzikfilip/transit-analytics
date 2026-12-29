@@ -1,6 +1,5 @@
 package com.transitanalytics.hotspots;
 
-import com.transitanalytics.data.Report;
 import com.transitanalytics.data.ReportPair;
 import com.transitanalytics.data.Reports;
 import com.transitanalytics.common.DaySummaries;
