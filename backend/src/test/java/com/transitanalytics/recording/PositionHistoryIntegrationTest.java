@@ -162,6 +162,25 @@ class PositionHistoryIntegrationTest {
 
     private static FeedPosition position(long vehicleId, String time, String route, Long delay) {
         return new FeedPosition(vehicleId, "x", "BUS", "BKM", null, route, null, "IT-01", "Test", 53.13, 23.16,
-                90.0, delay, Instant.parse("2099-01-01T" + time + "Z"), List.of());
+                90.0, delay, Instant.parse("2099-01-01T" + time + "Z"),
+                List.of(new FeedPosition.UpcomingStop(2, "Test", null, null)));
+    }
+
+    @Test
+    void aPositionWithoutANextStopHasNoDelay() {
+        long a = vehicle("IT-D1");
+        long b = vehicle("IT-D2");
+        // The feed doesn't know b's trip: no brigade, headsign or stop, and a delay of 0.
+        poll("10:00:00", position(a, "10:00:00", "IT-10", 300L),
+                new FeedPosition(b, "x", "BUS", "BKM", null, "IT-10", null, "", null, 53.1, 23.1, 0.0, 0L,
+                        Instant.parse("2099-01-01T10:00:00Z"), List.of()));
+
+        PositionHistoryDto.FleetSeries fleet = history.fleet(FROM, TO, PositionFilter.of(null, "BKM"));
+        assertThat(fleet.summary().vehicles()).as("still a bus in service").isEqualTo(2);
+        assertThat(fleet.points().get(0).meanDelaySeconds()).isEqualTo(300.0);
+        assertThat(history.routes(FROM, TO, List.of("BKM"))).singleElement()
+                .satisfies(r -> assertThat(r.meanDelaySeconds() + " of " + r.delaySamples()).isEqualTo("300 of 1"));
+        assertThat(history.delays(FROM, TO, PositionFilter.of(null, "BKM")))
+                .extracting(PositionHistoryDto.DelayBand::reports).containsExactly(0L, 0L, 1L, 0L);
     }
 }

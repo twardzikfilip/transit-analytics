@@ -225,8 +225,8 @@ class RouteDetailIntegrationTest {
             var at = LocalDateTime.of(DAY, java.time.LocalTime.parse(time)).atZone(ZoneId.of("Europe/Warsaw"));
             jdbc.update("""
                     INSERT INTO position_sample (observed_at, vehicle_id, route_name, brigade, latitude, longitude,
-                                                 delay_seconds)
-                    VALUES (?, ?, '700', '700-01', 53.1, 23.1, 120)""", at.toOffsetDateTime(), bus);
+                                                 delay_seconds, next_stop_sequence)
+                    VALUES (?, ?, '700', '700-01', 53.1, 23.1, 120, 2)""", at.toOffsetDateTime(), bus);
         }
         // A service of its own, so the feed's routes are read now, not from another test's cache.
         var service = new RouteDetailService(jdbc, routes, timetables, subtypes, java.time.Clock.systemUTC(),

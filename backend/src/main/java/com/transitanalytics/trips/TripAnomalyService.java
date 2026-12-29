@@ -233,9 +233,9 @@ public class TripAnomalyService {
      * A whole day's trips judged against all its reports, with recording gaps from them, as of now: as a day that is
      * over is judged here.
      */
-    List<Outcome> judgeDay(List<ScheduledTrip> trips, List<Report> reports, Instant now) {
-        return trips.isEmpty() ? List.of()
-                : TripAnomalies.judge(trips, reports, TripAnomalies.Recording.of(reports), shapes().byId(), now);
+    List<Outcome> judgeDay(LocalDate day, List<ScheduledTrip> trips, List<Report> read, Instant now) {
+        return trips.isEmpty() ? List.of() : TripAnomalies.judge(trips, read, TripAnomalies.Recording.of(read,
+                reports.silentMinutes(ServiceDay.start(day), reportsEnd(day, trips))), shapes().byId(), now);
     }
 
     /** A day's stored outcomes, kept in memory from now on. */
@@ -282,7 +282,8 @@ public class TripAnomalyService {
             return pieces.get();
         }
         List<Report> read = reports.of(from, until);
-        return TripAnomalies.judge(trips, read, TripAnomalies.Recording.of(read), shapes().byId(), now);
+        return TripAnomalies.judge(trips, read, TripAnomalies.Recording.of(read, reports.silentMinutes(from, until)),
+                shapes().byId(), now);
     }
 
     /**
@@ -304,7 +305,7 @@ public class TripAnomalyService {
 
     /** What the running day's judging starts from: the brigades settled before, and the others' reports. */
     private record OpenBrigades(Map<String, List<Outcome>> settled, Set<String> open, List<Report> reports,
-                                Set<Long> minutes, Set<String> routes) {
+                                Set<Long> minutes, Map<String, Set<Long>> silent, Set<String> routes) {
     }
 
     private OpenBrigades openBrigades(LocalDate day, Map<String, List<ScheduledTrip>> byBrigade, Instant from,
@@ -317,7 +318,7 @@ public class TripAnomalyService {
         Set<String> open = new HashSet<>(byBrigade.keySet());
         open.removeAll(settled.keySet());
         return new OpenBrigades(settled, open, recent.reports(from, until, open), recent.reportMinutes(from, until),
-                recent.routes(from, until));
+                recent.silentMinutes(from, until), recent.routes(from, until));
     }
 
     private List<Outcome> judge(OpenBrigades day, List<ScheduledTrip> trips,
@@ -337,7 +338,8 @@ public class TripAnomalyService {
         }
         List<ScheduledTrip> openTrips = trips.stream().filter(t -> open.contains(t.brigade())).toList();
         TripAnomalies.Judged result = TripAnomalies.judge(openTrips, day.reports(),
-                new TripAnomalies.Recording(day.minutes()), shapes().byId(), now, day.routes(), routesMatched);
+                new TripAnomalies.Recording(day.minutes(), day.silent()), shapes().byId(), now, day.routes(),
+                routesMatched);
         List<Outcome> judged = result.outcomes();
         outcomes.addAll(judged);
 
@@ -397,7 +399,7 @@ public class TripAnomalyService {
 
     /** The minutes with any report in {@code [from, to)}: when recording went on. */
     private TripAnomalies.Recording recording(Instant from, Instant to) {
-        return new TripAnomalies.Recording(reports.minutes(from, to));
+        return new TripAnomalies.Recording(reports.minutes(from, to), reports.silentMinutes(from, to));
     }
 
     /** Drops the days judged so far: the brigades changed ({@link RecordedBrigades}), so the days are judged again. */

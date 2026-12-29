@@ -13,9 +13,12 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -65,6 +68,18 @@ class RecentReportsTest {
             return set;
         }
 
+        /** As the database tells it, for one feed: minutes whose reports mostly lack a next stop. */
+        Map<String, Set<Long>> silent(Instant from, Instant to) {
+            Map<Long, int[]> perMinute = new HashMap<>();
+            between(from, to).forEach(r -> {
+                int[] n = perMinute.computeIfAbsent(r.time().getEpochSecond() / 60, k -> new int[2]);
+                n[0]++;
+                n[1] += r.nextSeq() == null ? 1 : 0;
+            });
+            return Map.of("bialystok", perMinute.entrySet().stream().filter(e -> e.getValue()[1] * 2 > e.getValue()[0])
+                    .map(Map.Entry::getKey).collect(Collectors.toSet()));
+        }
+
         long count(Instant from, Instant to) {
             return between(from, to).size();
         }
@@ -78,7 +93,7 @@ class RecentReportsTest {
     void readsOnlyWhatIsNewAndGivesWhatTheDatabaseHolds() {
         TestClock clock = new TestClock();
         Recorded db = new Recorded();
-        RecentReports recent = new RecentReports(clock, db::read, db::minutes, db::count);
+        RecentReports recent = new RecentReports(clock, db::read, db::minutes, db::silent, db::count);
         for (int i = 0; i < 60; i++) {
             db.add(1, clock.now.minusSeconds(600 - i * 10L), "103-01");
             db.add(2, clock.now.minusSeconds(600 - i * 10L), "103-02");
@@ -104,7 +119,7 @@ class RecentReportsTest {
     void readsEverythingAgainWhenReportsAppearInThePartAlreadyRead() {
         TestClock clock = new TestClock();
         Recorded db = new Recorded();
-        RecentReports recent = new RecentReports(clock, db::read, db::minutes, db::count);
+        RecentReports recent = new RecentReports(clock, db::read, db::minutes, db::silent, db::count);
         db.add(1, clock.now.minusSeconds(3600), "103-01");
         recent.reports(START, clock.now);
         long reading = recent.reading();
@@ -129,7 +144,7 @@ class RecentReportsTest {
         Instant tomorrow = ServiceDay.start(DAY.plusDays(1));
         db.add(1, tomorrow.minusSeconds(60), "N1-01");
         clock.now = tomorrow.plus(RecentReports.KEEP_DAY_BEFORE).minusSeconds(1);
-        RecentReports recent = new RecentReports(clock, db::read, db::minutes, db::count);
+        RecentReports recent = new RecentReports(clock, db::read, db::minutes, db::silent, db::count);
         Instant to = clock.now;
 
         assertThat(recent.read(START, to, () -> recent.reports(START, to))).hasValueSatisfying(r ->
@@ -144,7 +159,7 @@ class RecentReportsTest {
     void keepsTheDayBeforeOnlyWhileItsNightTripsRun() {
         TestClock clock = new TestClock();
         Recorded db = new Recorded();
-        RecentReports recent = new RecentReports(clock, db::read, db::minutes, db::count);
+        RecentReports recent = new RecentReports(clock, db::read, db::minutes, db::silent, db::count);
         Instant tomorrow = ServiceDay.start(DAY.plusDays(1));
         db.add(1, tomorrow.minusSeconds(60), "N1-01");
         clock.now = tomorrow.plusSeconds(600);
@@ -159,5 +174,22 @@ class RecentReportsTest {
         assertThat(recent.size()).as("the day before dropped").isEqualTo(1);
         assertThat(recent.covers(tomorrow, clock.now.plus(Duration.ofDays(1)))).as("the future isn't kept")
                 .isFalse();
+    }
+
+    @Test
+    void aMinuteReadInPartIsJudgedAgainWhole() {
+        TestClock clock = new TestClock();
+        Recorded db = new Recorded();
+        RecentReports recent = new RecentReports(clock, db::read, db::minutes, db::silent, db::count);
+        Instant minute = clock.now;
+        clock.now = minute.plusSeconds(10);
+        db.reports.add(new Report(1, "B1", minute.plusSeconds(2), "103", "", null, null, null, 53.1, 23.1));
+        assertThat(recent.silentMinutes(START, clock.now).get("bialystok"))
+                .containsExactly(minute.getEpochSecond() / 60);
+
+        clock.now = minute.plusSeconds(50);
+        db.add(2, minute.plusSeconds(20), "103-01");
+        db.add(3, minute.plusSeconds(20), "103-02");
+        assertThat(recent.silentMinutes(START, clock.now).get("bialystok")).as("most have a next stop now").isEmpty();
     }
 }

@@ -19,6 +19,7 @@ import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.BiFunction;
 import java.util.function.Supplier;
+import java.util.stream.Collectors;
 
 /**
  * The reports of the service day running now (and of the day before while its night trips may still be judged),
@@ -42,6 +43,8 @@ public final class RecentReports {
     private final BiFunction<Instant, Instant, List<Report>> read;
     /** The minutes (epoch / 60) with any report in {@code [from, to)}. */
     private final BiFunction<Instant, Instant, Set<Long>> readMinutes;
+    /** The minutes in {@code [from, to)} when a feed told nothing of its trips ({@link Reports#silentMinutes}). */
+    private final BiFunction<Instant, Instant, Map<String, Set<Long>>> readSilent;
     /** Counts the positions recorded in {@code [from, to)}. */
     private final BiFunction<Instant, Instant, Long> positions;
 
@@ -56,14 +59,18 @@ public final class RecentReports {
     /** Each vehicle's reports in time order. */
     private final Map<Long, List<Report>> byVehicle = new TreeMap<>();
     private final Set<Long> minutes = new HashSet<>();
+    private final Map<String, Set<Long>> silent = new HashMap<>();
     /** One copy of each repeated text (bus numbers, routes, brigades, destinations): a million reports share them. */
     private final Map<String, String> texts = new HashMap<>();
 
     public RecentReports(Clock clock, BiFunction<Instant, Instant, List<Report>> read,
-                  BiFunction<Instant, Instant, Set<Long>> readMinutes, BiFunction<Instant, Instant, Long> positions) {
+                  BiFunction<Instant, Instant, Set<Long>> readMinutes,
+                  BiFunction<Instant, Instant, Map<String, Set<Long>>> readSilent,
+                  BiFunction<Instant, Instant, Long> positions) {
         this.clock = clock;
         this.read = read;
         this.readMinutes = readMinutes;
+        this.readSilent = readSilent;
         this.positions = positions;
     }
 
@@ -143,6 +150,17 @@ public final class RecentReports {
         return set;
     }
 
+    /** The minutes in {@code [from, to)} when a feed told nothing of its trips, by feed. */
+    public synchronized Map<String, Set<Long>> silentMinutes(Instant from, Instant to) {
+        refresh();
+        long first = Math.floorDiv(from.getEpochSecond(), 60);
+        long last = Math.floorDiv(to.getEpochSecond() - 1, 60);
+        Map<String, Set<Long>> between = new HashMap<>();
+        silent.forEach((feed, its) -> between.put(feed, its.stream().filter(m -> m >= first && m <= last)
+                .collect(Collectors.toSet())));
+        return between;
+    }
+
     /** The minutes (epoch / 60) with any of the kept reports (the timetable's routes) in {@code [from, to)}. */
     public synchronized Set<Long> reportMinutes(Instant from, Instant to) {
         refresh();
@@ -190,6 +208,7 @@ public final class RecentReports {
             byVehicle.values().removeIf(List::isEmpty);
             long first = Math.floorDiv(from.getEpochSecond(), 60);
             minutes.removeIf(m -> m < first);
+            silent.values().forEach(its -> its.removeIf(m -> m < first));
             positionsBefore = positions.apply(start, readUntil.minus(ServiceDayCache.REPORTS_ARRIVE));
         }
         Instant counted = start == null ? null : readUntil.minus(ServiceDayCache.REPORTS_ARRIVE);
@@ -201,6 +220,7 @@ public final class RecentReports {
             start = from;
             byVehicle.clear();
             minutes.clear();
+            silent.clear();
             texts.clear();
             readFrom = from;
         } else {
@@ -210,6 +230,11 @@ public final class RecentReports {
             add(r);
         }
         minutes.addAll(readMinutes.apply(readFrom, now));
+        // Whole minutes again: more reports of one can change what most of them are.
+        long fromMinute = Math.floorDiv(readFrom.getEpochSecond(), 60);
+        silent.values().forEach(its -> its.removeIf(m -> m >= fromMinute));
+        readSilent.apply(Instant.ofEpochSecond(fromMinute * 60), now)
+                .forEach((feed, its) -> silent.computeIfAbsent(feed, k -> new HashSet<>()).addAll(its));
         readUntil = now;
         Instant until = readUntil.minus(ServiceDayCache.REPORTS_ARRIVE);
         // Only what is new is counted.

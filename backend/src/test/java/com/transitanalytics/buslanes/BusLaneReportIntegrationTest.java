@@ -112,7 +112,8 @@ class BusLaneReportIntegrationTest {
         Instant t = ServiceDay.gtfsTimeZero(DAY).plusSeconds(LocalTime.parse(start).toSecondOfDay());
         for (int i = 0; i < reports; i++) {
             writer.write(List.of(new FeedPosition(vehicle, "x", "BUS", "BKM", null, route, null, route + "-01",
-                    "Test", lat + i * dLat, lon + i * dLon, null, delay + i * dDelay, t, List.of())), t);
+                    "Test", lat + i * dLat, lon + i * dLon, null, delay + i * dDelay, t,
+                    List.of(new FeedPosition.UpcomingStop(2, "Test", null, null)))), t);
             t = t.plusSeconds(20);
         }
     }

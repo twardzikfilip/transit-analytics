@@ -139,7 +139,7 @@ class DelayGenerationTest {
         assertThat(bc.fromLat()).isEqualTo(53.103);
         assertThat(stretches.get(3).meanSeconds().get(0)).as("recovered").isEqualTo(-14.3);
 
-        List<DelayGenerationDto.RouteSummary> routes = DelayGeneration.routes(runs, 2);
+        List<DelayGenerationDto.RouteSummary> routes = DelayGeneration.routes(runs, route -> 2);
         assertThat(routes).extracting(DelayGenerationDto.RouteSummary::route).containsExactly("9", "10");
         DelayGenerationDto.RouteSummary nine = routes.get(0);
         assertThat(nine.runs()).isEqualTo(5);
@@ -196,5 +196,26 @@ class DelayGenerationTest {
         assertThat(report.brigades()).extracting(b -> b.brigade() + " " + b.runs() + " " + b.meanGainSeconds()
                 + " " + b.maxGainSeconds()).containsExactly("009-02 2 155.0 270", "009-01 2 40.0 40");
         assertThat(report.directions().get(1).meanGainSeconds()).as("runs of 3 stops have no gain").isZero();
+    }
+
+    @Test
+    void aDayWithHardlyAnyRunsIsNotCounted() {
+        List<Run> runs = new java.util.ArrayList<>();
+        for (int i = 0; i < 100; i++) {
+            runs.add(runOn(DAY));
+            runs.add(runOn(DAY.plusDays(1)));
+        }
+        for (int i = 0; i < 40; i++) {
+            runs.add(runOn(DAY.plusDays(2)));
+        }
+        runs.add(runOn(DAY.plusDays(3)));
+
+        assertThat(DelayGenerationService.days(runs)).as("a quiet Sunday counts, a day with one run doesn't").isEqualTo(3);
+        assertThat(DelayGenerationService.days(List.of(runOn(DAY)))).isEqualTo(1);
+        assertThat(DelayGenerationService.days(List.of())).isEqualTo(1);
+    }
+
+    private static Run runOn(java.time.LocalDate day) {
+        return new Run(1, "V1", "9", "009-01", "X", day, new Stop[0], new int[0], new long[0], new int[0]);
     }
 }

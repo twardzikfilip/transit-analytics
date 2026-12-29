@@ -44,6 +44,8 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
 - Position history (recorded time series), each with a window `from`/`to` (ISO-8601, `to` exclusive, at most a year;
   see *Time windows* below), optional `route`s (lines) and `agency`s (operators, e.g. `BKM`), each repeatable (all
   when left out; `PositionFilter`). The Dashboard asks for today's service with the live map's operators and lines:
+  A position without a next stop has no delay (`Reports.delaySql`, here and in every other report and on the live map):
+  the feed doesn't know the bus's trip then, and gives 0.
   - `GET /api/positions/fleet` — per bucket of polls: vehicles running (average per poll), the most at once,
     reports and mean delay. Buckets are 10 s (one poll) for windows up to an hour, 1 minute up to 24 h, and
     coarser beyond, keeping ≤ 1,500 points. The totals separate *running now* (latest poll) and *most at once* (peak poll) from *different
@@ -264,7 +266,8 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   evening, after 20:00), and each line's gain per run (first stop to last, runs of 5 stops or more) with its worst
   stretch. Feed stop names are matched to the timetable's by name (without the stop code and "NŻ") and the nearest
   position. Service days that are over are read once and kept; the last month is read at startup in the
-  background. Cached for 2 minutes.
+  background. Cached for 2 minutes. Per-day figures are over the days with runs of the line's operator, without days
+  with under 5% of its busiest day's (hardly recorded).
 - `GET /api/delay-generation/routes/{route}?from=&to=` — one route: per headsign, its stretches in route order with
   the average, median and 90th percentile change, the share of buses gaining a minute or more, the delay on leaving,
   and the average by hour of the day; its brigades by delay gained per run; and example runs (the most delay gained
@@ -292,7 +295,8 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
   reporting partway but was back for its brigade's next trip), lost (it stopped reporting midway and didn't come
   back within 15 min), missed (not run while the brigade ran other trips; with where the brigade's bus was instead)
   and cancelled (no bus on the brigade all day). Trips during gaps in recording (3+ minutes without any report)
-  aren't judged; trips are judged as soon as it's clear what the bus did. Counts overall and per line, and the
+  aren't judged; nor are trips not seen, or seen only in part, while the feed told nothing of their operator's trips for
+  3+ minutes (`Reports.silentMinutes`: most of its reports without a next stop, as for BKM all of 24 December 2026); trips are judged as soon as it's clear what the bus did. Counts overall and per line, and the
   abnormal trips (the latest 2000) with brigade, buses, stops seen, delays and a note. The `note` is one to three
   short phrases (`trips/AnomalyNotes`), `{key, params}`, e.g. "Lost at stop 8/25" or "Bus 230 → 412 at stop 4/5 ·
   230 not used again": the page writes them in the reader's language from `tripNotes.<key>` in its

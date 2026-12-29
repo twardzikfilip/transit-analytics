@@ -72,6 +72,7 @@ public class ZbiorkomBialystokService {
                 .toList();
         return new LivePositionDto(p.vehicleId(), p.vehicleNumber(), p.type(), p.agency(), p.model(), p.routeName(),
                 p.brigade(), p.headsign(), p.latitude(), p.longitude(), p.bearing(),
-                p.delaySeconds(), p.timestamp(), stops, routeSubtypes.of(p.routeName()));
+                // Without a next stop the feed doesn't know the trip, and its 0 isn't a delay.
+                stops.isEmpty() ? null : p.delaySeconds(), p.timestamp(), stops, routeSubtypes.of(p.routeName()));
     }
 }
