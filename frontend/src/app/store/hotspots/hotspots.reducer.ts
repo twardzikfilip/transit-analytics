@@ -15,7 +15,7 @@ const reducer: ActionReducer<HotspotsState> = createReducer(
   initialState,
   on(HotspotsActions.load, (state) => ({ ...state, loading: true, error: null })),
   on(HotspotsActions.loadSuccess, (state, { report }) => ({ ...state, report, loading: false })),
-  on(HotspotsActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
+  on(HotspotsActions.loadFailure, (state, { error }) => ({ ...state, loading: false, error })),
 );
 
 export const hotspotsFeature = createFeature({ name: 'hotspots', reducer });

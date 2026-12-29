@@ -284,7 +284,7 @@ describe('Fleet report reuse', () => {
     const failed = stateAfter(
       fleetFeature,
       FleetActions.load({ window: { from: null, to: 'x' }, agencies: [], key: 'k' }),
-      FleetActions.failure({ error: 'down' }),
+      FleetActions.loadFailure({ error: 'down' }),
     );
     expect(failed['fleet'].reportKey).toBeNull();
   });

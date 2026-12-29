@@ -15,7 +15,7 @@ export const load = createEffect(
         api.page(query).pipe(
           map((page) => TripRunsActions.loadSuccess({ page })),
           catchError((err: HttpErrorResponse) =>
-            of(TripRunsActions.failure({ error: errorMessage(err) })),
+            of(TripRunsActions.loadFailure({ error: errorMessage(err) })),
           ),
         ),
       ),

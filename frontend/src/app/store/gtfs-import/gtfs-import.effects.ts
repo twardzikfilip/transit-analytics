@@ -14,7 +14,7 @@ export const loadFeeds = createEffect(
         api.feeds().pipe(
           map((feeds) => GtfsImportActions.loadFeedsSuccess({ feeds })),
           catchError((err: HttpErrorResponse) =>
-            of(GtfsImportActions.feedsFailure({ error: errorMessage(err) })),
+            of(GtfsImportActions.loadFeedsFailure({ error: errorMessage(err) })),
           ),
         ),
       ),
@@ -29,9 +29,9 @@ export const importFeed = createEffect(
       // One import at a time: ignore clicks while one is running.
       exhaustMap(({ feed }) =>
         api.importFeed(feed).pipe(
-          map((result) => GtfsImportActions.importSuccess({ result })),
+          map((result) => GtfsImportActions.importFeedSuccess({ result })),
           catchError((err: HttpErrorResponse) =>
-            of(GtfsImportActions.importFailure({ error: errorMessage(err) })),
+            of(GtfsImportActions.importFeedFailure({ error: errorMessage(err) })),
           ),
         ),
       ),
@@ -43,7 +43,7 @@ export const importFeed = createEffect(
 export const reloadAfterImport = createEffect(
   (actions$ = inject(Actions)) =>
     actions$.pipe(
-      ofType(GtfsImportActions.importSuccess),
+      ofType(GtfsImportActions.importFeedSuccess),
       map(() => GtfsImportActions.loadFeeds()),
     ),
   { functional: true },

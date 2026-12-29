@@ -15,7 +15,7 @@ export const load = createEffect(
         api.report(window).pipe(
           map((report) => DelayGenerationActions.loadSuccess({ report })),
           catchError((err: HttpErrorResponse) =>
-            of(DelayGenerationActions.failure({ error: errorMessage(err) })),
+            of(DelayGenerationActions.loadFailure({ error: errorMessage(err) })),
           ),
         ),
       ),
@@ -34,7 +34,7 @@ export const loadRoute = createEffect(
           : api.route(action.window, action.route).pipe(
               map((report) => DelayGenerationActions.loadRouteSuccess({ report })),
               catchError((err: HttpErrorResponse) =>
-                of(DelayGenerationActions.routeFailure({ error: errorMessage(err) })),
+                of(DelayGenerationActions.loadRouteFailure({ error: errorMessage(err) })),
               ),
             ),
       ),

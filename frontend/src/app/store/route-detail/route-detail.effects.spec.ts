@@ -59,7 +59,7 @@ describe('route detail effects', () => {
     const actions2 = new Subject<unknown>();
     const out2 = collect(loadRoutes(actions2 as unknown as Actions, failing));
     actions2.next(RouteDetailActions.loadRoutes());
-    expect(out2[0]).toEqual(RouteDetailActions.failure({ error: 'Database down' }));
+    expect(out2[0]).toEqual(RouteDetailActions.loadRoutesFailure({ error: 'Database down' }));
   });
 
   it('cancels the previous line when another is picked', () => {

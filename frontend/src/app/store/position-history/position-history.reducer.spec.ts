@@ -72,7 +72,7 @@ describe('position history reducer', () => {
     state = reduce(state, PositionHistoryActions.load({ query }));
     state = reduce(
       state,
-      PositionHistoryActions.failure({ error: 'The time window can be at most 31 days' }),
+      PositionHistoryActions.loadFailure({ error: 'The time window can be at most 31 days' }),
     );
     expect(state.loadingSeries).toBe(false);
     expect(state.error).toBe('The time window can be at most 31 days');

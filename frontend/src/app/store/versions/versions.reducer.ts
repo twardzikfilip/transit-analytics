@@ -18,7 +18,7 @@ const reducer: ActionReducer<VersionsState> = createReducer(
     versions,
     loading: false,
   })),
-  on(VersionsActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
+  on(VersionsActions.loadFailure, (state, { error }) => ({ ...state, loading: false, error })),
 );
 
 export const versionsFeature = createFeature({ name: 'versions', reducer });

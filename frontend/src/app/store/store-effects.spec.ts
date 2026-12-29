@@ -81,7 +81,7 @@ describe('store effects', () => {
       (a) => loadStops(a, failing as unknown as StopApi),
       StopsActions.load({ query }),
     );
-    expect((out[0] as { type: string }).type).toBe(StopsActions.failure.type);
+    expect((out[0] as { type: string }).type).toBe(StopsActions.loadFailure.type);
   });
 
   it('imports a feed, then reloads the feeds', () => {
@@ -92,16 +92,16 @@ describe('store effects', () => {
       feeds: () => of(feeds),
     } as unknown as GtfsApi;
     expect(run((a) => importFeed(a, api), GtfsImportActions.importFeed({ feed: 'rail' }))).toEqual([
-      GtfsImportActions.importSuccess({ result }),
+      GtfsImportActions.importFeedSuccess({ result }),
     ]);
     expect(run((a) => loadFeeds(a, api), GtfsImportActions.loadFeeds())).toEqual([
       GtfsImportActions.loadFeedsSuccess({ feeds }),
     ]);
-    expect(run(reloadAfterImport, GtfsImportActions.importSuccess({ result }))).toEqual([
+    expect(run(reloadAfterImport, GtfsImportActions.importFeedSuccess({ result }))).toEqual([
       GtfsImportActions.loadFeeds(),
     ]);
     const same = { feed: 'rail', unchanged: true } as never;
-    expect(run(reloadAfterImport, GtfsImportActions.importSuccess({ result: same }))).toEqual([
+    expect(run(reloadAfterImport, GtfsImportActions.importFeedSuccess({ result: same }))).toEqual([
       GtfsImportActions.loadFeeds(),
     ]);
   });

@@ -44,7 +44,7 @@ describe('Settings page', () => {
       ...stateAfter(
         gtfsImportFeature,
         GtfsImportActions.loadFeedsSuccess({ feeds }),
-        GtfsImportActions.importSuccess({ result }),
+        GtfsImportActions.importFeedSuccess({ result }),
       ),
     });
 
@@ -78,7 +78,7 @@ describe('Settings page', () => {
       ...stateAfter(
         gtfsImportFeature,
         GtfsImportActions.loadFeedsSuccess({ feeds }),
-        GtfsImportActions.importSuccess({
+        GtfsImportActions.importFeedSuccess({
           result: {
             ...result,
             feed: 'rail',
@@ -126,7 +126,7 @@ describe('Settings page', () => {
       ...stateAfter(versionsFeature),
       ...stateAfter(
         gtfsImportFeature,
-        GtfsImportActions.importFailure({ error: 'Feed unavailable' }),
+        GtfsImportActions.importFeedFailure({ error: 'Feed unavailable' }),
       ),
     }).el;
     expect(text(failed)).not.toContain('Feed unavailable');

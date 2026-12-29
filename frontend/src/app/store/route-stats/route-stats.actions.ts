@@ -6,6 +6,6 @@ export const RouteStatsActions = createActionGroup({
   events: {
     Load: emptyProps(),
     'Load Success': props<{ report: RouteStatsReport }>(),
-    Failure: props<{ error: string }>(),
+    'Load Failure': props<{ error: string }>(),
   },
 });

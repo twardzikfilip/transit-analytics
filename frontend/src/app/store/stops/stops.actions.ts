@@ -7,6 +7,6 @@ export const StopsActions = createActionGroup({
   events: {
     Load: props<{ query: PageQuery }>(),
     'Load Success': props<{ result: Page<Stop> }>(),
-    Failure: props<{ error: string }>(),
+    'Load Failure': props<{ error: string }>(),
   },
 });

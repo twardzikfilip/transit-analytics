@@ -15,7 +15,7 @@ const reducer: ActionReducer<BusLanesState> = createReducer(
   initialState,
   on(BusLanesActions.load, (state) => ({ ...state, loading: true, error: null })),
   on(BusLanesActions.loadSuccess, (state, { report }) => ({ ...state, report, loading: false })),
-  on(BusLanesActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
+  on(BusLanesActions.loadFailure, (state, { error }) => ({ ...state, loading: false, error })),
 );
 
 export const busLanesFeature = createFeature({ name: 'busLanes', reducer });

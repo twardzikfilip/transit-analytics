@@ -6,10 +6,10 @@ export const DelayGenerationActions = createActionGroup({
   events: {
     Load: props<{ window: WindowQuery }>(),
     'Load Success': props<{ report: DelayGenerationReport }>(),
-    Failure: props<{ error: string }>(),
+    'Load Failure': props<{ error: string }>(),
     'Load Route': props<{ window: WindowQuery; route: string }>(),
     'Load Route Success': props<{ report: DelayRouteReport }>(),
-    'Route Failure': props<{ error: string }>(),
+    'Load Route Failure': props<{ error: string }>(),
     'Clear Route': emptyProps(),
   },
 });

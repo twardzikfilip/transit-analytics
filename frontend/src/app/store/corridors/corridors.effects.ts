@@ -14,7 +14,7 @@ export const load = createEffect(
         api.report().pipe(
           map((report) => CorridorsActions.loadSuccess({ report })),
           catchError((err: HttpErrorResponse) =>
-            of(CorridorsActions.failure({ error: errorMessage(err) })),
+            of(CorridorsActions.loadFailure({ error: errorMessage(err) })),
           ),
         ),
       ),

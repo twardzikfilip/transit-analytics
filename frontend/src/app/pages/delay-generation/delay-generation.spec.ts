@@ -309,7 +309,7 @@ describe('Delay generation page', () => {
     const empty = stateAfter(
       delayGenerationFeature,
       DelayGenerationActions.loadRouteSuccess({ report: { ...routeReport(), directions: [] } }),
-      DelayGenerationActions.routeFailure({ error: 'Server error' }),
+      DelayGenerationActions.loadRouteFailure({ error: 'Server error' }),
     );
     const { el } = renderPage(DelayGeneration, empty, { route: '21' });
     // The error itself is a toast (core/api/error-toasts.ts), not text on the page.
@@ -380,7 +380,7 @@ describe('delay generation effects', () => {
         { report: failing },
         DelayGenerationActions.load({ window: { from: 'A', to: 'B' } }),
       ),
-    ).toEqual([DelayGenerationActions.failure({ error: 'Down' })]);
+    ).toEqual([DelayGenerationActions.loadFailure({ error: 'Down' })]);
   });
 
   it('loads a line, reports a failure, and does nothing on clear', () => {
@@ -395,7 +395,7 @@ describe('delay generation effects', () => {
     ]);
     expect(api.route).toHaveBeenCalledWith({ from: 'A', to: 'B' }, '21');
     expect(run(loadRoute, { route: failing }, action)).toEqual([
-      DelayGenerationActions.routeFailure({ error: 'Down' }),
+      DelayGenerationActions.loadRouteFailure({ error: 'Down' }),
     ]);
     expect(run(loadRoute, api, DelayGenerationActions.clearRoute())).toEqual([]);
   });

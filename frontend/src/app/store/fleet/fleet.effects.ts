@@ -15,7 +15,7 @@ export const load = createEffect(
         api.report(window, agencies).pipe(
           map((report) => FleetActions.loadSuccess({ report })),
           catchError((err: HttpErrorResponse) =>
-            of(FleetActions.failure({ error: errorMessage(err) })),
+            of(FleetActions.loadFailure({ error: errorMessage(err) })),
           ),
         ),
       ),
@@ -34,7 +34,7 @@ export const loadVehicle = createEffect(
           : api.vehicle(action.id, action.window).pipe(
               map((vehicle) => FleetActions.loadVehicleSuccess({ vehicle })),
               catchError((err: HttpErrorResponse) =>
-                of(FleetActions.vehicleFailure({ error: errorMessage(err) })),
+                of(FleetActions.loadVehicleFailure({ error: errorMessage(err) })),
               ),
             ),
       ),

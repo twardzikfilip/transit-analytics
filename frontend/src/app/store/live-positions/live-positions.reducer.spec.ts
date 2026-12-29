@@ -47,7 +47,10 @@ describe('live positions reducer', () => {
     state = reduce(state, LivePositionsActions.load());
     expect(state.loading).toBe(true);
 
-    state = reduce(state, LivePositionsActions.failure({ error: 'Live data source unavailable' }));
+    state = reduce(
+      state,
+      LivePositionsActions.loadFailure({ error: 'Live data source unavailable' }),
+    );
     expect(state.ids).toEqual(['230']);
     expect(state.error).toBe('Live data source unavailable');
     expect(state.loading).toBe(false);

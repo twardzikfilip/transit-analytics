@@ -242,6 +242,6 @@ describe('bus lanes effect', () => {
       report: () =>
         throwError(() => new HttpErrorResponse({ status: 400, error: { detail: 'Bad window' } })),
     };
-    expect(run(failing)).toEqual([BusLanesActions.failure({ error: 'Bad window' })]);
+    expect(run(failing)).toEqual([BusLanesActions.loadFailure({ error: 'Bad window' })]);
   });
 });

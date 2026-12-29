@@ -473,6 +473,6 @@ describe('trip anomalies effect', () => {
       report: () =>
         throwError(() => new HttpErrorResponse({ status: 503, error: { detail: 'Busy' } })),
     };
-    expect(run(failing)).toEqual([TripAnomaliesActions.failure({ error: 'Busy' })]);
+    expect(run(failing)).toEqual([TripAnomaliesActions.loadFailure({ error: 'Busy' })]);
   });
 });

@@ -74,12 +74,16 @@ export const positionHistoryFeature = createFeature({
     })),
     on(PositionHistoryActions.loadDelaysSuccess, (state, { delays }) => ({ ...state, delays })),
     on(PositionHistoryActions.loadTodaySuccess, (state, { today }) => ({ ...state, today })),
-    on(PositionHistoryActions.failure, (state, { error }) => ({
-      ...state,
-      loadingSeries: false,
-      loadingRoutes: false,
-      loadingDwell: false,
-      error,
-    })),
+    on(
+      PositionHistoryActions.loadFailure,
+      PositionHistoryActions.loadTodayFailure,
+      (state, { error }) => ({
+        ...state,
+        loadingSeries: false,
+        loadingRoutes: false,
+        loadingDwell: false,
+        error,
+      }),
+    ),
   ),
 });

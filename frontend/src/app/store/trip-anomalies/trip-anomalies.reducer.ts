@@ -19,7 +19,7 @@ const reducer: ActionReducer<TripAnomaliesState> = createReducer(
     report,
     loading: false,
   })),
-  on(TripAnomaliesActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
+  on(TripAnomaliesActions.loadFailure, (state, { error }) => ({ ...state, loading: false, error })),
 );
 
 export const tripAnomaliesFeature = createFeature({ name: 'tripAnomalies', reducer });

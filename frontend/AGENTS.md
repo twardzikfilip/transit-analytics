@@ -53,7 +53,9 @@ step with behaviour (the pages above all) in the same change as the code.
   hold one server-side page each (shared helpers in `store/paged.ts`); `gtfsImport` tracks the import. Only `auth` is registered at startup; every other slice is registered by its
   page's lazy-loaded route (`*.routes.ts`), so it loads with the page. Events are in Title Case; the answer to an
   event that calls the API is that event's name with `Success` (`Load` → `Load Success`, `Load Vehicle` →
-  `Load Vehicle Success`, `Create` → `Create Success`).
+  `Load Vehicle Success`) or `Failure` (`Load Vehicle Failure`). When one event starts several calls, each result is
+  `Load <Part> Success` and a failure of any of them is the event's (`Select` → `Load Detail Success`,
+  `Load Performance Success`, `Select Failure`).
 - `shared` — pieces several pages use: `app-time-window` (the time window and operators of every report page, see
   below), the time-series, hour-of-day and bar charts, the timeline styles, `createBaseMap` (Leaflet + OSM),
   `hostWidth` (chart width), `injectSetQuery` (merge changes into the URL's query parameters), time and delay

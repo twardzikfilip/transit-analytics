@@ -44,12 +44,16 @@ const reducer: ActionReducer<RouteDetailState> = createReducer(
   on(RouteDetailActions.loadPerformanceSuccess, (state, { route, performance }) =>
     route === state.route ? { ...state, performance, loadingPerformance: false } : state,
   ),
-  on(RouteDetailActions.failure, (state, { error }) => ({
-    ...state,
-    loadingDetail: false,
-    loadingPerformance: false,
-    error,
-  })),
+  on(
+    RouteDetailActions.loadRoutesFailure,
+    RouteDetailActions.selectFailure,
+    (state, { error }) => ({
+      ...state,
+      loadingDetail: false,
+      loadingPerformance: false,
+      error,
+    }),
+  ),
 );
 
 export const routeDetailFeature = createFeature({ name: 'routeDetail', reducer });

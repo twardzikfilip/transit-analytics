@@ -146,7 +146,7 @@ describe('Pages while they load', () => {
       stateAfter(
         fleetFeature,
         FleetActions.load({ window: WINDOW, agencies: [] }),
-        FleetActions.failure({ error: 'Down' }),
+        FleetActions.loadFailure({ error: 'Down' }),
       ),
     );
     expect(el.querySelector('app-loading')).toBeNull();

@@ -402,7 +402,7 @@ describe('Brigades effects', () => {
     expect(api.day).toHaveBeenCalledWith('103-05', null);
     expect(out).toEqual([
       BrigadesActions.loadListSuccess({ list: LIST }),
-      BrigadesActions.failure({ error: 'No such' }),
+      BrigadesActions.loadDayFailure({ error: 'No such' }),
     ]);
   });
 });

@@ -14,7 +14,7 @@ export const load = createEffect(
         api.versions().pipe(
           map((versions) => VersionsActions.loadSuccess({ versions })),
           catchError((err: HttpErrorResponse) =>
-            of(VersionsActions.failure({ error: errorMessage(err) })),
+            of(VersionsActions.loadFailure({ error: errorMessage(err) })),
           ),
         ),
       ),

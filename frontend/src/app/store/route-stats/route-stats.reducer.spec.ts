@@ -16,7 +16,7 @@ describe('line stats reducer', () => {
     state = routeStatsFeature.reducer(state, RouteStatsActions.load());
     expect(state.loading).toBe(true);
     expect(state.report).toBe(report);
-    state = routeStatsFeature.reducer(state, RouteStatsActions.failure({ error: 'Boom' }));
+    state = routeStatsFeature.reducer(state, RouteStatsActions.loadFailure({ error: 'Boom' }));
     expect(state).toEqual({ report, loading: false, error: 'Boom' });
   });
 });

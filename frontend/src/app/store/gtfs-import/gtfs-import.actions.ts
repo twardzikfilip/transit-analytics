@@ -6,9 +6,9 @@ export const GtfsImportActions = createActionGroup({
   events: {
     'Load Feeds': emptyProps(),
     'Load Feeds Success': props<{ feeds: GtfsFeed[] }>(),
-    'Feeds Failure': props<{ error: string }>(),
+    'Load Feeds Failure': props<{ error: string }>(),
     'Import Feed': props<{ feed: string }>(),
-    'Import Success': props<{ result: GtfsImportResult }>(),
-    'Import Failure': props<{ error: string }>(),
+    'Import Feed Success': props<{ result: GtfsImportResult }>(),
+    'Import Feed Failure': props<{ error: string }>(),
   },
 });

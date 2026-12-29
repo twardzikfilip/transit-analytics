@@ -15,7 +15,7 @@ export const load = createEffect(
         api.report(window, route).pipe(
           map((report) => HotspotsActions.loadSuccess({ report })),
           catchError((err: HttpErrorResponse) =>
-            of(HotspotsActions.failure({ error: errorMessage(err) })),
+            of(HotspotsActions.loadFailure({ error: errorMessage(err) })),
           ),
         ),
       ),

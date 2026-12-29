@@ -15,7 +15,7 @@ export const load = createEffect(
         api.report(window).pipe(
           map((report) => TripAnomaliesActions.loadSuccess({ report })),
           catchError((err: HttpErrorResponse) =>
-            of(TripAnomaliesActions.failure({ error: errorMessage(err) })),
+            of(TripAnomaliesActions.loadFailure({ error: errorMessage(err) })),
           ),
         ),
       ),

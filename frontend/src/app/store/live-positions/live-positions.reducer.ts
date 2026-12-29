@@ -36,7 +36,11 @@ export const livePositionsFeature = createFeature({
     on(LivePositionsActions.loadAgenciesSuccess, (state, { agencies }) => ({ ...state, agencies })),
     on(LivePositionsActions.loadRoutesSuccess, (state, { routes }) => ({ ...state, routes })),
     // Keep the last known positions on screen; the next poll may succeed.
-    on(LivePositionsActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
+    on(
+      LivePositionsActions.loadFailure,
+      LivePositionsActions.loadChoicesFailure,
+      (state, { error }) => ({ ...state, loading: false, error }),
+    ),
   ),
   extraSelectors: ({ selectLivePositionsState }) => adapter.getSelectors(selectLivePositionsState),
 });

@@ -51,10 +51,10 @@ describe('fleet effects and reducer', () => {
   it("reports the server's message when a request fails", () => {
     const api = { report: fail, vehicle: fail } as unknown as FleetApi;
     expect(run(fleetEffects.load, api, FleetActions.load({ window, agencies: [] }))).toEqual([
-      FleetActions.failure({ error: 'Database down' }),
+      FleetActions.loadFailure({ error: 'Database down' }),
     ]);
     expect(run(fleetEffects.loadVehicle, api, FleetActions.loadVehicle({ id: 7, window }))).toEqual(
-      [FleetActions.vehicleFailure({ error: 'Database down' })],
+      [FleetActions.loadVehicleFailure({ error: 'Database down' })],
     );
   });
 
@@ -78,11 +78,11 @@ describe('fleet effects and reducer', () => {
     expect(
       reduce(
         FleetActions.loadVehicle({ id: 7, window }),
-        FleetActions.vehicleFailure({ error: 'x' }),
+        FleetActions.loadVehicleFailure({ error: 'x' }),
       ),
     ).toMatchObject({ loadingVehicle: false, vehicleError: 'x' });
     expect(
-      reduce(FleetActions.load({ window, agencies: [] }), FleetActions.failure({ error: 'y' })),
+      reduce(FleetActions.load({ window, agencies: [] }), FleetActions.loadFailure({ error: 'y' })),
     ).toMatchObject({ loading: false, error: 'y' });
   });
 });
@@ -125,7 +125,7 @@ describe('position history effects', () => {
   it('turns failures into a failure action', () => {
     const api = { fleet: fail, routes: fail } as unknown as PositionHistoryApi;
     expect(run(historyEffects.loadFleet, api, PositionHistoryActions.load({ query }))).toEqual([
-      PositionHistoryActions.failure({ error: 'Database down' }),
+      PositionHistoryActions.loadFailure({ error: 'Database down' }),
     ]);
   });
 });
@@ -166,6 +166,6 @@ describe('live map choices', () => {
     // One failing leaves the other.
     expect(
       run(liveEffects.loadLiveAgencies, { agencies: fail } as unknown as PositionHistoryApi, load),
-    ).toEqual([LivePositionsActions.failure({ error: 'Database down' })]);
+    ).toEqual([LivePositionsActions.loadChoicesFailure({ error: 'Database down' })]);
   });
 });

@@ -21,6 +21,6 @@ export const routeStatsFeature = createFeature({
       report,
       loading: false,
     })),
-    on(RouteStatsActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
+    on(RouteStatsActions.loadFailure, (state, { error }) => ({ ...state, loading: false, error })),
   ),
 });

@@ -6,8 +6,6 @@ import { UsersApi } from '../../core/api/api.services';
 import { errorMessage } from '../paged';
 import { UsersActions } from './users.actions';
 
-const failure = (err: HttpErrorResponse) => of(UsersActions.failure({ error: errorMessage(err) }));
-
 export const load = createEffect(
   (actions$ = inject(Actions), api = inject(UsersApi)) =>
     actions$.pipe(
@@ -15,7 +13,9 @@ export const load = createEffect(
       switchMap(() =>
         api.list().pipe(
           map((users) => UsersActions.loadSuccess({ users })),
-          catchError(failure),
+          catchError((err: HttpErrorResponse) =>
+            of(UsersActions.loadFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),
@@ -30,7 +30,9 @@ export const create = createEffect(
       concatMap(({ user }) =>
         api.create(user).pipe(
           map((created) => UsersActions.createSuccess({ user: created })),
-          catchError(failure),
+          catchError((err: HttpErrorResponse) =>
+            of(UsersActions.createFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),
@@ -44,7 +46,9 @@ export const remove = createEffect(
       mergeMap(({ username }) =>
         api.delete(username).pipe(
           map(() => UsersActions.deleteSuccess({ username })),
-          catchError(failure),
+          catchError((err: HttpErrorResponse) =>
+            of(UsersActions.deleteFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),

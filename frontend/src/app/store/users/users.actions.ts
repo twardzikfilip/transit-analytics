@@ -6,10 +6,12 @@ export const UsersActions = createActionGroup({
   events: {
     Load: emptyProps(),
     'Load Success': props<{ users: AppUser[] }>(),
+    'Load Failure': props<{ error: string }>(),
     Create: props<{ user: NewUser }>(),
     'Create Success': props<{ user: AppUser }>(),
+    'Create Failure': props<{ error: string }>(),
     Delete: props<{ username: string }>(),
     'Delete Success': props<{ username: string }>(),
-    Failure: props<{ error: string }>(),
+    'Delete Failure': props<{ error: string }>(),
   },
 });

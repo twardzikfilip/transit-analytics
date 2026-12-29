@@ -6,6 +6,6 @@ export const BusLanesActions = createActionGroup({
   events: {
     Load: props<{ window: WindowQuery }>(),
     'Load Success': props<{ report: BusLaneReport }>(),
-    Failure: props<{ error: string }>(),
+    'Load Failure': props<{ error: string }>(),
   },
 });

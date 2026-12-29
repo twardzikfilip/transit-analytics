@@ -6,9 +6,6 @@ import { RouteDetailApi } from '../../core/api/api.services';
 import { errorMessage } from '../paged';
 import { RouteDetailActions } from './route-detail.actions';
 
-const toFailure = (err: HttpErrorResponse) =>
-  of(RouteDetailActions.failure({ error: errorMessage(err) }));
-
 export const loadRoutes = createEffect(
   (actions$ = inject(Actions), api = inject(RouteDetailApi)) =>
     actions$.pipe(
@@ -16,7 +13,9 @@ export const loadRoutes = createEffect(
       exhaustMap(() =>
         api.routes().pipe(
           map((routes) => RouteDetailActions.loadRoutesSuccess({ routes })),
-          catchError(toFailure),
+          catchError((err: HttpErrorResponse) =>
+            of(RouteDetailActions.loadRoutesFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),
@@ -31,7 +30,9 @@ export const loadDetail = createEffect(
       switchMap(({ route }) =>
         api.detail(route).pipe(
           map((detail) => RouteDetailActions.loadDetailSuccess({ detail })),
-          catchError(toFailure),
+          catchError((err: HttpErrorResponse) =>
+            of(RouteDetailActions.selectFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),
@@ -45,7 +46,9 @@ export const loadPerformance = createEffect(
       switchMap(({ route }) =>
         api.performance(route).pipe(
           map((performance) => RouteDetailActions.loadPerformanceSuccess({ route, performance })),
-          catchError(toFailure),
+          catchError((err: HttpErrorResponse) =>
+            of(RouteDetailActions.selectFailure({ error: errorMessage(err) })),
+          ),
         ),
       ),
     ),

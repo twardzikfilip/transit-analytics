@@ -27,7 +27,12 @@ const reducer: ActionReducer<UsersState> = createReducer(
     ...state,
     users: (state.users ?? []).filter((u) => u.username !== username),
   })),
-  on(UsersActions.failure, (state, { error }) => ({ ...state, loading: false, error })),
+  on(
+    UsersActions.loadFailure,
+    UsersActions.createFailure,
+    UsersActions.deleteFailure,
+    (state, { error }) => ({ ...state, loading: false, error }),
+  ),
 );
 
 export const usersFeature = createFeature({ name: 'users', reducer });

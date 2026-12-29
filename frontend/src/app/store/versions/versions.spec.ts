@@ -22,7 +22,7 @@ describe('Versions', () => {
     ]);
     const fails = () =>
       throwError(() => new HttpErrorResponse({ status: 500, error: { detail: 'Down' } }));
-    expect(run({ versions: fails })).toEqual([VersionsActions.failure({ error: 'Down' })]);
+    expect(run({ versions: fails })).toEqual([VersionsActions.loadFailure({ error: 'Down' })]);
   });
 
   it('are kept', () => {
@@ -30,7 +30,7 @@ describe('Versions', () => {
     expect(state.loading).toBe(true);
     state = versionsFeature.reducer(state, VersionsActions.loadSuccess({ versions }));
     expect(state).toEqual({ versions, loading: false, error: null });
-    state = versionsFeature.reducer(state, VersionsActions.failure({ error: 'Down' }));
+    state = versionsFeature.reducer(state, VersionsActions.loadFailure({ error: 'Down' }));
     expect(state).toEqual({ versions, loading: false, error: 'Down' });
   });
 });

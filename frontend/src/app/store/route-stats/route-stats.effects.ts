@@ -14,7 +14,7 @@ export const loadRouteStats = createEffect(
         api.weekday().pipe(
           map((report) => RouteStatsActions.loadSuccess({ report })),
           catchError((err: HttpErrorResponse) =>
-            of(RouteStatsActions.failure({ error: errorMessage(err) })),
+            of(RouteStatsActions.loadFailure({ error: errorMessage(err) })),
           ),
         ),
       ),

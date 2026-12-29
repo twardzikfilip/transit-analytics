@@ -215,6 +215,6 @@ describe('hotspots effect', () => {
       report: () =>
         throwError(() => new HttpErrorResponse({ status: 400, error: { detail: 'Bad window' } })),
     };
-    expect(run(failing)).toEqual([HotspotsActions.failure({ error: 'Bad window' })]);
+    expect(run(failing)).toEqual([HotspotsActions.loadFailure({ error: 'Bad window' })]);
   });
 });

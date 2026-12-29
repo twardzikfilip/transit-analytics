@@ -15,7 +15,7 @@ export const load = createEffect(
         api.report(window).pipe(
           map((report) => BusLanesActions.loadSuccess({ report })),
           catchError((err: HttpErrorResponse) =>
-            of(BusLanesActions.failure({ error: errorMessage(err) })),
+            of(BusLanesActions.loadFailure({ error: errorMessage(err) })),
           ),
         ),
       ),

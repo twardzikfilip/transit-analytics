@@ -10,10 +10,10 @@ export const FleetActions = createActionGroup({
      */
     Load: props<{ window: WindowQuery; agencies: string[]; key?: string }>(),
     'Load Success': props<{ report: FleetReport }>(),
-    Failure: props<{ error: string }>(),
+    'Load Failure': props<{ error: string }>(),
     'Load Vehicle': props<{ id: number; window: WindowQuery }>(),
     'Load Vehicle Success': props<{ vehicle: VehicleDetail }>(),
-    'Vehicle Failure': props<{ error: string }>(),
+    'Load Vehicle Failure': props<{ error: string }>(),
     'Clear Vehicle': emptyProps(),
   },
 });

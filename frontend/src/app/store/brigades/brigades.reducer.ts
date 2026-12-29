@@ -30,7 +30,7 @@ const reducer: ActionReducer<BrigadesState> = createReducer(
   on(BrigadesActions.loadDay, (state) => ({ ...state, loadingDay: true, error: null })),
   on(BrigadesActions.loadDaySuccess, (state, { day }) => ({ ...state, day, loadingDay: false })),
   on(BrigadesActions.clearDay, (state) => ({ ...state, day: null, loadingDay: false })),
-  on(BrigadesActions.failure, (state, { error }) => ({
+  on(BrigadesActions.loadListFailure, BrigadesActions.loadDayFailure, (state, { error }) => ({
     ...state,
     loadingList: false,
     loadingDay: false,
