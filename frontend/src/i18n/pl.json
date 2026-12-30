@@ -34,7 +34,8 @@
     "cityRail": "Kolej Miejska",
     "cityRailCurrent": "Stan obecny",
     "cityRailProposal": "Propozycja nr 1",
-    "subpages": "{{name}}: strony"
+    "subpages": "{{name}}: strony",
+    "backToRoutes": "Wróć do wszystkich linii"
   },
   "titles": {
     "trip": "Kurs brygady {{value}}",
@@ -1278,7 +1279,12 @@
       "everyMin": "co {{n}} min",
       "everyH": "co {{h}} godz.",
       "everyHMin": "co {{h}} godz. {{m}} min",
-      "none": "Brak danych."
+      "none": "Brak danych.",
+      "groups": {
+        "service": "Oferta",
+        "speed": "Prędkość",
+        "reliability": "Niezawodność"
+      }
     },
     "loadingLines": "Wczytywanie linii",
     "loadingRankings": "Wczytywanie rankingów",
@@ -1289,7 +1295,6 @@
       "many": "{{count}} razy",
       "other": "{{count}} raza"
     },
-    "allRoutes": "‹ Wszystkie linie",
     "timetable": "Rozkład dnia roboczego {{service}}",
     "lineX": "Linia {{route}}",
     "organised": "Organizator: {{organiser}}; przewoźnik:",

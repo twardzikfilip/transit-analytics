@@ -10,9 +10,14 @@ export interface RankingSide {
   descending: boolean;
 }
 
+export const RANKING_GROUPS = ['service', 'speed', 'reliability'] as const;
+export type RankingGroup = (typeof RANKING_GROUPS)[number];
+
 /** A tile of rankings: one measure, ranked from either end (e.g. longest ⇄ shortest). */
 export interface Ranking {
   key: string;
+  /** The heading it stands under. */
+  group: RankingGroup;
   title: string;
   /** What is measured, and when. */
   note: string;
@@ -27,6 +32,8 @@ export interface RankedRoute {
   color: string | null;
   textColor: string | null;
   value: string;
+  /** The value as a share of the largest one listed (0 to 1), for its bar; 0 below zero. */
+  share: number;
 }
 
 export const TOP = 10;
@@ -42,7 +49,7 @@ export function frequency(minutes: number): string {
 const delay = (s: number) => (s > 0 ? '+' : '') + formatDelay(s);
 
 /**
- * The eight tiles under the routes: length, speed (peak and off-peak), regularity, delay and frequency (each in peak
+ * The eight tiles under the routes, in three groups: length, speed (peak and off-peak), regularity, delay and frequency (each in peak
  * and off-peak hours); each can be ranked from either end. Regularity is the peak hours' (when it matters most).
  */
 export function rankings(peak: string, offPeak: string, delayDays: number): Ranking[] {
@@ -52,6 +59,7 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
   return [
     {
       key: 'length',
+      group: 'service',
       title: t('routes.rank.length'),
       note: t('routes.rank.lengthNote'),
       sides: [
@@ -63,6 +71,7 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'peak-speed',
+      group: 'speed',
       title: t('routes.rank.peakSpeed'),
       note: peakNote,
       sides: [
@@ -74,6 +83,7 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'off-peak-speed',
+      group: 'speed',
       title: t('routes.rank.offPeakSpeed'),
       note: offPeakNote,
       sides: [
@@ -85,6 +95,7 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'regularity',
+      group: 'reliability',
       title: t('routes.rank.regularity'),
       note: t('routes.rank.regularityNote'),
       sides: [
@@ -96,6 +107,7 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'peak-delay',
+      group: 'reliability',
       title: t('routes.rank.peakDelay'),
       note: delayNote,
       sides: [
@@ -107,6 +119,7 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'peak-frequency',
+      group: 'service',
       title: t('routes.rank.peakFrequency'),
       note: peakNote,
       sides: [
@@ -118,6 +131,7 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'off-peak-delay',
+      group: 'reliability',
       title: t('routes.rank.offPeakDelay'),
       note: delayNote,
       sides: [
@@ -129,6 +143,7 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'off-peak-frequency',
+      group: 'service',
       title: t('routes.rank.offPeakFrequency'),
       note: offPeakNote,
       sides: [
@@ -143,17 +158,19 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
 
 /** The top routes of a ranking from one end; routes without a value are left out. Ties keep the routes' order. */
 export function ranked(routes: RouteStats[], ranking: Ranking, side: RankingSide): RankedRoute[] {
-  return routes
+  const top = routes
     .map((l) => ({ l, v: ranking.value(l) }))
     .filter((x): x is { l: RouteStats; v: number } => x.v !== null)
     .sort((a, b) => (side.descending ? b.v - a.v : a.v - b.v))
-    .slice(0, TOP)
-    .map(({ l, v }) => ({
-      route: l.route,
-      color: l.color,
-      textColor: l.textColor,
-      value: ranking.format(v),
-    }));
+    .slice(0, TOP);
+  const largest = Math.max(0, ...top.map((x) => x.v));
+  return top.map(({ l, v }) => ({
+    route: l.route,
+    color: l.color,
+    textColor: l.textColor,
+    value: ranking.format(v),
+    share: largest > 0 ? Math.max(0, v / largest) : 0,
+  }));
 }
 
 /** "06:30–08:30, 15:00–17:00". */

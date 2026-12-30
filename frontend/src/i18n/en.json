@@ -34,7 +34,8 @@
     "cityRail": "City Rail",
     "cityRailCurrent": "Current state",
     "cityRailProposal": "Proposal no. 1",
-    "subpages": "{{name}}: pages"
+    "subpages": "{{name}}: pages",
+    "backToRoutes": "Back to all routes"
   },
   "titles": {
     "trip": "Trip of brigade {{value}}",
@@ -1252,7 +1253,12 @@
       "everyMin": "every {{n}} min",
       "everyH": "every {{h}} h",
       "everyHMin": "every {{h}} h {{m}} min",
-      "none": "No figures yet."
+      "none": "No figures yet.",
+      "groups": {
+        "service": "Service",
+        "speed": "Speed",
+        "reliability": "Reliability"
+      }
     },
     "loadingLines": "Loading the lines",
     "loadingRankings": "Loading the rankings",
@@ -1261,7 +1267,6 @@
       "one": "{{count}} time",
       "other": "{{count}} times"
     },
-    "allRoutes": "‹ All routes",
     "timetable": "Weekday timetable {{service}}",
     "lineX": "Line {{route}}",
     "organised": "Organised by {{organiser}}; operated by",

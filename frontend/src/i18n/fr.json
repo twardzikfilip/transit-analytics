@@ -34,7 +34,8 @@
     "cityRail": "Train urbain",
     "cityRailCurrent": "État actuel",
     "cityRailProposal": "Proposition n° 1",
-    "subpages": "{{name}} : pages"
+    "subpages": "{{name}} : pages",
+    "backToRoutes": "Retour à toutes les lignes"
   },
   "titles": {
     "trip": "Course du service {{value}}",
@@ -1265,7 +1266,12 @@
       "everyMin": "toutes les {{n}} min",
       "everyH": "toutes les {{h}} h",
       "everyHMin": "toutes les {{h}} h {{m}} min",
-      "none": "Pas encore de chiffres."
+      "none": "Pas encore de chiffres.",
+      "groups": {
+        "service": "Offre",
+        "speed": "Vitesse",
+        "reliability": "Fiabilité"
+      }
     },
     "loadingLines": "Chargement des lignes",
     "loadingRankings": "Chargement des classements",
@@ -1275,7 +1281,6 @@
       "other": "{{count}} fois",
       "many": "{{count}} fois"
     },
-    "allRoutes": "‹ Toutes les lignes",
     "timetable": "Horaire de semaine {{service}}",
     "lineX": "Ligne {{route}}",
     "organised": "Organisée par {{organiser}} ; exploitée par",

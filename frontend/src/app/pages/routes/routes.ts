@@ -13,6 +13,7 @@ import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Store } from '@ngrx/store';
 import * as L from 'leaflet';
+import { injectBackLink } from '../../core/title/page-back';
 import { RouteDetail, RouteVariant, RouteSubtype } from '../../core/models/models';
 import { escapeHtml } from '../../shared/format/html';
 import { RouteStatsActions } from '../../store/route-stats/route-stats.actions';
@@ -41,15 +42,9 @@ import { DepotRuns } from './depot-runs';
 import { leafletHost } from '../../shared/map/leaflet-host';
 import { injectBusLanes } from '../../shared/map/bus-lanes';
 import { injectCityBoundaries } from '../../shared/map/city-boundaries';
-import {
-  BOUNDARY_STYLES,
-  BUS_LANE_STYLE,
-  ROUTE_KIND_COLORS,
-  VARIANT_COLORS,
-} from '../../shared/palette';
-import { MatButton } from '@angular/material/button';
+import { BUS_LANE_STYLE, ROUTE_KIND_COLORS, VARIANT_COLORS } from '../../shared/palette';
 import { MatTableModule } from '@angular/material/table';
-import { Card, Collapsible, Legend, LegendItem, Loading, PageHeader } from '../../shared/ui';
+import { Card, Collapsible, EntityHeader, Legend, LegendItem, Loading, Tag } from '../../shared/ui';
 import { LocalDatePipe, LocalNumberPipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 import { decimal, int } from '../../shared/format/number';
@@ -82,8 +77,8 @@ export const RARE_SHARE = 0.05;
     Collapsible,
     Legend,
     LegendItem,
-    PageHeader,
-    MatButton,
+    EntityHeader,
+    Tag,
     MatTableModule,
   ],
   templateUrl: './routes.html',
@@ -193,9 +188,9 @@ export class RoutesPage {
   private readonly drawBoundaries = injectCityBoundaries('routeCentre');
   private readonly drawBusLanes = injectBusLanes();
   protected readonly busLaneStyle = BUS_LANE_STYLE;
-  protected readonly boundaryStyles = BOUNDARY_STYLES;
 
   constructor() {
+    injectBackLink('nav.backToRoutes', () => void this.router.navigate(['/routes']));
     this.store.dispatch(RouteStatsActions.load());
 
     // Load the selected route once per change.
@@ -224,11 +219,6 @@ export class RoutesPage {
         }
       }
     });
-  }
-
-  /** Back to every route. */
-  protected back(): void {
-    void this.router.navigate(['/routes']);
   }
 
   /** CSS custom property name of a subtype's colour, e.g. "--line-suburban". */

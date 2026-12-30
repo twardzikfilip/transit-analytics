@@ -34,7 +34,8 @@
     "cityRail": "Stadtbahn",
     "cityRailCurrent": "Heutiger Stand",
     "cityRailProposal": "Vorschlag Nr. 1",
-    "subpages": "{{name}}: Seiten"
+    "subpages": "{{name}}: Seiten",
+    "backToRoutes": "Zurück zu allen Linien"
   },
   "titles": {
     "trip": "Fahrt des Umlaufs {{value}}",
@@ -1252,7 +1253,12 @@
       "everyMin": "alle {{n}} Min.",
       "everyH": "alle {{h}} Std.",
       "everyHMin": "alle {{h}} Std. {{m}} Min.",
-      "none": "Noch keine Zahlen."
+      "none": "Noch keine Zahlen.",
+      "groups": {
+        "service": "Angebot",
+        "speed": "Geschwindigkeit",
+        "reliability": "Zuverlässigkeit"
+      }
     },
     "loadingLines": "Linien werden geladen",
     "loadingRankings": "Ranglisten werden geladen",
@@ -1261,7 +1267,6 @@
       "one": "{{count}}-mal",
       "other": "{{count}}-mal"
     },
-    "allRoutes": "‹ Alle Linien",
     "timetable": "Werktagsfahrplan {{service}}",
     "lineX": "Linie {{route}}",
     "organised": "Organisiert von {{organiser}}; betrieben von",

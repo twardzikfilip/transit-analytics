@@ -4,6 +4,13 @@
   gap: 1rem;
 }
 
+/* The page's gap separates them. */
+app-card,
+app-collapsible,
+app-loading {
+  margin-bottom: 0;
+}
+
 .loading {
   opacity: 0.55;
   transition: opacity 0.15s;
@@ -13,74 +20,19 @@
 .line-classes {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.2rem 1.25rem;
-  margin: 0.35rem 0 0;
-  font-size: 0.85rem;
+  gap: 0.35rem 1.25rem;
+  margin: 0.5rem 0 0;
+  font-size: var(--text-sm);
 
   div {
     display: flex;
-    gap: 0.35rem;
-  }
-
-  dt {
-    font-weight: 600;
+    align-items: center;
+    gap: 0.5rem;
   }
 
   dd {
     margin: 0;
     color: var(--muted);
-  }
-}
-
-.line-title {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-
-  h2 {
-    margin: 0;
-    font-size: 1.15rem;
-  }
-
-  /* The line number, then its operator's logo to its right: a box as high as the number's, as wide as the logo
-     needs. The number keeps its own size whatever the logo. */
-  .line-mark {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    flex-shrink: 0;
-  }
-
-  .operator-logo {
-    display: flex;
-    align-items: center;
-    height: 3rem;
-    padding: 0.35rem 0.5rem;
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    background: #fff;
-    box-sizing: border-box;
-
-    img {
-      display: block;
-      height: 100%;
-      width: auto;
-    }
-  }
-
-  .badge {
-    display: grid;
-    place-items: center;
-    flex: none;
-    min-width: 3rem;
-    height: 3rem;
-    padding: 0 0.5rem;
-    box-sizing: border-box;
-    border-radius: var(--radius);
-    background: var(--chip-color);
-    color: #fff;
-    font-size: 1.3rem;
-    font-weight: 700;
   }
 }
 
@@ -100,7 +52,7 @@
   margin: 0;
   padding: 0.6rem 1rem;
   list-style: none;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   color: var(--muted);
 
   .key {
@@ -109,7 +61,7 @@
     &.thick {
       width: 22px;
       height: 5px;
-      border-radius: 3px;
+      border-radius: var(--radius-sm);
       background: var(--fg);
       opacity: 0.8;
     }
@@ -124,7 +76,7 @@
       height: 10px;
       border: 2px solid var(--fg);
       border-radius: 50%;
-      background: #fff;
+      background: transparent;
 
       &.zone2 {
         background: var(--fg);
@@ -136,12 +88,12 @@
 .section {
   h2 {
     margin: 0 0 0.5rem;
-    font-size: 1.1rem;
+    font-size: var(--text-lg);
   }
 
   h3 {
     margin: 0 0 0.5rem;
-    font-size: 0.95rem;
+    font-size: var(--text-md);
     font-weight: 600;
   }
 
@@ -163,8 +115,7 @@ tr.main td:first-child {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem 1rem;
-  margin-left: auto;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .map-legend .key.depot-link {
@@ -175,7 +126,7 @@ tr.main td:first-child {
 .map-legend .key.depot-site {
   width: 16px;
   height: 12px;
-  border: 2px solid #1f2933;
+  border: 2px solid var(--ink);
   background: color-mix(in srgb, var(--depot) 60%, transparent);
 }
 
@@ -186,9 +137,10 @@ tr.main td:first-child {
 
 /* Who runs the line, under its title. */
 .operator,
-.bus-lanes {
+.bus-lanes,
+.service {
   margin: 0.3rem 0 0;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
   color: var(--muted);
 
   strong {
@@ -209,9 +161,4 @@ tr.main td:first-child {
 .recorded .line-swatch {
   border-top-width: 4px;
   margin-right: 0.35rem;
-}
-
-/* The way back to every route, first on the page. */
-.back {
-  align-self: flex-start;
 }

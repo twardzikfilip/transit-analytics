@@ -9,12 +9,12 @@
 
 h2 {
   margin: 0 0 0.5rem;
-  font-size: 1.1rem;
+  font-size: var(--text-lg);
 }
 
 h3 {
   margin: 0 0 0.5rem;
-  font-size: 0.95rem;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
@@ -36,5 +36,5 @@ p.muted {
 }
 
 .as-table {
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }

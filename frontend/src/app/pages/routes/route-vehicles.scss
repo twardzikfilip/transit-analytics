@@ -4,7 +4,7 @@
 
 h3 {
   margin: 0 0 0.5rem;
-  font-size: 0.95rem;
+  font-size: var(--text-md);
   font-weight: 600;
 }
 
@@ -27,7 +27,7 @@ p.muted {
 .switches {
   margin: 0;
   padding-left: 1.1rem;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 
   li + li {

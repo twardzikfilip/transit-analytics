@@ -771,13 +771,14 @@ describe('Routes page', () => {
       ...stateAfter(routeStatsFeature, RouteStatsActions.loadSuccess({ report })),
     });
     const tiles = [...el.querySelectorAll('.rankings .ranking')];
-    expect(tiles.map((t) => text(t.querySelector('h2')))).toEqual([
+    expect(tiles.map((t) => text(t.querySelector('h3')))).toEqual([
       'Length',
+      'Frequency in peak hours',
+      'Frequency off-peak',
       'Speed in peak hours',
       'Speed off-peak',
       'Regularity in peak hours',
       'Delay in peak hours',
-      'Frequency in peak hours',
       'Delay off-peak',
     ]);
     expect([...el.querySelectorAll('app-section-header h2')].map(text)).toEqual([
@@ -787,7 +788,7 @@ describe('Routes page', () => {
     ]);
     // "route value" per row.
     const ranks = (tile: Element) =>
-      [...tile.querySelectorAll('.ranked li')].map((li) =>
+      [...tile.querySelectorAll('.ranked app-ranked-item')].map((li) =>
         li.querySelector('a')
           ? `${text(li.querySelector('a'))} ${text(li.querySelector('.value'))}`
           : text(li),
@@ -975,8 +976,8 @@ describe('Routes page', () => {
     );
 
     expect(store.dispatch).toHaveBeenCalledWith(RouteStatsActions.load());
-    // The way back comes first; no routes to pick on a route's own page.
-    expect(text(el.firstElementChild)).toBe('‹ All routes');
+    // The way back is in the header; no routes to pick on a route's own page.
+    expect(TestBed.inject(PageBack).link()?.label).toBe('nav.backToRoutes');
     expect(el.querySelector('table.lines')).toBeNull();
     expect(text(el.querySelector('.tile.regularity strong'))).toBe('A peak · D off-peak');
     expect(text(el.querySelector('.tile.regularity'))).toContain('Peak 06:30–08:30');
@@ -999,7 +1000,7 @@ describe('Routes page', () => {
     // City limits and the line-classification centre, under the route.
     expect(el.querySelectorAll('.leaflet-city-boundaries-pane path').length).toBeGreaterThan(0);
     // Who runs it, its logo under the line number.
-    const logo = el.querySelector('.line-mark .operator-logo img') as HTMLImageElement;
+    const logo = el.querySelector('.line-title .operator-logo img') as HTMLImageElement;
     expect(logo.getAttribute('src')).toBe('/images/operators/kzk.png');
     expect(logo.alt).toBe('KZK');
     expect(text(el.querySelector('.line-title .operator'))).toContain(
