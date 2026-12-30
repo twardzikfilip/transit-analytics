@@ -142,7 +142,7 @@ export function activeHours(stretches: DelayRouteStretch[]): number[] {
     }
 
     .note {
-      font-size: 0.8rem;
+      font-size: var(--text-sm);
     }
 
     .scroll {
@@ -154,9 +154,9 @@ export function activeHours(stretches: DelayRouteStretch[]): number[] {
       width: 2rem;
       padding: 0.35rem 0.1rem;
       text-align: center;
-      font-size: 0.78rem;
+      font-size: var(--text-xs);
       font-variant-numeric: tabular-nums;
-      color: #1f2933;
+      color: var(--ink);
     }
 
     td.mat-mdc-cell.cell {
@@ -172,13 +172,13 @@ export function activeHours(stretches: DelayRouteStretch[]): number[] {
       display: inline-block;
       min-width: 3.4rem;
       padding: 0.05rem 0.35rem;
-      border-radius: 4px;
+      border-radius: var(--radius-sm);
       text-align: right;
-      color: #1f2933;
+      color: var(--ink);
     }
 
     .light-text {
-      color: #fff !important;
+      color: var(--on-fill) !important;
     }
   `,
 })

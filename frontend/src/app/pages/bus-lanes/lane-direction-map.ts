@@ -95,7 +95,7 @@ export function arrowPoints(
       display: inline-block;
       width: 1.4rem;
       height: 6px;
-      border-radius: 2px;
+      border-radius: var(--radius-sm);
     }
 
     .map ::ng-deep .lane-arrow {
@@ -104,10 +104,10 @@ export function arrowPoints(
       justify-content: center;
       font-size: 13px;
       line-height: 1;
-      color: #fff;
+      color: var(--on-fill);
       text-shadow:
-        0 0 2px #000,
-        0 0 1px #000;
+        0 0 2px var(--ink),
+        0 0 1px var(--ink);
     }
   `,
 })

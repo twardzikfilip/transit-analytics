@@ -1,5 +1,5 @@
 import { LaneFigures, LaneHeading } from '../../core/models/models';
-import { SEQUENTIAL_BLUE } from '../../shared/palette';
+import { NEUTRAL_GREY, SEQUENTIAL_BLUE } from '../../shared/palette';
 import { decimal, int, kmh } from '../../shared/format/number';
 import { t } from '../../core/i18n/t';
 
@@ -14,7 +14,7 @@ export const SPEED_SCALE: { below: number; color: string; label: string }[] = [
 ];
 
 /** A stretch without recordings in the window. */
-export const NO_SPEED_COLOR = '#8a8f98';
+export const NO_SPEED_COLOR = NEUTRAL_GREY;
 
 export function speedColor(speed: number | null | undefined): string {
   if (speed === null || speed === undefined) return NO_SPEED_COLOR;

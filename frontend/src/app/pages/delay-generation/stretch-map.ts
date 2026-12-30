@@ -64,7 +64,7 @@ export function offsetLine(
       display: inline-block;
       width: 22px;
       height: 6px;
-      border-radius: 2px;
+      border-radius: var(--radius-sm);
     }
   `,
 })

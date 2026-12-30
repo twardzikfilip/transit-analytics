@@ -139,12 +139,12 @@ export function scheduledTime(left: string, delaySeconds: number): string {
 
     h3 {
       margin: 0 0 0.2rem;
-      font-size: 1rem;
+      font-size: var(--text-md);
     }
 
     p.muted {
       margin: 0 0 0.5rem;
-      font-size: 0.9rem;
+      font-size: var(--text-sm);
     }
 
     svg {
@@ -163,7 +163,7 @@ export function scheduledTime(left: string, delaySeconds: number): string {
 
     .tick {
       fill: var(--muted);
-      font-size: 0.75rem;
+      font-size: var(--text-xs);
       text-anchor: end;
     }
 
@@ -174,7 +174,7 @@ export function scheduledTime(left: string, delaySeconds: number): string {
     }
 
     .chosen {
-      stroke: #a32626;
+      stroke: var(--danger);
       stroke-width: 4;
       stroke-linecap: round;
     }
@@ -189,14 +189,14 @@ export function scheduledTime(left: string, delaySeconds: number): string {
       display: inline-block;
       min-width: 3.4rem;
       padding: 0.05rem 0.35rem;
-      border-radius: 4px;
+      border-radius: var(--radius-sm);
       text-align: right;
-      color: #1f2933;
+      color: var(--ink);
       font-variant-numeric: tabular-nums;
     }
 
     .light-text {
-      color: #fff;
+      color: var(--on-fill);
     }
 
     tr.chosen-row td {

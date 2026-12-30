@@ -57,7 +57,7 @@ import { decimal } from '../../shared/format/number';
       display: inline-block;
       width: 1.4rem;
       height: 6px;
-      border-radius: 2px;
+      border-radius: var(--radius-sm);
     }
   `,
 })

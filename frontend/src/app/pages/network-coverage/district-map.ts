@@ -56,7 +56,7 @@ const PANES = { fills: 410, woods: 420, lines: 430 };
       border: none;
       box-shadow: none;
       color: ${INK};
-      font-size: 0.72rem;
+      font-size: var(--text-xs);
       font-weight: 600;
       text-shadow:
         0 0 3px ${WHITE},

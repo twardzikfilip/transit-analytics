@@ -16,6 +16,7 @@ import { Legend, LegendItem } from '../../shared/ui';
   imports: [Legend, LegendItem],
   templateUrl: './load-map.html',
   styleUrl: './load-map.scss',
+  host: { '[style.--load-color]': 'widthColor' },
 })
 export class LoadMap {
   protected readonly t = t;
@@ -40,6 +41,8 @@ export class LoadMap {
       .map((v) => ({ value: v, width: widthFor(v, max) }));
   });
   protected readonly maxWidth = MAX_WIDTH;
+  /** The lines' one colour when their width shows the load, on the map and in the legend. */
+  protected readonly widthColor = SEQUENTIAL_BLUE[3];
 
   constructor() {
     effect(() => {
@@ -60,7 +63,7 @@ export class LoadMap {
       const style: L.PolylineOptions =
         this.mode() === 'width'
           ? {
-              color: SEQUENTIAL_BLUE[3],
+              color: this.widthColor,
               weight: widthFor(s.peakBuses, max),
               opacity: 0.8,
               lineCap: 'butt',

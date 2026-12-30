@@ -21,23 +21,25 @@ app-time-window {
   margin: 0;
 }
 
-.gain {
-  color: #a32626;
+.summary ::ng-deep .gain {
+  color: var(--rouge);
   font-weight: 600;
 }
 
-.recover {
-  color: #2a78d6;
+.summary ::ng-deep .recover {
+  color: var(--intercity);
   font-weight: 600;
 }
 
+/* Side by side only where both tables fit with their lines. */
 .pairs {
   app-card {
     margin: 0;
+    min-width: 0;
   }
 
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 560px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 800px), 1fr));
   gap: 0.75rem;
 }
 
@@ -48,35 +50,35 @@ app-time-window {
 
 h2 {
   margin: 0 0 0.25rem;
-  font-size: 1.05rem;
+  font-size: var(--text-lg);
 }
 
 h3 {
   margin: 1rem 0 0.4rem;
-  font-size: 0.98rem;
+  font-size: var(--text-md);
 }
 
 .line-detail p.muted {
   margin: 0 0 0.5rem;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }
 
 .chip {
   display: inline-block;
   min-width: 3.4rem;
   padding: 0.05rem 0.35rem;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   text-align: right;
-  color: #1f2933;
+  color: var(--ink);
   font-variant-numeric: tabular-nums;
 }
 
 .light-text {
-  color: #fff;
+  color: var(--on-fill);
 }
 
 td.lines {
-  min-width: 6rem;
+  min-width: 14rem;
 }
 
 .directions {
@@ -85,7 +87,7 @@ td.lines {
 
   .muted {
     margin-left: 0.35rem;
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
   }
 }
 

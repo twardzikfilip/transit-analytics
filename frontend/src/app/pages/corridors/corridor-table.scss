@@ -75,7 +75,7 @@ col.c-cv {
   ol {
     margin: 0.35rem 0 0;
     padding-left: 1.4rem;
-    font-size: 0.85rem;
+    font-size: var(--text-sm);
     color: var(--muted);
   }
 }
@@ -91,13 +91,13 @@ col.c-cv {
 
   .route-badge {
     min-width: 2.2em;
-    font-size: 0.85rem;
-    border: 1.5px solid var(--accent);
+    font-size: var(--text-sm);
+    border: 1.5px solid var(--route-color, var(--accent));
 
     /* Runs only part of the corridor: outlined instead of filled. */
     &.partial {
       background: transparent;
-      color: var(--link);
+      color: var(--fg);
     }
   }
 }

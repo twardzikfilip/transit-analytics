@@ -45,7 +45,7 @@ const PANES = { covered: 410, woods: 420, valley: 425, border: 430, stops: 440 }
         >{{ t('coverage.valley') }}
       </app-legend-item>
       <app-legend-item shape="none">
-        <span class="line-swatch" [style.border-top-color]="border.color"></span
+        <span class="line-swatch" [style.border-top-color]="'var(--fg)'"></span
         >{{ t(border.label) }}
       </app-legend-item>
       <app-legend-item shape="none"
@@ -67,7 +67,7 @@ const PANES = { covered: 410, woods: 420, valley: 425, border: 430, stops: 440 }
       width: 5px;
       height: 5px;
       border-radius: 50%;
-      background: ${INK};
+      background: var(--fg);
     }
   `,
 })
