@@ -11,17 +11,16 @@
 
 .card-heading {
   margin: 0 0 0.5rem;
-  font-size: 1.15rem;
+  font-size: var(--text-lg);
 }
 
 .scroll {
   overflow-x: auto;
 }
 
-/* As RAILWAY_STYLES in the palette. */
 .swatch.railway {
   height: 3px;
-  background: #495057;
+  background: var(--muted);
 }
 
 .line-swatch.dashed {
@@ -35,8 +34,7 @@
   width: 0.7rem;
   height: 0.7rem;
   border-radius: 50%;
-  border: 1.5px solid #1f2933;
-  background: #fff;
+  border: 1.5px solid var(--fg);
 
   &.unserved {
     border-style: dashed;
@@ -46,8 +44,8 @@
   &.passed {
     width: 0.55rem;
     height: 0.55rem;
-    border-color: #8a8f98;
-    background: #8a8f98;
+    border-color: var(--mark-none);
+    background: var(--mark-none);
   }
 }
 
@@ -73,6 +71,8 @@ tr.group > * {
 }
 
 th.corridor {
+  padding: 0.4rem 0.6rem;
+  vertical-align: top;
   color: var(--fg);
   white-space: normal;
   min-width: 12rem;
@@ -87,21 +87,6 @@ th.num {
   text-align: right;
   white-space: nowrap;
   font-variant-numeric: tabular-nums;
-}
-
-app-tag.new {
-  --tag-bg: #e8590c;
-  --tag-fg: #fff;
-}
-
-app-tag.unserved {
-  --tag-bg: var(--accent-soft);
-  --tag-fg: var(--fg);
-}
-
-app-tag.passed {
-  --tag-bg: var(--hover);
-  --tag-fg: var(--fg);
 }
 
 .rules,

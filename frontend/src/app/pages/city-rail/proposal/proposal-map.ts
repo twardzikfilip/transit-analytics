@@ -4,7 +4,13 @@ import { LatLon, ProposalStationKind, Railway } from '../../../core/models/model
 import { t } from '../../../core/i18n/t';
 import { injectCityBoundaries } from '../../../shared/map/city-boundaries';
 import { leafletHost } from '../../../shared/map/leaflet-host';
-import { INK, NEUTRAL_GREY, RAILWAY_STYLES, WHITE } from '../../../shared/palette';
+import {
+  INK,
+  NEUTRAL_GREY,
+  NEW_STATION_COLOR,
+  RAILWAY_STYLES,
+  WHITE,
+} from '../../../shared/palette';
 
 /** A line drawn on the proposal's map, in its colour, with its number in a badge at its ends. */
 export interface MapLine {
@@ -25,9 +31,6 @@ export interface MapStation {
   lat: number;
   lon: number;
 }
-
-/** A new station's colour on the map, as `.station-new` in the page's legend. */
-export const NEW_STATION_COLOR = '#e8590c';
 
 /**
  * The proposal's map: today's railways (grey), the routes on them in their colours, and the stations, each named on

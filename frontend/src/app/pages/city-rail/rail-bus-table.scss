@@ -23,7 +23,8 @@ tr.mat-mdc-row:not(.group) > * {
 }
 
 th.from {
-  text-align: left;
+  padding: 0.4rem 0.6rem;
+  vertical-align: top;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -42,14 +43,14 @@ td.journey {
 
   .legs {
     display: block;
-    font-size: 0.8rem;
+    font-size: var(--text-sm);
     cursor: help;
   }
 
   /* The faster way between the two stations. */
   &.faster .minutes {
     font-weight: 700;
-    color: var(--green-bkm);
+    color: var(--green);
   }
 }
 
@@ -62,12 +63,12 @@ th.num {
 
 .note {
   margin: 0.75rem 0 0;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 .stops {
   margin-top: 0.5rem;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 
   summary {
     cursor: pointer;

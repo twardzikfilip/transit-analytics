@@ -74,9 +74,17 @@
           <th mat-header-cell *matHeaderCellDef>{{ t('cityRail.proposal.kind') }}</th>
           <td mat-cell *matCellDef="let row">
             @if (row.station.kind !== 'served') {
-              <app-tag [class]="row.station.kind">{{
-                t('cityRail.proposal.kinds.' + row.station.kind)
-              }}</app-tag>
+              <app-tag
+                [class]="row.station.kind"
+                [tone]="
+                  row.station.kind === 'new'
+                    ? 'warning'
+                    : row.station.kind === 'unserved'
+                      ? 'accent'
+                      : 'plain'
+                "
+                >{{ t('cityRail.proposal.kinds.' + row.station.kind) }}</app-tag
+              >
             }
           </td>
         </ng-container>

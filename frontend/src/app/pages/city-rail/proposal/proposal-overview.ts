@@ -7,7 +7,8 @@ import { LocalDatePipe, LocalNumberPipe } from '../../../shared/i18n/locale-pipe
 import { VARIANT_COLORS } from '../../../shared/palette';
 import { Loading } from '../../../shared/ui/loading';
 import { cityRailFeature } from '../../../store/city-rail/city-rail.reducer';
-import { MapLine, MapStation, NEW_STATION_COLOR, ProposalMap } from './proposal-map';
+import { MapLine, MapStation, ProposalMap } from './proposal-map';
+import { NEW_STATION_COLOR } from '../../../shared/palette';
 import { Card, Legend, LegendItem, Tag } from '../../../shared/ui';
 
 /**

@@ -210,9 +210,13 @@
                   <th mat-cell *matCellDef="let s" scope="row">
                     {{ s.name }}
                     @if (s.kind === 'new' || s.kind === 'passed') {
-                      <app-tag [class]="s.kind">{{
-                        t('cityRail.proposal.kinds.' + s.kind)
-                      }}</app-tag>
+                      <app-tag
+                        [class]="s.kind"
+                        [tone]="
+                          s.kind === 'new' ? 'warning' : s.kind === 'unserved' ? 'accent' : 'plain'
+                        "
+                        >{{ t('cityRail.proposal.kinds.' + s.kind) }}</app-tag
+                      >
                     }
                   </th>
                 </ng-container>

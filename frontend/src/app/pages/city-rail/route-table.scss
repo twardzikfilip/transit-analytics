@@ -50,7 +50,7 @@ th.num {
 .name {
   position: relative;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
@@ -69,12 +69,12 @@ th.num {
   flex: none;
   width: 1.5rem;
   height: 5px;
-  border-radius: 3px;
+  border-radius: var(--radius-sm);
 }
 
 .stations {
   margin: 0.25rem 0 0;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 tfoot td {
