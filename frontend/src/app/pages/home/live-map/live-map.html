@@ -97,7 +97,7 @@
         ><span
           class="line-swatch"
           [class.bus-lane]="b.label === 'palette.busLane'"
-          [style.border-top-color]="b.color"
+          [style.border-top-color]="b.label === 'palette.busLane' ? b.color : 'var(--fg)'"
           [style.border-top-style]="b.dashArray ? 'dashed' : 'solid'"
         ></span
         >{{ t(b.label) }}</app-legend-item

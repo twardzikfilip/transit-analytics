@@ -354,7 +354,6 @@
       "one": "{{count}} Besuch",
       "other": "{{count}} Besuche"
     },
-    "today": "Heutiger Betrieb, ab {{time}}",
     "linesX": "Linien {{routes}}",
     "linesLower": "Linien {{routes}}",
     "dwellRoutes": "Längste Haltezeit an Haltestellen der Linien {{routes}}",

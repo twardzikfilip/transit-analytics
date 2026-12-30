@@ -361,7 +361,6 @@
       "other": "{{count}} passages",
       "many": "{{count}} passages"
     },
-    "today": "Service du jour, depuis {{time}}",
     "linesX": "Lignes {{routes}}",
     "linesLower": "lignes {{routes}}",
     "dwellRoutes": "Arrêts aux plus longs stationnements des lignes {{routes}}",

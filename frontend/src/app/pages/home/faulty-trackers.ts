@@ -78,7 +78,7 @@ export function trackerTrips(f: FaultyTracker): string {
   styles: `
     .tile {
       display: block;
-      margin-top: 1.5rem;
+      margin-top: 1rem;
     }
 
     .tile.alert {
@@ -86,7 +86,7 @@ export function trackerTrips(f: FaultyTracker): string {
     }
 
     .tile.alert ::ng-deep mat-expansion-panel {
-      border: 2px solid var(--danger);
+      border: 1px solid var(--danger);
     }
 
     h2 {
@@ -94,20 +94,20 @@ export function trackerTrips(f: FaultyTracker): string {
       align-items: center;
       gap: 0.5rem;
       margin: 0;
-      font-size: 1.05rem;
+      font-size: var(--text-md);
     }
 
     .count {
       padding: 0 0.5rem;
       border-radius: 999px;
-      background: var(--danger);
-      color: #fff;
-      font-size: 0.85rem;
+      background: var(--danger-fill);
+      color: var(--on-fill);
+      font-size: var(--text-sm);
     }
 
     .rule {
       margin: 0 0 0.5rem;
-      font-size: 0.85rem;
+      font-size: var(--text-sm);
     }
 
     ul {
@@ -123,7 +123,7 @@ export function trackerTrips(f: FaultyTracker): string {
       gap: 0.25rem 0.75rem;
       padding: 0.35rem 0;
       border-top: 1px solid var(--border);
-      font-size: 0.9rem;
+      font-size: var(--text-sm);
     }
 
     .bus {

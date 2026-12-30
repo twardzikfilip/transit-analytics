@@ -368,7 +368,6 @@
       "many": "{{count}} wizyt",
       "other": "{{count}} wizyty"
     },
-    "today": "Dzisiejsza obsługa, od {{time}}",
     "linesX": "Linie {{routes}}",
     "linesLower": "linie {{routes}}",
     "dwellRoutes": "Najdłuższe postoje na przystankach linii {{routes}}",

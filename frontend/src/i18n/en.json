@@ -354,7 +354,6 @@
       "one": "{{count}} visit",
       "other": "{{count}} visits"
     },
-    "today": "Today’s service, from {{time}}",
     "linesX": "Lines {{routes}}",
     "linesLower": "lines {{routes}}",
     "dwellRoutes": "Longest dwell at stops of lines {{routes}}",

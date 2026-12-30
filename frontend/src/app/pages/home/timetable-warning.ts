@@ -50,21 +50,21 @@ export function coverageLeft(f: FeedCoverage): string {
   `,
   styles: `
     .tile {
-      margin-bottom: 1.5rem;
+      margin-bottom: 1rem;
     }
 
     .tile ::ng-deep mat-card {
-      border: 2px solid var(--danger);
+      border: 1px solid var(--danger);
     }
 
     h2 {
       margin: 0 0 0.25rem;
-      font-size: 1.05rem;
+      font-size: var(--text-lg);
     }
 
     p {
       margin: 0 0 0.5rem;
-      font-size: 0.85rem;
+      font-size: var(--text-sm);
     }
 
     ul {
@@ -80,7 +80,7 @@ export function coverageLeft(f: FeedCoverage): string {
       gap: 0.25rem 0.75rem;
       padding: 0.35rem 0;
       border-top: 1px solid var(--border);
-      font-size: 0.9rem;
+      font-size: var(--text-sm);
     }
   `,
 })

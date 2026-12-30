@@ -1,20 +1,19 @@
 import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
-import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
-import { ActivatedRoute } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Store } from '@ngrx/store';
 import { timer } from 'rxjs';
 import { TimeSeriesChart } from '../../../shared/time-series-chart/time-series-chart';
 import { PositionHistoryActions } from '../../../store/position-history/position-history.actions';
 import { positionHistoryFeature } from '../../../store/position-history/position-history.reducer';
-import { formatDelay, localTime } from '../../../shared/format/time';
+import { formatDelay } from '../../../shared/format/time';
 import { bandRows, formatShare } from './delay-bands';
+import { injectMapChoices } from './map-choices';
 import { RouteActivity } from '../../../core/models/models';
 import { RouteBadge } from '../../../shared/route-kind/route-kinds';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
-import { MatCard } from '@angular/material/card';
 import { MatTableModule } from '@angular/material/table';
-import { Collapsible, Loading, StatTile, TileGrid } from '../../../shared/ui';
+import { Card, Collapsible, Loading, RankedItem, RankedList } from '../../../shared/ui';
 import { LocalDatePipe, LocalNumberPipe } from '../../../shared/i18n/locale-pipes';
 import { t, tn } from '../../../core/i18n/t';
 
@@ -50,13 +49,11 @@ export function untilNow(now = new Date()): string {
   return new Date(Math.ceil(now.getTime() / 60_000) * 60_000).toISOString();
 }
 
-const sameList = (a: string[], b: string[]) =>
-  a.length === b.length && a.every((x, i) => x === b[i]);
-
 /**
  * Recorded vehicle positions of today's service (from its first bus), for the operators and lines chosen on the live
- * map above (mapAgency, mapRoute in the URL; none means all): vehicles running and mean delay, the lines by delay, the
- * stops with the longest dwell and the delay distribution. Read again each minute; the day turns over when the next
+ * map above (mapAgency, mapRoute in the URL; none means all): the lines by delay, the stops with the longest dwell,
+ * vehicles running and mean delay over the day, and the delay distribution. It also loads the figures at the top of
+ * the page (PositionFigures). Read again each minute; the day turns over when the next
  * day's first bus leaves.
  */
 @Component({
@@ -67,13 +64,13 @@ const sameList = (a: string[], b: string[]) =>
     LocalNumberPipe,
     LocalDatePipe,
     RouteBadge,
-    StatTile,
-    TileGrid,
+    Card,
+    RankedItem,
+    RankedList,
     Collapsible,
     MatButton,
     MatButtonToggle,
     MatButtonToggleGroup,
-    MatCard,
     MatTableModule,
   ],
   templateUrl: './position-history.html',
@@ -86,7 +83,7 @@ export class PositionHistory {
   protected readonly bandColumns = ['delay', 'vehicles', 'reports', 'share'];
   protected readonly minDelayReports = MIN_DELAY_REPORTS;
   private readonly store = inject(Store);
-  private readonly params = toSignal(inject(ActivatedRoute).queryParamMap, { requireSync: true });
+  private readonly choices = injectMapChoices();
 
   protected readonly today = this.store.selectSignal(positionHistoryFeature.selectToday);
   protected readonly series = this.store.selectSignal(positionHistoryFeature.selectSeries);
@@ -104,12 +101,10 @@ export class PositionHistory {
   );
 
   /** The live map's choices (URL): the lines and the operators; empty for all. */
-  protected readonly chosenRoutes = computed(() => this.params().getAll('mapRoute'), {
-    equal: sameList,
-  });
-  private readonly chosenAgencies = computed(() => this.params().getAll('mapAgency'), {
-    equal: sameList,
-  });
+  protected readonly chosenRoutes = this.choices.routes;
+  private readonly chosenAgencies = this.choices.agencies;
+  /** What the figures cover: "today from 03:20 · all lines · BKM". */
+  protected readonly coverage = this.choices.coverage;
 
   /** Which end of the ranking is shown. */
   protected readonly order = signal<'most' | 'least'>('most');
@@ -125,37 +120,20 @@ export class PositionHistory {
   private readonly delays = this.store.selectSignal(positionHistoryFeature.selectDelays);
   protected readonly delayBands = computed(() => bandRows(this.delays()));
 
-  /** "today from 03:20 · lines 2, 10 · BKM", or with all lines and operators. */
-  protected readonly coverage = computed(() => {
-    const today = this.today();
-    if (!today) return '';
-    const agencies = this.chosenAgencies();
-    return t('history.coverage', {
-      window: t('history.todayLower', { time: this.time(today.from) }),
-      routes: this.routesLabel(true),
-      operators: agencies.length ? agencies.join(', ') : t('history.allOperatorsLower'),
-    });
-  });
-
-  /** A text for the chosen lines, from its key for none (all lines), one ({{route}}) and several ({{routes}}). */
-  private linesText(all: string, one: string, several: string): string {
-    const routes = this.chosenRoutes();
-    if (!routes.length) return t(all);
-    return routes.length === 1
-      ? t(one, { route: routes[0] })
-      : t(several, { routes: routes.join(', ') });
+  /** A route's delay as a share of the longest one; none for buses running early. */
+  protected delayShare(r: RouteActivity): number {
+    const longest = this.rankings()?.most[0].meanDelaySeconds ?? 0;
+    return longest > 0 ? Math.max(0, r.meanDelaySeconds! / longest) : 0;
   }
 
   /** "All lines", "Line 10" or "Lines 2, 10". */
-  protected routesLabel(lower = false): string {
-    return lower
-      ? this.linesText('history.allLinesLower', 'history.lineLower', 'history.linesLower')
-      : this.linesText('history.allLines', 'history.lineX', 'history.linesX');
+  protected routesLabel(): string {
+    return this.choices.linesText('history.allLines', 'history.lineX', 'history.linesX');
   }
 
   /** The dwell card's heading: every line's stops, one line's, or several lines'. */
   protected readonly dwellTitle = computed(() =>
-    this.linesText('history.dwellAll', 'history.dwellRoute', 'history.dwellRoutes'),
+    this.choices.linesText('history.dwellAll', 'history.dwellRoute', 'history.dwellRoutes'),
   );
 
   protected readonly showTable = signal(false);
@@ -222,7 +200,4 @@ export class PositionHistory {
       );
     });
   }
-
-  /** "03:20": Białystok's clock, wherever the page is opened (the timetable's times are the city's). */
-  protected readonly time = localTime;
 }

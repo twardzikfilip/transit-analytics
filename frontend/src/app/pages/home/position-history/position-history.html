@@ -1,58 +1,15 @@
-<header class="section-head">
-  <h2>{{ t('history.title') }}</h2>
-  @if (today(); as d) {
-    <span class="muted today">{{ t('history.today', { time: time(d.from) }) }}</span>
-  }
-  @if (series()?.summary; as s) {
-    @if (s.last) {
-      <span class="muted last">{{
-        t('history.lastRecorded', { when: s.last | date: 'medium' })
-      }}</span>
-    }
-  }
-</header>
-
-@if (series()?.summary; as s) {
-  <app-tile-grid class="figures" [class.loading]="loadingSeries()">
-    <app-stat-tile
-      class="figure"
-      [label]="t('history.runningNow')"
-      [value]="s.latestVehicles | number"
-      [note]="
-        s.latestPoll
-          ? t('history.inPoll', { time: s.latestPoll | date: 'HH:mm' })
-          : t('history.noPoll')
-      "
-    />
-    <app-stat-tile
-      class="figure"
-      [label]="t('history.mostAtOnce')"
-      [value]="s.peakVehicles | number"
-      [note]="t('history.largestPoll')"
-    />
-    <app-stat-tile
-      class="figure"
-      [label]="t('history.differentVehicles')"
-      [value]="s.vehicles | number"
-      [note]="t('history.wholeWindow')"
-    />
-    <app-stat-tile
-      class="figure"
-      [label]="t('history.meanDelay')"
-      [value]="formatDelay(s.meanDelaySeconds)"
-      [note]="t('history.overReports', { count: s.samples | number })"
-    />
-  </app-tile-grid>
-} @else if (loadingSeries()) {
-  <app-loading kind="tiles" [count]="4" [label]="t('history.loadingRecorded')" />
-}
-
-<!-- The lines by mean delay today (the chosen ones, when any), from either end. -->
-@if (rankings()) {
-  <mat-card appearance="outlined" class="ranking" [class.loading]="loadingRoutes()">
-    <div class="ranking-head">
-      <h3>{{ t('history.ranking') }}</h3>
+<!-- Two rankings side by side: the lines by mean delay today (the chosen ones, when any), from either end; and the
+     stops where buses dwell longest, on the chosen lines or on every line. -->
+<div class="pair">
+  @if (rankings()) {
+    <app-card
+      class="ranking"
+      [class.loading]="loadingRoutes()"
+      [heading]="t('history.ranking')"
+      [intro]="t('history.rankingIntro', { n: minDelayReports })"
+    >
       <mat-button-toggle-group
+        card-actions
         class="order"
         hideSingleSelectionIndicator
         [attr.aria-label]="t('history.rankingOrder')"
@@ -62,67 +19,60 @@
         <mat-button-toggle value="most">{{ t('history.mostDelay') }}</mat-button-toggle>
         <mat-button-toggle value="least">{{ t('history.leastDelay') }}</mat-button-toggle>
       </mat-button-toggle-group>
-    </div>
-    <p class="muted small">{{ t('history.rankingIntro', { n: minDelayReports }) }}</p>
-    <ol>
-      @for (x of ranked(); track x.route) {
-        <li>
-          <span class="route-badge" [appRouteBadge]="x.route">{{ x.route }}</span>
-          <strong>{{ formatDelay(x.meanDelaySeconds) }}</strong>
-        </li>
-      }
-    </ol>
-  </mat-card>
-} @else if (loadingRoutes()) {
-  <app-loading kind="lines" [count]="5" [label]="t('history.loadingRankings')" />
-}
-
-<!-- The stops where buses dwell longest: on the chosen lines, or on every line. -->
-@if (dwell(); as d) {
-  <mat-card appearance="outlined" class="dwell" [class.loading]="loadingDwell()">
-    <h3>{{ dwellTitle() }}</h3>
-    <p class="muted small">{{ t('history.dwellIntro') }}</p>
-    @if (d.length) {
-      <ol>
-        @for (s of d; track s.stop) {
-          <li>
-            <span class="stop">{{ s.stop }}</span>
-            <strong>{{ formatDelay(s.meanSeconds) }}</strong>
-            <span class="muted small">{{ tn('history.visits', s.visits) }}</span>
-          </li>
+      <app-ranked-list split>
+        @for (x of ranked(); track x.route) {
+          <app-ranked-item [value]="formatDelay(x.meanDelaySeconds)" [share]="delayShare(x)">
+            <span class="route-badge" [appRouteBadge]="x.route">{{ x.route }}</span>
+          </app-ranked-item>
         }
-      </ol>
-    } @else {
-      <p class="muted">{{ t('history.dwellNone') }}</p>
-    }
-  </mat-card>
-} @else if (loadingDwell()) {
-  <app-loading kind="lines" [count]="5" [label]="t('history.loadingDwell')" />
-}
+      </app-ranked-list>
+    </app-card>
+  } @else if (loadingRoutes()) {
+    <app-loading kind="lines" [count]="5" [label]="t('history.loadingRankings')" />
+  }
 
-<mat-card appearance="outlined" class="chart-card">
-  <div class="chart-head">
-    <div>
-      <h2>{{ t('history.chartTitle') }}</h2>
-      <p class="muted">
-        {{
-          t('history.chartIntro', {
-            routes: routesLabel(),
-            step: stepLabel(),
-          })
-        }}
-      </p>
-    </div>
-    <button
-      matButton="outlined"
-      type="button"
-      class="table-toggle"
-      (click)="showTable.set(!showTable())"
-      [attr.aria-pressed]="showTable()"
+  @if (dwell(); as d) {
+    <app-card
+      class="dwell"
+      [class.loading]="loadingDwell()"
+      [heading]="dwellTitle()"
+      [intro]="t('history.dwellIntro')"
     >
-      {{ t(showTable() ? 'history.showCharts' : 'history.showTable') }}
-    </button>
-  </div>
+      @if (d.length) {
+        <app-ranked-list>
+          @for (s of d; track s.stop) {
+            <app-ranked-item
+              [value]="formatDelay(s.meanSeconds)"
+              [share]="s.meanSeconds / d[0].meanSeconds"
+            >
+              {{ s.stop }} <span class="muted visits">{{ tn('history.visits', s.visits) }}</span>
+            </app-ranked-item>
+          }
+        </app-ranked-list>
+      } @else {
+        <p class="muted">{{ t('history.dwellNone') }}</p>
+      }
+    </app-card>
+  } @else if (loadingDwell()) {
+    <app-loading kind="lines" [count]="5" [label]="t('history.loadingDwell')" />
+  }
+</div>
+
+<app-card
+  class="chart-card"
+  [heading]="t('history.chartTitle')"
+  [intro]="t('history.chartIntro', { routes: routesLabel(), step: stepLabel() })"
+>
+  <button
+    card-actions
+    matButton="outlined"
+    type="button"
+    class="table-toggle"
+    (click)="showTable.set(!showTable())"
+    [attr.aria-pressed]="showTable()"
+  >
+    {{ t(showTable() ? 'history.showCharts' : 'history.showTable') }}
+  </button>
 
   @if (charts(); as c) {
     @if (showTable()) {
@@ -162,35 +112,41 @@
         </table>
       </div>
     } @else {
-      <h3>{{ t('history.vehiclesRunning') }}</h3>
-      <app-time-series-chart
-        [points]="c.vehicles"
-        [from]="c.from"
-        [to]="c.to"
-        [stepMs]="c.stepMs"
-        [unit]="t('history.vehiclesUnit')"
-        [label]="t('history.vehiclesOverTime')"
-        [loading]="loadingSeries()"
-      />
-      <h3>
-        {{ t('history.meanDelay') }} <span class="muted">{{ t('history.belowZero') }}</span>
-      </h3>
-      <app-time-series-chart
-        [points]="c.delay"
-        [from]="c.from"
-        [to]="c.to"
-        [stepMs]="c.stepMs"
-        [unit]="t('live.min')"
-        [label]="t('history.delayOverTime')"
-        [format]="delayTooltip"
-        [axisFormat]="delayAxis"
-        [loading]="loadingSeries()"
-      />
+      <div class="charts">
+        <div>
+          <h3>{{ t('history.vehiclesRunning') }}</h3>
+          <app-time-series-chart
+            [points]="c.vehicles"
+            [from]="c.from"
+            [to]="c.to"
+            [stepMs]="c.stepMs"
+            [unit]="t('history.vehiclesUnit')"
+            [label]="t('history.vehiclesOverTime')"
+            [loading]="loadingSeries()"
+          />
+        </div>
+        <div>
+          <h3>
+            {{ t('history.meanDelay') }} <span class="muted">{{ t('history.belowZero') }}</span>
+          </h3>
+          <app-time-series-chart
+            [points]="c.delay"
+            [from]="c.from"
+            [to]="c.to"
+            [stepMs]="c.stepMs"
+            [unit]="t('live.min')"
+            [label]="t('history.delayOverTime')"
+            [format]="delayTooltip"
+            [axisFormat]="delayAxis"
+            [loading]="loadingSeries()"
+          />
+        </div>
+      </div>
     }
   } @else {
     <app-loading kind="map" height="300px" [label]="t('history.loadingCharts')" />
   }
-</mat-card>
+</app-card>
 
 <!-- Collapsed at first, as the trackers' list below. -->
 <app-collapsible framed class="delays-card" [attr.aria-label]="t('history.distribution')">

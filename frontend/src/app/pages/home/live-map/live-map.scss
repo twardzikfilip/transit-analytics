@@ -44,7 +44,12 @@
 }
 
 .map {
-  height: 480px;
+  height: 560px;
+
+  @media (max-width: 600px) {
+    height: 420px;
+  }
+
   border-radius: var(--radius);
   border: 1px solid var(--border);
 }
@@ -54,7 +59,7 @@
   flex-wrap: wrap;
   gap: 0.4rem 1.5rem;
   margin-top: 0.5rem;
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
 
   .group,
   .item {
@@ -85,5 +90,5 @@
 
 .source {
   margin: 0.5rem 0 0;
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
 }

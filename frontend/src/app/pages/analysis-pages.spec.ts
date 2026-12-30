@@ -1,3 +1,5 @@
+import { PageBack } from '../core/title/page-back';
+import { PositionFigures } from './home/position-history/position-figures';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
@@ -123,8 +125,6 @@ describe('Position history (Home)', () => {
         },
       }),
     );
-    // In Białystok's time, wherever the browser is.
-    expect(text(el.querySelector('.section-head .today'))).toBe('Today’s service, from 03:20');
     expect(el.querySelector('app-time-window')).toBeNull();
     expect(el.querySelector('mat-select')).toBeNull();
   });
@@ -198,6 +198,50 @@ describe('Position history (Home)', () => {
       'More than 5 min (5–10)',
       'More than 10 min',
     ]);
+  });
+});
+
+describe('Position figures (Home)', () => {
+  it("shows today's four figures and what they cover: the map's lines and operators", () => {
+    const today = { day: '2026-11-16', from: '2026-11-16T02:20:00Z', end: '2026-11-16T23:14:00Z' };
+    const series = {
+      from: today.from,
+      to: '2026-11-16T12:00:00Z',
+      stepSeconds: 60,
+      route: null,
+      points: [],
+      summary: {
+        samples: 1500,
+        vehicles: 219,
+        peakVehicles: 210,
+        latestVehicles: 158,
+        latestPoll: '2026-11-16T12:00:00Z',
+        meanDelaySeconds: 44,
+        first: today.from,
+        last: '2026-11-16T12:00:00Z',
+      },
+    };
+    const { el, store } = renderPage(
+      PositionFigures,
+      stateAfter(
+        positionHistoryFeature,
+        PositionHistoryActions.loadTodaySuccess({ today }),
+        PositionHistoryActions.loadFleetSuccess({ series }),
+      ),
+      { mapRoute: ['2', '10'], mapAgency: 'BKM' },
+    );
+    // From the first bus, in Białystok's time, wherever the browser is.
+    expect(text(el.querySelector('app-section-header p'))).toBe(
+      'today from 03:20 · lines 2, 10 · BKM',
+    );
+    expect([...el.querySelectorAll('app-stat-tile .value')].map(text)).toEqual([
+      '158',
+      '210',
+      '219',
+      '0:44',
+    ]);
+    // PositionHistory loads them, once for the page.
+    expect(store.dispatch).not.toHaveBeenCalled();
   });
 });
 
@@ -295,7 +339,7 @@ describe('Position history rankings and dwell', () => {
     PositionHistoryActions.loadDwellSuccess({ dwell }),
   );
   const ranked = (el: HTMLElement) =>
-    [...el.querySelectorAll('.ranking li')].map(
+    [...el.querySelectorAll('.ranking app-ranked-item')].map(
       (li) => `${text(li.querySelector('.route-badge'))} ${text(li.querySelector('strong'))}`,
     );
 
@@ -313,7 +357,7 @@ describe('Position history rankings and dwell', () => {
       '3',
     ]);
     const { el, fixture } = renderPage(PositionHistory, state);
-    expect(text(el.querySelector('.ranking h3'))).toBe('Lines by mean delay');
+    expect(text(el.querySelector('.ranking h2'))).toBe('Lines by mean delay');
     expect(ranked(el)[0]).toBe('12 6:00');
     expect(ranked(el)).toHaveLength(10);
 
@@ -329,20 +373,22 @@ describe('Position history rankings and dwell', () => {
   it("ranks only the map's lines when some are chosen, and titles their dwell", () => {
     expect(delayRankings(routes, ['3', '7', 'X']).most.map((r) => r.route)).toEqual(['7', '3']);
     const all = renderPage(PositionHistory, state);
-    expect(text(all.el.querySelector('.dwell h3'))).toBe('Longest dwell at stops');
+    expect(text(all.el.querySelector('.dwell h2'))).toBe('Longest dwell at stops');
     expect(
-      [...all.el.querySelectorAll('.dwell li')].map((li) => [...li.children].map(text).join(' ')),
-    ).toEqual(['Rynek Kościuszki 0:52 310 visits', 'Lipowa 0:41 120 visits']);
+      [...all.el.querySelectorAll('.dwell app-ranked-item')].map((li) =>
+        [li.querySelector('.what'), li.querySelector('.value')].map(text).join(' '),
+      ),
+    ).toEqual(['Rynek Kościuszki 310 visits 0:52', 'Lipowa 120 visits 0:41']);
     TestBed.resetTestingModule();
 
     const one = renderPage(PositionHistory, state, { mapRoute: '3' });
     expect(ranked(one.el)).toEqual(['3 1:30']);
-    expect(text(one.el.querySelector('.dwell h3'))).toBe('Longest dwell at stops of line 3');
+    expect(text(one.el.querySelector('.dwell h2'))).toBe('Longest dwell at stops of line 3');
     TestBed.resetTestingModule();
 
     const two = renderPage(PositionHistory, state, { mapRoute: ['3', '7'] });
     expect(ranked(two.el)).toEqual(['7 3:30', '3 1:30']);
-    expect(text(two.el.querySelector('.dwell h3'))).toBe('Longest dwell at stops of lines 3, 7');
+    expect(text(two.el.querySelector('.dwell h2'))).toBe('Longest dwell at stops of lines 3, 7');
   });
 
   it('shows loading bars, not text, while they load', () => {
@@ -733,7 +779,11 @@ describe('Routes page', () => {
       'Delay in peak hours',
       'Frequency in peak hours',
       'Delay off-peak',
-      'Frequency off-peak',
+    ]);
+    expect([...el.querySelectorAll('app-section-header h2')].map(text)).toEqual([
+      'Service',
+      'Speed',
+      'Reliability',
     ]);
     // "route value" per row.
     const ranks = (tile: Element) =>
