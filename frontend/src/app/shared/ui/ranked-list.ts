@@ -7,20 +7,23 @@ import {
 } from '@angular/core';
 
 /**
- * A ranking (a top 10): `app-ranked-item`s numbered in their order; `split` sets it in two columns where there is room.
+ * A ranking (a top 10): `app-ranked-item`s numbered in their order; `split` sets it in two columns where the list itself is wide enough.
  */
 @Component({
   selector: 'app-ranked-list',
   changeDetection: ChangeDetectionStrategy.OnPush,
   host: { role: 'list', '[class.split]': 'split()' },
-  template: `<ng-content />`,
+  template: `<div class="items" role="presentation"><ng-content /></div>`,
   styles: `
     :host {
       display: block;
+      container-type: inline-size;
+    }
+    .items {
       counter-reset: rank;
     }
-    @media (min-width: 1100px) {
-      :host(.split) {
+    @container (min-width: 32rem) {
+      :host(.split) .items {
         columns: 2;
         column-gap: 2rem;
       }
@@ -54,11 +57,8 @@ export class RankedList {
       grid-template-columns: 1.5rem minmax(0, 1fr) auto;
       align-items: center;
       gap: 0.25rem 0.5rem;
-      padding: 0.35rem 0;
+      padding: 0.375rem 0;
       break-inside: avoid;
-    }
-    :host(:not(:last-child)) {
-      border-bottom: 1px solid var(--border);
     }
     :host::before {
       content: counter(rank);
@@ -77,14 +77,14 @@ export class RankedList {
     .bar {
       grid-column: 2 / -1;
       height: 4px;
-      border-radius: 999px;
-      background: var(--hover);
+      border-radius: var(--radius-pill);
+      background: var(--progress-rest);
       overflow: hidden;
     }
     .bar span {
       display: block;
       height: 100%;
-      border-radius: 999px;
+      border-radius: var(--radius-pill);
       background: var(--brand);
     }
   `,

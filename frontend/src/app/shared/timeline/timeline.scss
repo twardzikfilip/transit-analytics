@@ -6,22 +6,12 @@
   position: relative;
 }
 
+/* Above its chart. */
 .legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1rem;
-  margin: 0 0 0.5rem;
-  padding: 0;
-  font-size: var(--text-sm);
-  color: var(--muted);
+  padding: 0 0 0.5rem;
 }
 
 .swatch {
-  display: inline-block;
-  width: 16px;
-  height: 10px;
-  border-radius: var(--radius-sm);
-
   &.depot {
     background: var(--depot);
   }
@@ -45,13 +35,13 @@ svg {
 
 .time {
   fill: var(--muted);
-  font-size: 11px;
+  font-size: var(--text-chart);
   font-variant-numeric: tabular-nums;
 }
 
 .name {
   fill: var(--fg);
-  font-size: 12px;
+  font-size: var(--text-chart);
   font-variant-numeric: tabular-nums;
 }
 
@@ -77,7 +67,7 @@ svg {
 
 .break-label {
   fill: var(--muted);
-  font-size: 10px;
+  font-size: var(--text-chart-sm);
 }
 
 .hit {

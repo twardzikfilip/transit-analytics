@@ -49,7 +49,7 @@ export function offsetLine(
       <span class="muted">{{ t('delayGen.changePerBus') }}</span>
       @for (c of classes; track c.to) {
         <app-legend-item shape="none"
-          ><span class="swatch" [style.background]="c.color"></span
+          ><span class="swatch line" [style.background]="c.color"></span
           >{{ t(c.label) }}</app-legend-item
         >
       }
@@ -58,13 +58,6 @@ export function offsetLine(
   styles: `
     :host {
       display: block;
-    }
-
-    .swatch {
-      display: inline-block;
-      width: 22px;
-      height: 6px;
-      border-radius: var(--radius-sm);
     }
   `,
 })

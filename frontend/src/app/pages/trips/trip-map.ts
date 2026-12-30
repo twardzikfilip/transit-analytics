@@ -77,7 +77,7 @@ export function stopTooltip(stop: TripDetailStop, total: number): string {
     }
     <div
       #map
-      class="map"
+      class="leaflet-map small framed"
       role="region"
       [attr.aria-label]="t('trips.map.label', { route: run().trip.route })"
     ></div>
@@ -98,26 +98,10 @@ export function stopTooltip(stop: TripDetailStop, total: number): string {
       display: block;
       margin: 0.5rem 0;
     }
-    .map {
-      height: 360px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-    }
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.25rem 1rem;
-      margin-top: 0.35rem;
-      font-size: var(--text-sm);
-    }
-    .item {
-      display: inline-flex;
-      align-items: center;
-      gap: 0.3rem;
-    }
+
     .key {
       display: inline-block;
-      width: 1.4rem;
+      width: 1.5rem;
       border-top: 4px solid;
     }
     .key.route {

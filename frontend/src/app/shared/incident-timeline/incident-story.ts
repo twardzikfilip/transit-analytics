@@ -1,7 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { IncidentSpan } from '../../core/models/models';
 import { PathLine, PathMap } from '../map/path-map';
-import { cssColor } from '../palette';
+import { SERIES_COLORS } from '../palette';
 import { IncidentTimeline } from './incident-timeline';
 import { t } from '../../core/i18n/t';
 
@@ -32,7 +32,7 @@ export class IncidentStory {
   readonly paths = input<{ vehicle: string; points: [number, number][] }[]>([]);
 
   protected readonly lines = computed<PathLine[]>(() => {
-    const colors = [cssColor('--chart-series-2', '#eb6834'), cssColor('--chart-line', '#1e88e5')];
+    const colors = [SERIES_COLORS[1], SERIES_COLORS[0]];
     return this.paths()
       .filter((p) => p.points.length > 0)
       .map((p, i) => ({

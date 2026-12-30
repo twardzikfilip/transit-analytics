@@ -22,19 +22,19 @@
     ><span legend-glyph class="bar stood"></span>{{ t('trips.stood') }}</app-legend-item
   >
   <app-legend-item shape="none"
-    ><span legend-glyph class="mark" [style.background]="change">⇄</span
+    ><span legend-glyph class="sign" [style.--sign-color]="change">⇄</span
     >{{ t('trips.changed') }}</app-legend-item
   >
   <app-legend-item shape="none"
-    ><span legend-glyph class="mark" [style.background]="notRun">↩</span
+    ><span legend-glyph class="sign" [style.--sign-color]="notRun">↩</span
     >{{ t('trips.turnedShort') }}</app-legend-item
   >
   <app-legend-item shape="none"
-    ><span legend-glyph class="mark" [style.background]="notRun">✕</span
+    ><span legend-glyph class="sign" [style.--sign-color]="notRun">✕</span
     >{{ t('trips.lost') }}</app-legend-item
   >
   <app-legend-item shape="none"
-    ><span legend-glyph class="mark" [style.background]="change">↷</span
+    ><span legend-glyph class="sign" [style.--sign-color]="change">↷</span
     >{{ t('trips.detour') }}</app-legend-item
   >
 </app-legend>

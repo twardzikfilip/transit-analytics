@@ -70,12 +70,6 @@ import { injectMapChoices } from './map-choices';
     .last {
       font-size: var(--text-sm);
     }
-    .figures {
-      transition: opacity 0.15s;
-    }
-    .figures.loading {
-      opacity: 0.55;
-    }
   `,
 })
 export class PositionFigures {

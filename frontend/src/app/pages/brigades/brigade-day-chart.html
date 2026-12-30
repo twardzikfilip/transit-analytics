@@ -1,4 +1,4 @@
-<div class="scroll">
+<div class="scroll" tabindex="0">
   <svg
     [attr.width]="width()"
     [attr.height]="height"
@@ -146,7 +146,7 @@
   </svg>
 </div>
 @if (tip(); as t) {
-  <div class="tooltip" role="status" [style.left.px]="t.left">
+  <div class="chart-tooltip fixed" role="status" [style.left.px]="t.left">
     <strong>{{ t.title }}</strong>
     <span>{{ tr('brigades.chart.scheduledAt', { when: t.scheduled }) }}</span>
     <span

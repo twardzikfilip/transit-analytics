@@ -1,7 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 /* The blocks' own margins give way to the column's gap. */
@@ -9,16 +9,8 @@
   margin: 0;
 }
 
-.card-heading {
-  margin: 0 0 0.5rem;
-  font-size: var(--text-lg);
-}
-
-.scroll {
-  overflow-x: auto;
-}
-
 .swatch.railway {
+  width: 1.5rem;
   height: 3px;
   background: var(--muted);
 }
@@ -31,8 +23,8 @@
 /* Stations, as on the map. */
 .dot {
   display: inline-block;
-  width: 0.7rem;
-  height: 0.7rem;
+  width: 0.75rem;
+  height: 0.75rem;
   border-radius: 50%;
   border: 1.5px solid var(--fg);
 
@@ -42,22 +34,16 @@
 
   /* Passed without stopping: small and grey. */
   &.passed {
-    width: 0.55rem;
-    height: 0.55rem;
-    border-color: var(--mark-none);
-    background: var(--mark-none);
+    width: 0.5rem;
+    height: 0.5rem;
+    border-color: var(--neutral);
+    background: var(--neutral);
   }
 }
 
 .block {
   display: block;
   font-weight: 400;
-}
-
-th.mat-mdc-header-cell,
-.mat-mdc-cell {
-  padding-left: 0.6rem;
-  padding-right: 0.6rem;
 }
 
 /* A railway's rows: a line above the first, none between them. */
@@ -71,31 +57,23 @@ tr.group > * {
 }
 
 th.corridor {
-  padding: 0.4rem 0.6rem;
   vertical-align: top;
   color: var(--fg);
   white-space: normal;
   min-width: 12rem;
 
   app-tag {
-    margin-top: 0.3rem;
+    margin-top: 0.25rem;
   }
-}
-
-td.num,
-th.num {
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 
 .rules,
 .solutions {
   margin: 0.5rem 0 0;
-  padding-left: 1.2rem;
+  padding-left: 1.25rem;
 
   li + li {
-    margin-top: 0.35rem;
+    margin-top: 0.375rem;
   }
 }
 

@@ -13,12 +13,32 @@ export function cssColor(token: string, fallback: string): string {
   return getComputedStyle(document.documentElement).getPropertyValue(token).trim() || fallback;
 }
 
+/**
+ * The series colours, in order: the app's blue, orange, green, rouge, amber, violet and grey, as the inks of the light
+ * theme in styles.scss. White text reads on each (4.5:1 or more), and neighbours stay apart for colour-blind readers.
+ * For maps (always light) and for bars that carry text; charts take --chart-line and its followers, which follow the
+ * theme.
+ */
+export const SERIES_COLORS = [
+  '#2470c9',
+  '#c2500c',
+  '#1b6e45',
+  '#a82850',
+  '#7a5200',
+  '#5443c4',
+  '#56676f',
+];
+const [BLUE, ORANGE, GREEN, , AMBER, VIOLET, GREY] = SERIES_COLORS;
+
+/** Critical: the top of the delay scale, a trip or a part of one that didn't run (--red-fill in styles.scss). */
+const CRITICAL = '#d7301f';
+
 /** Delay scale (Delays map): on time (≤ 1 min late, or early) green → 3 min yellow → 6 min orange → 10+ min red. */
 export const DELAY_STOPS: { seconds: number; color: string; label: string }[] = [
   { seconds: 60, color: '#2e9e5b', label: 'palette.onTime' },
   { seconds: 180, color: '#f2c12e', label: 'palette.min3' },
   { seconds: 360, color: '#f07f22', label: 'palette.min6' },
-  { seconds: 600, color: '#d7301f', label: 'palette.min10' },
+  { seconds: 600, color: CRITICAL, label: 'palette.min10' },
 ];
 
 /** Neutral grey: no data, not seen, no figure (always with a label). */
@@ -63,31 +83,21 @@ function hex(color: string): number[] {
  * Sequential blue, light → dark (reference palette steps 250–700; the lightest still stands out on a grey map),
  * for magnitudes such as buses per stretch.
  */
-export const SEQUENTIAL_BLUE = ['#86b6ef', '#5598e7', '#2a78d6', '#1c5cab', '#104281', '#0d366b'];
+export const SEQUENTIAL_BLUE = ['#86b6ef', '#5598e7', BLUE, '#1c5cab', '#104281', '#0d366b'];
+
+/** Dark ink for outlines and dots on maps (chosen or highlighted marks, stops). */
+export const INK = '#1f2933';
+/** White, for outlines that separate neighbouring areas on maps. */
+export const WHITE = '#ffffff';
 
 /**
- * City boundaries on maps: both 1 px in Bootstrap's $dark, the city limits dashed and the centre (Osiedle Centrum)
+ * City boundaries on maps: both 1 px in dark ink, the city limits dashed and the centre (Osiedle Centrum)
  * solid. Drawn under the vehicles and named in the map legend.
  */
 export const BOUNDARY_STYLES = {
-  city: { color: '#212529', dashArray: '6 4', weight: 1, label: 'palette.cityLimits' },
-  centre: { color: '#212529', dashArray: undefined, weight: 1, label: 'palette.cityCentre' },
+  city: { color: INK, dashArray: '6 4', weight: 1, label: 'palette.cityLimits' },
+  centre: { color: INK, dashArray: undefined, weight: 1, label: 'palette.cityCentre' },
 } as const;
-
-/**
- * Categorical colours for a route's recorded variants (Routes, routes without a timetable), in order: the most driven
- * first; further ones repeat them. Checked with the dataviz palette validator (light surface); every variant is also
- * named in a list beside the map.
- */
-export const VARIANT_COLORS = [
-  '#2a78d6',
-  '#eb6834',
-  '#1baf7a',
-  '#c2189b',
-  '#8a5a00',
-  '#6250d6',
-  '#d7301f',
-];
 
 /**
  * Bus lanes on maps: a wide, translucent band in the app's teal (--brand in styles.scss) under the vehicles
@@ -102,21 +112,16 @@ export const BUS_LANE_STYLE = {
 
 /** Railways on the City rail map, under the routes: railway lines, and thinner the spurs to depots and factories. */
 export const RAILWAY_STYLES = {
-  line: { color: '#495057', weight: 2, opacity: 0.8 },
-  spur: { color: '#495057', weight: 1, opacity: 0.7 },
+  line: { color: GREY, weight: 2, opacity: 0.8 },
+  spur: { color: GREY, weight: 1, opacity: 0.7 },
 } as const;
 
 /** Stations City Rail's proposal adds, on its map. */
-export const NEW_STATION_COLOR = '#e8590c';
-
-/** Dark ink for outlines and dots on maps (chosen or highlighted marks, stops). */
-export const INK = '#1f2933';
-/** White, for outlines that separate neighbouring areas on maps. */
-export const WHITE = '#ffffff';
+export const NEW_STATION_COLOR = ORANGE;
 
 /** Network coverage maps: the area near a stop (one see-through blue), and the woods (light green, lined). */
 export const COVERAGE_STYLE = {
-  covered: '#2a78d6',
+  covered: BLUE,
   forestFill: '#9fdc8f',
   forestLine: '#4f9a45',
   /** The Biała valley: light blue, lined like the woods. */
@@ -152,22 +157,18 @@ export const ROUTE_KIND_COLORS: Record<RouteSubtype, { token: string; fallback: 
 /** Route numbers on a route kind's colour. */
 export const ROUTE_TEXT_COLOR = '#fff';
 
-/** BKM's colours, as $green_bkm and $lightblue_bkm (--green-bkm, --lightblue-bkm) in styles.scss. */
-export const GREEN_BKM = '#4cb034';
-export const LIGHTBLUE_BKM = '#2393ca';
-
 /**
- * Brigades: consecutive trips alternate between BKM's light blue and green; a part not run (status: critical), not
+ * Brigades: consecutive trips alternate between blue and green (--blue-fill, --green-fill in styles.scss); a part not run (status: critical), not
  * seen or without data (neutral), a change of bus (status: warning).
  */
-export const TRIP_COLORS = [LIGHTBLUE_BKM, GREEN_BKM];
-export const NOT_RUN_COLOR = '#d7301f';
+export const TRIP_COLORS = [BLUE, GREEN];
+export const NOT_RUN_COLOR = CRITICAL;
 export const NOT_SEEN_COLOR = NEUTRAL_GREY;
-export const CHANGE_COLOR = '#d48806';
+export const CHANGE_COLOR = AMBER;
 
 /** Bus lanes by direction: one direction only, and both ways. */
-export const ONE_WAY_COLOR = '#6f42c1';
-export const BOTH_WAYS_COLOR = '#e8590c';
+export const ONE_WAY_COLOR = VIOLET;
+export const BOTH_WAYS_COLOR = ORANGE;
 
 /**
  * The diverging scale for a change in delay (seconds per bus): blue where buses recover delay, red where they gain
@@ -176,10 +177,10 @@ export const BOTH_WAYS_COLOR = '#e8590c';
  */
 export const DELAY_CHANGE_CLASSES: { to: number; color: string; label: string; dark: boolean }[] = [
   { to: -60, color: '#104281', label: 'palette.recovers60', dark: true },
-  { to: -30, color: '#2a78d6', label: 'palette.recovers30', dark: true },
+  { to: -30, color: BLUE, label: 'palette.recovers30', dark: true },
   { to: -10, color: '#86b6ef', label: 'palette.recovers10', dark: false },
   { to: 10, color: '#d4d3ce', label: 'palette.within10', dark: false },
   { to: 30, color: '#ec948a', label: 'palette.gains10', dark: false },
-  { to: 60, color: '#e34948', label: 'palette.gains30', dark: true },
+  { to: 60, color: '#d03b3b', label: 'palette.gains30', dark: true },
   { to: Infinity, color: '#a32626', label: 'palette.gains60', dark: true },
 ];

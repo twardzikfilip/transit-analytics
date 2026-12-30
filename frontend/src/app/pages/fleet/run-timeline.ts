@@ -30,8 +30,7 @@ interface Hover {
   template: `
     <app-legend class="legend">
       <app-legend-item shape="none">
-        <span class="swatch" style="background: var(--lightblue-bkm)"></span
-        >{{ tr('fleet.legendRun') }}
+        <span class="swatch" style="background: var(--blue-fill)"></span>{{ tr('fleet.legendRun') }}
       </app-legend-item>
       <app-legend-item shape="none"
         ><span class="swatch dashed"></span>{{ tr('fleet.legendBreak') }}</app-legend-item
@@ -89,7 +88,7 @@ interface Hover {
               [attr.width]="r.w"
               [attr.height]="bar"
               rx="2"
-              style="fill: var(--lightblue-bkm)"
+              style="fill: var(--blue-fill)"
               (pointerenter)="show(r, row.mid)"
             />
             @if (r.w > r.text.length * 7 + 6) {
@@ -123,7 +122,7 @@ interface Hover {
   styles: `
     .run-label {
       fill: var(--on-fill);
-      font-size: 10px;
+      font-size: var(--text-chart-sm);
       pointer-events: none;
     }
   `,

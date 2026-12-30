@@ -1,15 +1,5 @@
-.intro {
-  margin: 0.25rem 0 0.75rem;
-}
-
-.scroll {
-  overflow-x: auto;
-}
-
 th.mat-mdc-header-cell,
 .mat-mdc-cell {
-  padding-left: 0.6rem;
-  padding-right: 0.6rem;
   vertical-align: top;
 }
 
@@ -23,7 +13,6 @@ tr.mat-mdc-row:not(.group) > * {
 }
 
 th.from {
-  padding: 0.4rem 0.6rem;
   vertical-align: top;
   font-weight: 600;
   white-space: nowrap;
@@ -54,16 +43,8 @@ td.journey {
   }
 }
 
-td.num,
-th.num {
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
-}
-
 .note {
   margin: 0.75rem 0 0;
-  font-size: var(--text-sm);
 }
 
 .stops {
@@ -76,7 +57,7 @@ th.num {
 
   ul {
     margin: 0.5rem 0 0;
-    padding-left: 1.2rem;
+    padding-left: 1.25rem;
   }
 
   li + li {

@@ -70,11 +70,11 @@ export function arrowPoints(
     <div #map class="leaflet-map" role="region" [attr.aria-label]="t('busLanes.dirMap')"></div>
     <app-legend inset class="legend">
       <app-legend-item shape="none"
-        ><span legend-glyph class="swatch" [style.background]="oneWay"></span
+        ><span legend-glyph class="swatch line" [style.background]="oneWay"></span
         >{{ t('busLanes.oneWay') }}</app-legend-item
       >
       <app-legend-item shape="none"
-        ><span legend-glyph class="swatch" [style.background]="bothWays"></span
+        ><span legend-glyph class="swatch line" [style.background]="bothWays"></span
         >{{ t('busLanes.bothWaysLegend') }}</app-legend-item
       >
       <app-legend-item shape="none"
@@ -91,18 +91,11 @@ export function arrowPoints(
       display: block;
     }
 
-    .swatch {
-      display: inline-block;
-      width: 1.4rem;
-      height: 6px;
-      border-radius: var(--radius-sm);
-    }
-
     .map ::ng-deep .lane-arrow {
       display: flex;
       align-items: center;
       justify-content: center;
-      font-size: 13px;
+      font-size: var(--text-sm);
       line-height: 1;
       color: var(--on-fill);
       text-shadow:

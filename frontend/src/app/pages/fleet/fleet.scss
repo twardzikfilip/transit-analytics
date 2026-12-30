@@ -15,7 +15,7 @@
     grid-row: 1 / -1;
   }
 
-  @media (max-width: 900px) {
+  @media (max-width: 1099px) {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: none;
 
@@ -61,28 +61,21 @@
 
 .meter {
   height: 8px;
-  margin-top: 0.35rem;
-  border-radius: 999px;
+  margin-top: 0.375rem;
+  border-radius: var(--radius-pill);
   background: var(--progress-rest);
   overflow: hidden;
 
   span {
     display: block;
     height: 100%;
-    border-radius: 999px;
+    border-radius: var(--radius-pill);
     background: var(--brand);
   }
 }
 
 /* Many changes (a long window): the list scrolls under its header. */
 .bus-changes {
-  h2 {
-    margin: 0;
-    padding: 1rem 1.25rem 0.75rem;
-    font-size: var(--text-lg);
-    font-weight: 600;
-  }
-
   ::ng-deep .scroll {
     max-height: 26rem;
     overflow-y: auto;
@@ -99,25 +92,10 @@ button.link {
   --mat-button-text-label-text-weight: 600;
 }
 
-.nowrap {
-  white-space: nowrap;
-}
-
-.loading {
-  opacity: 0.6;
-}
-
-.how ul {
-  padding-left: 1.2rem;
-}
-
 /* A bus change under its row: a time line of both buses, then a map. Hidden until opened. */
 .story-toggle {
   display: flex;
-  margin-top: 6px;
-  --mat-button-text-container-height: 1.6rem;
-  --mat-button-text-horizontal-padding: 0.5rem;
-  --mat-button-text-label-text-size: var(--text-sm);
+  margin-top: 0.375rem;
 }
 
 .story-row > td {
@@ -126,8 +104,4 @@ button.link {
 
 .story-row:not(.open) {
   display: none;
-}
-
-.scroll {
-  overflow-x: auto;
 }

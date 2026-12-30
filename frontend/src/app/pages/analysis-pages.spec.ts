@@ -979,7 +979,7 @@ describe('Routes page', () => {
     // The way back is in the header; no routes to pick on a route's own page.
     expect(TestBed.inject(PageBack).link()?.label).toBe('nav.backToRoutes');
     expect(el.querySelector('table.lines')).toBeNull();
-    expect(text(el.querySelector('.tile.regularity strong'))).toBe('A peak · D off-peak');
+    expect(text(el.querySelector('.tile.regularity [tile-value]'))).toBe('A peak · D off-peak');
     expect(text(el.querySelector('.tile.regularity'))).toContain('Peak 06:30–08:30');
     expect(store.dispatch).toHaveBeenCalledWith(RouteDetailActions.select({ route: '103' }));
     expect(text(el.querySelector('.line-title h2'))).toBe('Piastowska ⇄ Choroszcz/Cmentarz');

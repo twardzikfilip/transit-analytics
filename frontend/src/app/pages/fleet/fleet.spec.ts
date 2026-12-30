@@ -1,3 +1,4 @@
+import { SERIES_COLORS } from '../../shared/palette';
 import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatSelectHarness } from '@angular/material/select/testing';
@@ -506,7 +507,7 @@ describe('Fleet page', () => {
     const strokes = [...map.querySelectorAll('.leaflet-overlay-pane path')].map((p) =>
       p.getAttribute('stroke'),
     );
-    expect(strokes).toEqual(['#eb6834', '#eb6834', '#1e88e5']);
+    expect(strokes).toEqual([SERIES_COLORS[1], SERIES_COLORS[1], SERIES_COLORS[0]]);
 
     toggle.click();
     fixture.detectChanges();

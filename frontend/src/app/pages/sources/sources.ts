@@ -81,12 +81,11 @@ interface Source {
       }
     }
     .detail {
-      margin: 0.4rem 0 0;
+      margin: 0.375rem 0 0;
       font-size: var(--text-sm);
     }
     .note {
       margin-top: 0.75rem;
-      font-size: var(--text-sm);
     }
   `,
 })

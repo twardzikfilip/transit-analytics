@@ -16,7 +16,7 @@ export type TileTone = 'teal' | 'green' | 'violet' | 'rouge';
     :host {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--tile-min, 12rem)), 1fr));
-      gap: 0.75rem;
+      gap: 1rem;
       margin-bottom: 1rem;
     }
     @media (max-width: 600px) {
@@ -57,6 +57,8 @@ export class TileGrid {
   `,
   styles: `
     :host {
+      display: block;
+      container-type: inline-size;
       --tone: var(--link);
       --tone-soft: var(--accent-soft);
     }
@@ -122,6 +124,9 @@ export class TileGrid {
       mat-card {
         padding: 0.75rem 1rem;
       }
+    }
+    /* A narrow tile (many in a row, or a phone): a smaller figure, so it stays on one line. */
+    @container (max-width: 14rem) {
       .value {
         font-size: var(--text-xl);
       }

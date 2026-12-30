@@ -353,7 +353,7 @@ describe('Brigade day chart', () => {
       .querySelectorAll('g.trip')[2]
       .dispatchEvent(new Event('mouseenter'));
     fixture.detectChanges();
-    const tip = text((fixture.nativeElement as HTMLElement).querySelector('.tooltip'));
+    const tip = text((fixture.nativeElement as HTMLElement).querySelector('.chart-tooltip'));
     expect(tip).toContain('103 → Choroszcz/Cmentarz');
     expect(tip).toContain('Lost');
     expect(tip).toContain('bus 209');

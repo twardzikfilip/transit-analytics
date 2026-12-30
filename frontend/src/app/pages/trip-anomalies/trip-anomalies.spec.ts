@@ -1,3 +1,4 @@
+import { SERIES_COLORS } from '../../shared/palette';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
@@ -372,7 +373,7 @@ describe('Abnormal trips page', () => {
     const strokes = [...map.querySelectorAll('.leaflet-overlay-pane path')].map((p) =>
       p.getAttribute('stroke'),
     );
-    expect(strokes).toEqual(['#1e88e5', ...Array(5).fill('#eb6834')]);
+    expect(strokes).toEqual([SERIES_COLORS[0], ...Array(5).fill(SERIES_COLORS[1])]);
     expect([...map.querySelectorAll('.legend app-legend-item')].map(text)).toEqual([
       'Usual route',
       "The bus's path (dots: its reports)",

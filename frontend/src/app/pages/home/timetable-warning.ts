@@ -27,7 +27,7 @@ export function coverageLeft(f: FeedCoverage): string {
       <app-card class="tile" [attr.aria-label]="t('home.timetables.title')">
         <h2>{{ t('home.timetables.title') }}</h2>
         <p class="muted">{{ t('home.timetables.rule') }}</p>
-        <ul>
+        <ul class="fact-rows">
           @for (f of ending(); track f.feed) {
             <li>
               <strong>{{ t('timetable.feeds.' + f.feed) }}</strong>
@@ -49,38 +49,8 @@ export function coverageLeft(f: FeedCoverage): string {
     }
   `,
   styles: `
-    .tile {
-      margin-bottom: 1rem;
-    }
-
     .tile ::ng-deep mat-card {
       border: 1px solid var(--danger);
-    }
-
-    h2 {
-      margin: 0 0 0.25rem;
-      font-size: var(--text-lg);
-    }
-
-    p {
-      margin: 0 0 0.5rem;
-      font-size: var(--text-sm);
-    }
-
-    ul {
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    li {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 0.25rem 0.75rem;
-      padding: 0.35rem 0;
-      border-top: 1px solid var(--border);
-      font-size: var(--text-sm);
     }
   `,
 })

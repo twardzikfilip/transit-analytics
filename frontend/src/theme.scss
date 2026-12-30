@@ -26,7 +26,7 @@ html {
   @include mat.theme-overrides(
     (
       primary: var(--primary),
-      on-primary: #fff,
+      on-primary: var(--on-fill),
       primary-container: var(--accent-soft),
       on-primary-container: var(--fg),
       secondary-container: var(--accent-soft),
@@ -45,9 +45,9 @@ html {
       outline: color-mix(in srgb, var(--border) 60%, var(--muted)),
       outline-variant: var(--border),
       error: var(--danger),
-      inverse-surface: #21343c,
-      inverse-on-surface: #fff,
-      corner-extra-small: 4px,
+      inverse-surface: var(--ink),
+      inverse-on-surface: var(--on-fill),
+      corner-extra-small: var(--radius-sm),
       corner-small: var(--radius),
       corner-medium: var(--radius),
       corner-large: var(--radius),
@@ -73,11 +73,11 @@ html {
       text-container-shape: var(--radius),
       protected-container-shape: var(--radius),
       tonal-container-shape: var(--radius),
-      filled-label-text-size: 1rem,
-      outlined-label-text-size: 1rem,
-      text-label-text-size: 1rem,
-      tonal-label-text-size: 1rem,
-      protected-label-text-size: 1rem,
+      filled-label-text-size: var(--text-md),
+      outlined-label-text-size: var(--text-md),
+      text-label-text-size: var(--text-md),
+      tonal-label-text-size: var(--text-md),
+      protected-label-text-size: var(--text-md),
       outlined-outline-color: var(--border),
       outlined-label-text-color: var(--link),
       text-label-text-color: var(--link),
@@ -85,6 +85,9 @@ html {
   );
   @include mat.tabs-overrides(
     (
+      label-text-size: var(--text-md),
+      label-text-weight: 600,
+      divider-color: var(--border),
       active-label-text-color: var(--link),
       active-hover-label-text-color: var(--link),
       active-focus-label-text-color: var(--link),
@@ -96,9 +99,10 @@ html {
   @include mat.button-toggle-overrides(
     (
       shape: var(--radius),
-      label-text-size: 1rem,
+      height: 2.25rem,
+      label-text-size: var(--text-sm),
       selected-state-background-color: var(--primary),
-      selected-state-text-color: #fff,
+      selected-state-text-color: var(--on-fill),
       divider-color: var(--border),
     )
   );
@@ -108,8 +112,8 @@ html {
       outlined-outline-color: var(--border),
       outlined-hover-outline-color: var(--muted),
       outlined-focus-label-text-color: var(--link),
-      container-text-size: 1rem,
-      outlined-label-text-size: 1rem,
+      container-text-size: var(--text-md),
+      outlined-label-text-size: var(--text-md),
     )
   );
   @include mat.card-overrides(
@@ -122,7 +126,7 @@ html {
   );
   @include mat.chips-overrides(
     (
-      container-shape-radius: 999px,
+      container-shape-radius: var(--radius-pill),
       outline-color: transparent,
       elevated-container-color: var(--accent-soft),
       label-text-size: var(--text-sm),
@@ -134,7 +138,7 @@ html {
       header-headline-color: var(--muted),
       header-headline-size: var(--text-sm),
       header-headline-weight: 600,
-      row-item-label-text-size: 1rem,
+      row-item-label-text-size: var(--text-md),
       row-item-outline-color: var(--border),
     )
   );
@@ -147,16 +151,16 @@ html {
     (
       container-shape: var(--radius),
       container-background-color: transparent,
-      header-text-size: 1rem,
-      container-text-size: 1rem,
+      header-text-size: var(--text-md),
+      container-text-size: var(--text-md),
     )
   );
   @include mat.snack-bar-overrides(
     (
       container-shape: var(--radius),
       container-color: var(--danger-fill),
-      supporting-text-color: #fff,
-      button-color: #fff,
+      supporting-text-color: var(--on-fill),
+      button-color: var(--on-fill),
     )
   );
   @include mat.sidenav-overrides(

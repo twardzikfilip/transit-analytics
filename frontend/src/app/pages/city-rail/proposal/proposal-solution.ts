@@ -11,7 +11,7 @@ import {
 } from '../../../core/models/models';
 import { t } from '../../../core/i18n/t';
 import { LocalDatePipe, LocalNumberPipe } from '../../../shared/i18n/locale-pipes';
-import { VARIANT_COLORS } from '../../../shared/palette';
+import { SERIES_COLORS } from '../../../shared/palette';
 import { Loading } from '../../../shared/ui/loading';
 import { injectSetQuery } from '../../../shared/url-query';
 import { CityRailActions } from '../../../store/city-rail/city-rail.actions';
@@ -180,7 +180,7 @@ export class ProposalSolutionPage {
   protected readonly routes = computed<ColoredRoute[]>(() =>
     (this.shown()?.routes ?? []).map((route, i) => ({
       ...route,
-      color: VARIANT_COLORS[i % VARIANT_COLORS.length],
+      color: SERIES_COLORS[i % SERIES_COLORS.length],
       name: `${route.stations[0].name} – ${route.stations[route.stations.length - 1].name}`,
       calls: route.stations.filter((s) => s.kind !== 'passed').length,
       speed: route.runMinutes ? (route.km / route.runMinutes) * 60 : 0,

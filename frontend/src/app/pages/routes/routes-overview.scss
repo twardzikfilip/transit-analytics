@@ -4,11 +4,6 @@
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr));
   gap: 1rem;
   margin-bottom: 1.5rem;
-  transition: opacity 0.15s;
-
-  &.loading {
-    opacity: 0.55;
-  }
 }
 
 .ranking {
@@ -16,14 +11,11 @@
 
   h3 {
     margin: 0;
-    font-size: var(--text-md);
-    font-weight: 600;
   }
 
   /* Two lines for every tile's note, so the toggles line up across a row. */
   .note {
     margin: 0.25rem 0 0.75rem;
-    font-size: var(--text-sm);
     line-height: 1.35;
     min-height: calc(2 * 1.35em);
   }
@@ -33,8 +25,6 @@
 .sides {
   display: flex;
   margin-bottom: 0.5rem;
-  --mat-button-toggle-height: 2rem;
-  --mat-button-toggle-label-text-size: var(--text-sm);
 
   mat-button-toggle {
     flex: 1;

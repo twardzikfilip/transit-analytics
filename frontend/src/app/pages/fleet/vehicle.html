@@ -52,7 +52,7 @@
     }
 
     <app-card flush [heading]="t('fleet.abnormal')">
-      <div class="scroll">
+      <div class="scroll" tabindex="0">
         <table mat-table class="incidents" multiTemplateDataRows [dataSource]="d.incidents">
           <ng-container matColumnDef="day">
             <th mat-header-cell *matHeaderCellDef>{{ t('fleet.col.day') }}</th>
@@ -89,7 +89,7 @@
                 <button
                   matButton
                   type="button"
-                  class="story-toggle"
+                  class="story-toggle small-button"
                   [attr.aria-expanded]="storyOpen(i)"
                   (click)="toggleStory(i)"
                 >

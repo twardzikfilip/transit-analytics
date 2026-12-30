@@ -50,7 +50,7 @@ export const TOAST_MS = 8000;
     .toast {
       display: flex;
       flex-direction: column;
-      gap: 0.15rem;
+      gap: 0.125rem;
       font-size: var(--text-sm);
     }
     .toast-title {

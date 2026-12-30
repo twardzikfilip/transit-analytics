@@ -1,3 +1,4 @@
+import { SERIES_COLORS } from '../../shared/palette';
 import { CityRailReport, RailBusComparison } from '../../core/models/models';
 import { CityRailActions } from '../../store/city-rail/city-rail.actions';
 import { cityRailFeature } from '../../store/city-rail/city-rail.reducer';
@@ -154,7 +155,7 @@ async function render(
 /** The routes' routes on the map, in their colours: [colour, width, opacity]. */
 const routes = (el: HTMLElement) =>
   [...el.querySelectorAll('.leaflet-overlay-pane path')]
-    .filter((p) => ['#2a78d6', '#eb6834'].includes(p.getAttribute('stroke') ?? ''))
+    .filter((p) => [SERIES_COLORS[0], SERIES_COLORS[1]].includes(p.getAttribute('stroke') ?? ''))
     .map((p) => ['stroke', 'stroke-width', 'stroke-opacity'].map((a) => p.getAttribute(a)));
 
 describe('City rail page', () => {
@@ -181,8 +182,8 @@ describe('City rail page', () => {
     expect(text(all)).toContain('Warszawa');
     expect(text(rows[0])).toContain('Kuźnica Białostocka, Suwałki');
     expect(routes(el)).toEqual([
-      ['#2a78d6', '5', '1'],
-      ['#eb6834', '5', '1'],
+      [SERIES_COLORS[0], '5', '1'],
+      [SERIES_COLORS[1], '5', '1'],
     ]);
   });
 
@@ -193,8 +194,8 @@ describe('City rail page', () => {
     fixture.detectChanges();
     // Drawn last: on top.
     expect(routes(el)).toEqual([
-      ['#2a78d6', '5', '0.3'],
-      ['#eb6834', '8', '1'],
+      [SERIES_COLORS[0], '5', '0.3'],
+      [SERIES_COLORS[1], '8', '1'],
     ]);
     row.dispatchEvent(new Event('mouseleave'));
     fixture.detectChanges();

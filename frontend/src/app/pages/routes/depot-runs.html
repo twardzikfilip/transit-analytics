@@ -1,7 +1,7 @@
 <h2>{{ t('depot.title') }}</h2>
 <p class="muted">{{ t('depot.intro') }}</p>
 @if (depotRuns().length) {
-  <div class="scroll">
+  <div class="scroll" tabindex="0">
     <table mat-table class="compact" [dataSource]="depotRuns()">
       <ng-container matColumnDef="brigade">
         <th mat-header-cell *matHeaderCellDef>{{ t('depot.brigade') }}</th>

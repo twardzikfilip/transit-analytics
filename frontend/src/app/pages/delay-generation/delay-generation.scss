@@ -1,16 +1,12 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 /* The blocks' own margins give way to the column's gap. */
 :host > * {
   margin: 0;
-}
-
-.scroll {
-  overflow-x: auto;
 }
 
 app-time-window {
@@ -27,7 +23,7 @@ app-time-window {
 }
 
 .summary ::ng-deep .recover {
-  color: var(--intercity);
+  color: var(--blue);
   font-weight: 600;
 }
 
@@ -40,41 +36,11 @@ app-time-window {
 
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 800px), 1fr));
-  gap: 0.75rem;
-}
-
-.loading {
-  opacity: 0.6;
-  transition: opacity 0.15s;
-}
-
-h2 {
-  margin: 0 0 0.25rem;
-  font-size: var(--text-lg);
+  gap: 1rem;
 }
 
 h3 {
-  margin: 1rem 0 0.4rem;
-  font-size: var(--text-md);
-}
-
-.line-detail p.muted {
-  margin: 0 0 0.5rem;
-  font-size: var(--text-sm);
-}
-
-.chip {
-  display: inline-block;
-  min-width: 3.4rem;
-  padding: 0.05rem 0.35rem;
-  border-radius: var(--radius-sm);
-  text-align: right;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.light-text {
-  color: var(--on-fill);
+  margin-top: 1rem;
 }
 
 td.lines {
@@ -86,7 +52,7 @@ td.lines {
   margin: 0.5rem 0;
 
   .muted {
-    margin-left: 0.35rem;
+    margin-left: 0.375rem;
     font-size: var(--text-sm);
   }
 }

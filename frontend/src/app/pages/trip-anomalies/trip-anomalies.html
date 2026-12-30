@@ -80,7 +80,7 @@
       [heading]="t('anomalies.byLine')"
       [intro]="t('anomalies.byLineIntro')"
     >
-      <div class="scroll">
+      <div class="scroll" tabindex="0">
         <table mat-table class="clickable by-line" [dataSource]="routes()">
           <ng-container matColumnDef="route">
             <th mat-header-cell *matHeaderCellDef>{{ t('anomalies.line') }}</th>
@@ -185,7 +185,7 @@
         {{ t('anomalies.latest', { n: r.trips.length, total: r.tripsTotal }) }}
       }
     </p>
-    <div class="scroll">
+    <div class="scroll" tabindex="0">
       <table
         mat-table
         class="trips"

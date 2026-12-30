@@ -4,7 +4,7 @@ import { ActivatedRoute } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { map } from 'rxjs';
 import { t } from '../../core/i18n/t';
-import { VARIANT_COLORS } from '../../shared/palette';
+import { SERIES_COLORS } from '../../shared/palette';
 import { Loading } from '../../shared/ui/loading';
 import { injectSetQuery } from '../../shared/url-query';
 import { CityRailActions } from '../../store/city-rail/city-rail.actions';
@@ -40,7 +40,7 @@ export class CityRail {
   protected readonly routes = computed(() =>
     (this.report()?.routes ?? []).map((route, i) => ({
       ...route,
-      color: VARIANT_COLORS[i % VARIANT_COLORS.length],
+      color: SERIES_COLORS[i % SERIES_COLORS.length],
       name: `${route.stations[0].name} – ${route.id}`,
     })),
   );

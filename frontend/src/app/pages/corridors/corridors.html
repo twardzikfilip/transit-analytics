@@ -30,7 +30,7 @@
     }
   </p>
 } @else if (loading()) {
-  <app-loading kind="map" height="420px" [label]="t('corridors.loading')" />
+  <app-loading kind="map" height="var(--map-lg)" [label]="t('corridors.loading')" />
 }
 
 <app-corridor-table [corridors]="report()?.corridors ?? []" [loading]="loading()" />

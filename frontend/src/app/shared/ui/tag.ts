@@ -71,7 +71,7 @@ export type TagTone = 'plain' | 'success' | 'warning' | 'danger' | 'depot' | 'ac
       padding-bottom: 1px;
     }
     mat-chip ::ng-deep .mdc-evolution-chip__action--primary {
-      padding: 0 0.45rem;
+      padding: 0 0.5rem;
     }
   `,
 })

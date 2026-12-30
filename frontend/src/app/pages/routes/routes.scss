@@ -11,16 +11,11 @@ app-loading {
   margin-bottom: 0;
 }
 
-.loading {
-  opacity: 0.55;
-  transition: opacity 0.15s;
-}
-
 /* What the line's geometry and capacity class mean. */
 .line-classes {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.35rem 1.25rem;
+  gap: 0.375rem 1.25rem;
   margin: 0.5rem 0 0;
   font-size: var(--text-sm);
 
@@ -36,30 +31,12 @@ app-loading {
   }
 }
 
-.scroll {
-  overflow-x: auto;
-}
-
-.map-card {
-  --map-height: 440px;
-  --map-height-mobile: 320px;
-}
-
 .map-legend {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem 1.25rem;
-  margin: 0;
-  padding: 0.6rem 1rem;
-  list-style: none;
-  font-size: var(--text-sm);
-  color: var(--muted);
-
   .key {
     display: inline-block;
 
     &.thick {
-      width: 22px;
+      width: 1.5rem;
       height: 5px;
       border-radius: var(--radius-sm);
       background: var(--fg);
@@ -67,7 +44,7 @@ app-loading {
     }
 
     &.thin {
-      width: 22px;
+      width: 1.5rem;
       border-top: 2px dashed var(--fg);
     }
 
@@ -85,29 +62,12 @@ app-loading {
   }
 }
 
-.section {
-  h2 {
-    margin: 0 0 0.5rem;
-    font-size: var(--text-lg);
-  }
-
-  h3 {
-    margin: 0 0 0.5rem;
-    font-size: var(--text-md);
-    font-weight: 600;
-  }
-
-  > p.muted {
-    margin: 0 0 0.75rem;
-  }
-}
-
 tr.main td:first-child {
   font-weight: 600;
 }
 
 .map-legend .key.depot {
-  width: 22px;
+  width: 1.5rem;
   border-top: 3px dotted var(--depot);
 }
 
@@ -119,14 +79,14 @@ tr.main td:first-child {
 }
 
 .map-legend .key.depot-link {
-  width: 22px;
+  width: 1.5rem;
   border-top: 3px dashed var(--depot);
 }
 
 .map-legend .key.depot-site {
   width: 16px;
   height: 12px;
-  border: 2px solid var(--ink);
+  border: 2px solid var(--fg);
   background: color-mix(in srgb, var(--depot) 60%, transparent);
 }
 
@@ -139,7 +99,7 @@ tr.main td:first-child {
 .operator,
 .bus-lanes,
 .service {
-  margin: 0.3rem 0 0;
+  margin: 0.25rem 0 0;
   font-size: var(--text-sm);
   color: var(--muted);
 
@@ -149,7 +109,7 @@ tr.main td:first-child {
 }
 
 .bus-lanes .line-swatch {
-  margin-right: 0.2rem;
+  margin-right: 0.25rem;
 }
 
 /* A recorded variant's ends: hollow where runs start (.key.stop), filled where they end. */
@@ -160,5 +120,5 @@ tr.main td:first-child {
 /* A line without a timetable: its recorded variants. */
 .recorded .line-swatch {
   border-top-width: 4px;
-  margin-right: 0.35rem;
+  margin-right: 0.375rem;
 }

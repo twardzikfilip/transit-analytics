@@ -14,7 +14,7 @@ import { Loading } from './loading';
   template: `
     <mat-card appearance="outlined" [class.reloading]="loading() && rows() > 0">
       <ng-content select="[table-title]" />
-      <div class="scroll"><ng-content /></div>
+      <div class="scroll" tabindex="0"><ng-content /></div>
       @if (rows() === 0) {
         @if (loading()) {
           <app-loading kind="lines" [count]="loadingRows()" [label]="loadingLabel()" />
@@ -35,11 +35,12 @@ import { Loading } from './loading';
       box-shadow: var(--shadow);
       color: var(--fg);
     }
-    .scroll {
-      overflow-x: auto;
+    :host ::ng-deep [table-title] {
+      margin: 0;
+      padding: 1rem 1.25rem 0.75rem;
     }
     .reloading .scroll {
-      opacity: 0.55;
+      opacity: var(--faded);
     }
     .empty {
       margin: 0;

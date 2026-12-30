@@ -67,7 +67,6 @@
     card-actions
     matButton="outlined"
     type="button"
-    class="table-toggle"
     (click)="showTable.set(!showTable())"
     [attr.aria-pressed]="showTable()"
   >
@@ -76,7 +75,7 @@
 
   @if (charts(); as c) {
     @if (showTable()) {
-      <div class="scroll table-view">
+      <div class="scroll table-view" tabindex="0">
         <table mat-table class="series" [class.loading]="loadingSeries()" [dataSource]="c.rows">
           <ng-container matColumnDef="from">
             <th mat-header-cell *matHeaderCellDef>{{ t('history.from') }}</th>
@@ -154,7 +153,7 @@
     {{ t('history.distribution') }} <span class="coverage">{{ coverage() }}</span>
   </h2>
   <p class="muted" [innerHTML]="t('history.distributionIntro')"></p>
-  <div class="scroll">
+  <div class="scroll" tabindex="0">
     <table mat-table class="bands" [class.loading]="loadingSeries()" [dataSource]="delayBands()">
       <ng-container matColumnDef="delay">
         <th mat-header-cell *matHeaderCellDef>{{ t('history.delay') }}</th>

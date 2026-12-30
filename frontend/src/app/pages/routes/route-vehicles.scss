@@ -2,20 +2,10 @@
   display: block;
 }
 
-h3 {
-  margin: 0 0 0.5rem;
-  font-size: var(--text-md);
-  font-weight: 600;
-}
-
-p.muted {
-  margin: 0 0 0.75rem;
-}
-
 .vehicle-tables {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(22rem, 1fr));
-  gap: 1.25rem;
+  gap: 1rem;
   margin-bottom: 1rem;
 }
 
@@ -26,7 +16,7 @@ p.muted {
 
 .switches {
   margin: 0;
-  padding-left: 1.1rem;
+  padding-left: 1.25rem;
   font-size: var(--text-sm);
   font-variant-numeric: tabular-nums;
 

@@ -1,7 +1,3 @@
-/* BKM's colours (Białostocka Komunikacja Miejska): the timelines of buses and brigades. Also in shared/palette.ts. */
-$green_bkm: #4cb034;
-$lightblue_bkm: #2393ca;
-
 /* Inter, the app's typeface, served with the app (variable weight; Latin with the Polish, German and French letters).
    A device shows its own system font until it has loaded. */
 @font-face {
@@ -29,21 +25,22 @@ $lightblue_bkm: #2393ca;
     U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
 }
 
-/* The design tokens: light by default, dark when chosen in Settings (data-theme on <html>, core/theme/theme.ts).
-   Teal leads; green, violet and rouge support it, each as an ink (text, icons) and a soft tint behind that ink. Every
-   ink reads at 4.5:1 or more on its tint and on the surfaces, in both themes. */
+/* The design tokens: light by default, dark when chosen in Settings (data-theme on <html>, core/theme/theme.ts). Pages
+   take every colour, text size, radius and shadow from here; tools/check-design.mjs fails on anything else.
+   Teal leads; the other hues support it, each as an ink (text, icons, chart lines), most with a soft tint behind that
+   ink. Every ink reads at 4.5:1 or more on its tint and on the surfaces, in both themes. */
 :root {
-  --green-bkm: #{$green_bkm};
-  --lightblue-bkm: #{$lightblue_bkm};
-
   --font: 'Inter Variable', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  /* The type scale: every text uses one of these (SVG chart labels are in px). */
+  /* The type scale: every text uses one of these. */
   --text-xs: 0.75rem;
   --text-sm: 0.85rem;
   --text-md: 1rem;
   --text-lg: 1.15rem;
   --text-xl: 1.5rem;
   --text-figure: 2rem;
+  /* Labels in charts (SVG), and the smaller ones inside bars and marks. */
+  --text-chart: 11px;
+  --text-chart-sm: 10px;
 
   /* The app's teal, for marks: the open page's bar, meters, bus lanes. White text on it is too faint: use --primary. */
   --brand: #00a9bc;
@@ -63,9 +60,17 @@ $lightblue_bkm: #2393ca;
   --rouge-soft: #fbe6ec;
   --amber: #7a5200;
   --amber-soft: #fdf1d3;
-  /* Problems: text and borders; --danger-fill is what carries white text. */
+  --blue: #2470c9;
+  --orange: #c2500c;
+  /* Problems: text and borders. */
   --danger: var(--rouge);
+  /* Colours that carry white text or marks (--on-fill), the same in both themes; as --primary for teal. Maps draw in
+     them too (SERIES_COLORS and the status colours in shared/palette.ts). */
   --danger-fill: #b8325a;
+  --blue-fill: #2470c9;
+  --green-fill: #1b6e45;
+  --amber-fill: #7a5200;
+  --red-fill: #d7301f;
 
   --bg: #f3f7f9;
   /* Tiles, tables and other boxes. */
@@ -82,19 +87,31 @@ $lightblue_bkm: #2393ca;
   --ink: #1f2933;
   /* White text and marks on a strong colour, in both themes. */
   --on-fill: #fff;
-  /* Brigades' and trips' marks, as NOT_RUN_COLOR, CHANGE_COLOR and NEUTRAL_GREY in palette.ts. */
-  --mark-problem: #d7301f;
-  --mark-change: #d48806;
-  --mark-none: #8a8f98;
+  /* No data, not seen, no figure (NEUTRAL_GREY in palette.ts). */
+  --neutral: #8a8f98;
+  /* Grades and delays, good to critical (DELAY_STOPS in palette.ts); always beside a letter or a figure. */
+  --status-good: #2e9e5b;
+  --status-fair: #f2c12e;
+  --status-poor: #f07f22;
+  --status-critical: var(--red-fill);
 
-  /* Trains in City Rail's timetables: Polregio's green, PKP Intercity's blue. */
-  --polregio: #2b8a3e;
-  --intercity: #1c5cab;
+  /* Trains in City Rail's timetables. */
+  --polregio: var(--green);
+  --intercity: var(--blue);
   --sidebar-bg: var(--surface);
   --sidebar-fg: var(--fg);
   /* Boxes and controls; and small marks inside them (badges, tags, swatches). */
   --radius: 8px;
   --radius-sm: 4px;
+  /* Bars, meters and counts: fully rounded ends. */
+  --radius-pill: 999px;
+  /* A small button in a table, a list or a chart (.small-button). */
+  --control-sm: 1.75rem;
+  /* Maps: one that leads its page or section, and one inside a row or a card. */
+  --map-lg: 560px;
+  --map-sm: 360px;
+  /* Shown values while newer ones load (.loading). */
+  --faded: 0.55;
   --shadow: 0 1px 2px rgb(16 56 70 / 6%), 0 2px 8px rgb(16 56 70 / 5%);
   /* Floating panels (menus, dropdowns, popups). */
   --shadow-float: 0 4px 16px rgb(16 56 70 / 16%);
@@ -107,11 +124,10 @@ $lightblue_bkm: #2393ca;
   --mat-dialog-container-min-width: 320px;
   --mat-dialog-container-max-width: min(460px, 92vw);
   --mat-dialog-container-small-max-width: 92vw;
-  /* Chart series colour; validated against the chart surface for each mode. */
-  --chart-line: #1e88e5;
-  /* More chart series (categorical slots 2 and 3). */
-  --chart-series-2: #eb6834;
-  --chart-series-3: #1baf7a;
+  /* Chart series, in order. */
+  --chart-line: var(--blue);
+  --chart-series-2: var(--orange);
+  --chart-series-3: var(--green);
   /* Bus lanes in charts, as the map band (BUS_LANE_STYLE in palette.ts). */
   --bus-lane: var(--brand);
   /* Lines by kind (badges, maps): indigo urban, green suburban, blue regional, near-black night lines, with white line
@@ -141,6 +157,8 @@ $lightblue_bkm: #2393ca;
   --rouge-soft: #47202f;
   --amber: #f0c265;
   --amber-soft: #3a2f14;
+  --blue: #74a9f0;
+  --orange: #f0955c;
   --bg: #101b20;
   --surface: #18272e;
   --fg: #dfe9ec;
@@ -149,18 +167,20 @@ $lightblue_bkm: #2393ca;
   --progress-rest: #324750;
   --border: #2d424b;
   --hover: #21343c;
-  --polregio: #69db7c;
-  --intercity: #74a9f0;
   --shadow: 0 1px 3px rgb(0 0 0 / 40%), 0 1px 2px rgb(0 0 0 / 30%);
   --shadow-float: 0 4px 16px rgb(0 0 0 / 55%);
-  --chart-line: #3d97e8;
-  --chart-series-2: #d95926;
-  --chart-series-3: #199e70;
   --badge-edge: rgb(255 255 255 / 25%);
   --depot: #c98500;
   --strong-mix: #fff;
   --strong-text: #111;
   color-scheme: dark;
+}
+
+@media (max-width: 600px) {
+  :root {
+    --map-lg: 400px;
+    --map-sm: 300px;
+  }
 }
 
 *,
@@ -186,9 +206,10 @@ h1 {
   margin: 0 0 1rem;
 }
 
-/* Headings of a page's sections and of their parts, as app-section-header's. */
+/* Headings of a page's sections and of their parts, everywhere: pages set no heading sizes of their own. */
 h2,
 h3 {
+  margin: 0 0 0.5rem;
   font-size: var(--text-lg);
   font-weight: 600;
   letter-spacing: -0.01em;
@@ -203,8 +224,107 @@ h3 {
 }
 
 /* An explanation inside a card is a step smaller than its content, as a card's intro. */
-app-card p.muted {
+app-card p.muted,
+app-collapsible p.muted {
+  margin: 0 0 0.75rem;
   font-size: var(--text-sm);
+}
+
+/* A remark under a table or a chart, or beside a figure. */
+.note {
+  font-size: var(--text-sm);
+}
+
+/* A small heading over a group or beside a row: capitals, muted. */
+.overline {
+  color: var(--muted);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+/* What is shown while newer data loads: it stays, faded. Once only: a part inside a faded one doesn't fade again. */
+.loading {
+  opacity: var(--faded);
+  transition: opacity 0.15s;
+}
+
+.loading .loading {
+  opacity: 1;
+}
+
+/* Wide content (tables, charts) scrolls sideways in its own box. */
+.scroll {
+  overflow-x: auto;
+
+  &:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+}
+
+/* A small button inside a table, a list or a chart. */
+.small-button.mat-mdc-button-base {
+  --mat-button-text-container-height: var(--control-sm);
+  --mat-button-outlined-container-height: var(--control-sm);
+  --mat-button-filled-container-height: var(--control-sm);
+  --mat-button-tonal-container-height: var(--control-sm);
+  --mat-button-text-horizontal-padding: 0.5rem;
+  --mat-button-outlined-horizontal-padding: 0.5rem;
+  --mat-button-filled-horizontal-padding: 0.5rem;
+  --mat-button-tonal-horizontal-padding: 0.5rem;
+  --mat-button-text-label-text-size: var(--text-sm);
+  --mat-button-outlined-label-text-size: var(--text-sm);
+  --mat-button-filled-label-text-size: var(--text-sm);
+  --mat-button-tonal-label-text-size: var(--text-sm);
+  min-width: 0;
+}
+
+/* Rows of facts with a line above each: a warning's timetables, the faulty trackers. */
+.fact-rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  > li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.75rem;
+    padding: 0.375rem 0;
+    border-top: 1px solid var(--border);
+    font-size: var(--text-sm);
+  }
+}
+
+/* A figure on a colour of a data scale: dark text, or white on the strong steps (.light). */
+.value-chip {
+  display: inline-block;
+  min-width: 3.5rem;
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+
+  &.light {
+    color: var(--on-fill);
+  }
+}
+
+/* A sign in a filled circle, as the timelines' marks (a change of bus, a lost signal). */
+.sign {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 1rem;
+  height: 1rem;
+  border-radius: 50%;
+  background: var(--sign-color, var(--red-fill));
+  color: var(--on-fill);
+  font-size: var(--text-xs);
+  font-weight: 700;
 }
 
 .error {
@@ -227,13 +347,9 @@ app-card p.muted {
     background: var(--subtle);
   }
 
-  tbody tr.mat-mdc-row:hover td {
-    background: var(--subtle);
-  }
-
   .mat-mdc-cell,
   .mat-mdc-header-cell {
-    padding: 0.4rem 1rem;
+    padding: 0.375rem 1rem;
   }
 
   .index {
@@ -249,13 +365,29 @@ app-card p.muted {
     white-space: nowrap;
   }
 
+  /* Figures and their headings stand at the right. */
+  .num {
+    text-align: right;
+
+    .mat-sort-header-container {
+      justify-content: flex-end;
+    }
+  }
+
   tbody tr:last-child td {
     border-bottom: none;
   }
 
-  &.loading tbody {
-    opacity: 0.55;
+  /* Many columns: less room between them. */
+  &.compact :is(.mat-mdc-cell, .mat-mdc-header-cell, .mat-mdc-footer-cell, th[scope='row']) {
+    padding-left: 0.5rem;
+    padding-right: 0.5rem;
   }
+}
+
+/* The row under the pointer. No specificity, so a row's own tint (a depot run, a highlighted row) stays. */
+:where(.mat-mdc-table tbody tr.mat-mdc-row:hover) > :where(td, th) {
+  background: var(--subtle);
 }
 
 /* A table that runs to its card's edges: its first column in line with the card's heading. */
@@ -269,19 +401,23 @@ app-card.flush {
 
 /* A row's heading (a th, which Material's cell leaves unstyled) lines up with the cells of its column. */
 :where(.mat-mdc-table) th[scope='row'] {
-  padding: 0.4rem 1rem;
+  padding: 0.375rem 1rem;
   text-align: left;
+}
+
+:where(.mat-mdc-table tbody tr:not(:last-child)) > th[scope='row']:not([rowspan]) {
+  border-bottom: 1px solid var(--border);
 }
 
 /* A Material table whose rows can be chosen (click or Enter): .clickable, the chosen row with .selected. */
 .mat-mdc-table.clickable tbody tr.mat-mdc-row {
   cursor: pointer;
 
-  &:hover td {
+  &:hover > :is(td, th) {
     background: var(--hover);
   }
 
-  &.selected td {
+  &.selected > :is(td, th) {
     background: var(--accent-soft);
   }
 
@@ -295,11 +431,11 @@ app-card.flush {
 .route-badge {
   display: inline-block;
   min-width: 2.4em;
-  padding: 0.1rem 0.45rem;
+  padding: 0.125rem 0.5rem;
   border-radius: var(--radius-sm);
   /* A thin light edge: the night lines' black stays visible on the dark theme's surface. */
   box-shadow: inset 0 0 0 1px var(--badge-edge, transparent);
-  background: var(--route-color, var(--accent));
+  background: var(--route-color, var(--primary));
   color: var(--route-text-color, var(--on-fill));
   font-weight: 600;
   text-align: center;
@@ -316,8 +452,8 @@ a {
 .grade {
   display: inline-block;
   min-width: 1.4em;
-  margin-left: 0.3rem;
-  padding: 0 0.3rem;
+  margin-left: 0.25rem;
+  padding: 0 0.25rem;
   border-radius: var(--radius-sm);
   font-size: var(--text-xs);
   font-weight: 700;
@@ -327,32 +463,33 @@ a {
 
   &[data-grade='A'],
   &[data-grade='B'] {
-    --grade-color: #2e9e5b;
+    --grade-color: var(--status-good);
   }
 
   &[data-grade='C'] {
-    --grade-color: #c9a227;
+    --grade-color: var(--status-fair);
   }
 
   &[data-grade='D'] {
-    --grade-color: #e07b24;
+    --grade-color: var(--status-poor);
   }
 
   &[data-grade='E'],
   &[data-grade='F'] {
-    --grade-color: var(--danger);
+    --grade-color: var(--status-critical);
   }
 }
 
-/* Chart tooltip: a small card beside the hovered point (.left: on its left, .above: above it). */
+/* Chart tooltip: a small card beside the hovered point (.left: on its left, .above: above it, .fixed: where the chart
+   puts it). */
 .chart-tooltip {
   position: absolute;
   z-index: 2;
   transform: translate(12px, -50%);
   display: flex;
   flex-direction: column;
-  gap: 0.15rem;
-  padding: 0.4rem 0.6rem;
+  gap: 0.125rem;
+  padding: 0.375rem 0.5rem;
   border: 1px solid var(--border);
   border-radius: var(--radius);
   background: var(--surface);
@@ -367,6 +504,10 @@ a {
 
   &.above {
     transform: translate(-50%, calc(-100% - 12px));
+  }
+
+  &.fixed {
+    transform: none;
   }
 
   strong {
@@ -388,7 +529,7 @@ tr.depot-row.depot-row app-tag {
 .leaflet-popup-content {
   .brigade {
     margin-top: 0.5rem;
-    padding-top: 0.4rem;
+    padding-top: 0.375rem;
     border-top: 1px solid var(--border);
   }
 
@@ -406,7 +547,7 @@ tr.depot-row.depot-row app-tag {
   }
 
   ol.runs li {
-    padding: 0.15rem 0;
+    padding: 0.125rem 0;
   }
 
   ol.runs li.now {
@@ -421,7 +562,7 @@ tr.depot-row.depot-row app-tag {
 /* A boundary line in a map legend: .line-swatch with border-top colour and style set inline. */
 .line-swatch {
   display: inline-block;
-  width: 1.4rem;
+  width: 1.5rem;
   height: 0;
   border-top: 3px solid;
   vertical-align: middle;
@@ -462,7 +603,7 @@ svg .axis {
 
 svg .axis-label {
   fill: var(--muted);
-  font-size: 11px;
+  font-size: var(--text-chart);
   font-variant-numeric: tabular-nums;
 }
 
@@ -470,20 +611,28 @@ svg .axis-label {
 .how {
   font-size: var(--text-sm);
 
+  :is(ul, ol) {
+    margin: 0;
+    padding-left: 1.25rem;
+  }
+
   li + li {
-    margin-top: 0.35rem;
+    margin-top: 0.375rem;
   }
 }
 
-/* Maps: a Leaflet map's box (pages set --map-height), and the grey base map that lets coloured data stand out. */
+/* Maps: a Leaflet map's box, .small inside a row or a card, .framed where no card is around it; and the grey base map
+   that lets coloured data stand out. */
 .leaflet-map {
-  height: var(--map-height, 560px);
+  height: var(--map-lg);
   border-radius: var(--radius);
-}
 
-@media (max-width: 600px) {
-  .leaflet-map {
-    height: var(--map-height-mobile, 380px);
+  &.small {
+    height: var(--map-sm);
+  }
+
+  &.framed {
+    border: 1px solid var(--border);
   }
 }
 
@@ -497,7 +646,7 @@ svg .axis-label {
 
   .route-badge {
     font-size: var(--text-xs);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 35%);
+    box-shadow: var(--shadow-float);
   }
 }
 
@@ -509,10 +658,16 @@ svg .axis-label {
   display: inline-block;
   flex: none;
   width: 1rem;
-  height: 0.8rem;
+  height: 0.75rem;
   border-radius: var(--radius-sm);
   /* The scales' darkest steps stay visible on the dark theme's surface. */
   box-shadow: inset 0 0 0 1px var(--badge-edge, transparent);
+
+  /* A line on a map or in a chart. */
+  &.line {
+    width: 1.5rem;
+    height: 6px;
+  }
 }
 
 /* Toasts (Material's snack bar; core/api/error-toasts.ts): the app's radius and floating shadow. */
@@ -535,12 +690,12 @@ svg .axis-label {
   transform: translate(-50%, -50%);
   display: inline-flex;
   align-items: center;
-  gap: 2px;
-  padding: 1px 6px;
-  border-radius: 999px;
+  gap: 0.125rem;
+  padding: 1px 0.375rem;
+  border-radius: var(--radius-pill);
   background: var(--kind);
-  color: #fff;
-  font: 700 11px/14px var(--font);
+  color: var(--on-fill);
+  font: 700 var(--text-chart) / 14px var(--font);
   white-space: nowrap;
   box-shadow: 0 1px 3px rgb(0 0 0 / 60%);
 }
@@ -556,5 +711,5 @@ svg .axis-label {
   margin-left: -2px;
   border-left: 4px solid transparent;
   border-right: 4px solid transparent;
-  border-bottom: 8px solid #fff;
+  border-bottom: 8px solid var(--on-fill);
 }

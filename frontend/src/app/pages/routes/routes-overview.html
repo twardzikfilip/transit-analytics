@@ -1,18 +1,21 @@
 <!-- Lines to pick: a row per kind of line, a column per geometry; thicker and darker buttons carry more. -->
 @if (!routes().length && !error()) {
   <app-loading kind="chips" [count]="48" [label]="t('routes.loadingLines')" />
-} @else {
+} @else if (routes().length) {
   <app-card><app-route-chooser [table]="table()" (choose)="open($event)" /></app-card>
 }
 
 <!-- The lines ranked, by what they offer, how fast they are and how reliable: eight tiles, each a top 10 from either
      end. -->
 @if (!stats() && loadingStats()) {
-  <div class="rankings">
-    @for (i of [1, 2, 3, 4, 5, 6]; track i) {
-      <app-loading kind="card" [count]="6" height="0px" [label]="t('routes.loadingRankings')" />
-    }
-  </div>
+  @for (group of placeholders; track group.key) {
+    <app-section-header [heading]="t('routes.rank.groups.' + group.key)" />
+    <div class="rankings">
+      @for (key of group.tiles; track key) {
+        <app-loading kind="card" height="28rem" [label]="t('routes.loadingRankings')" />
+      }
+    </div>
+  }
 }
 @for (group of groups(); track group.key) {
   <app-section-header [heading]="t('routes.rank.groups.' + group.key)" />

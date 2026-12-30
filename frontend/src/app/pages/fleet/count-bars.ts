@@ -35,7 +35,7 @@ import { ModelCount } from '../../core/models/models';
         display: grid;
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
-        gap: 0.15rem 0.5rem;
+        gap: 0.125rem 0.5rem;
         padding-bottom: 0.5rem;
         break-inside: avoid;
       }
@@ -59,7 +59,7 @@ import { ModelCount } from '../../core/models/models';
         left: 0;
         top: 0;
         height: 100%;
-        border-radius: 999px;
+        border-radius: var(--radius-pill);
       }
 
       .fleet {

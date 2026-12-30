@@ -29,7 +29,7 @@ describe('ranked list and section header', () => {
 
   it('shows each value, with a bar only where a share is given, never past the end', () => {
     const { el } = renderPage(Host, {});
-    const items = [...el.querySelectorAll('[role="list"] > [role="listitem"]')];
+    const items = [...el.querySelectorAll('[role="list"] [role="listitem"]')];
     expect(items.map((i) => text(i.querySelector('.value')))).toEqual(['4:10', '1:00', '0']);
     expect(items.map((i) => i.querySelector<HTMLElement>('.bar span')?.style.width)).toEqual([
       '100%',

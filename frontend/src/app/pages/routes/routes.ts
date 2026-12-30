@@ -42,7 +42,7 @@ import { DepotRuns } from './depot-runs';
 import { leafletHost } from '../../shared/map/leaflet-host';
 import { injectBusLanes } from '../../shared/map/bus-lanes';
 import { injectCityBoundaries } from '../../shared/map/city-boundaries';
-import { BUS_LANE_STYLE, ROUTE_KIND_COLORS, VARIANT_COLORS } from '../../shared/palette';
+import { BUS_LANE_STYLE, ROUTE_KIND_COLORS, SERIES_COLORS } from '../../shared/palette';
 import { MatTableModule } from '@angular/material/table';
 import { Card, Collapsible, EntityHeader, Legend, LegendItem, Loading, Tag } from '../../shared/ui';
 import { LocalDatePipe, LocalNumberPipe } from '../../shared/i18n/locale-pipes';
@@ -162,7 +162,7 @@ export class RoutesPage {
       ...r,
       variants: r.variants.map((v, i) => ({
         ...v,
-        color: VARIANT_COLORS[i % VARIANT_COLORS.length],
+        color: SERIES_COLORS[i % SERIES_COLORS.length],
         rare: v.runs < RARE_SHARE * r.runs,
       })),
     };

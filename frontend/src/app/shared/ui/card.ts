@@ -58,9 +58,6 @@ import { MatCard } from '@angular/material/card';
     }
     h2 {
       margin: 0;
-      font-size: var(--text-lg);
-      font-weight: 600;
-      letter-spacing: -0.01em;
     }
     .intro {
       margin: 0 0 0.75rem;

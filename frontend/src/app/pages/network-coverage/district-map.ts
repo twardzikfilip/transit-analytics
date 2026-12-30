@@ -67,11 +67,8 @@ const PANES = { fills: 410, woods: 420, lines: 430 };
     .leaflet-map ::ng-deep .place-name::before {
       display: none;
     }
-    .swatch {
-      width: 1.1rem;
-    }
     .outlined {
-      border: 1px solid rgb(0 0 0 / 15%);
+      border: 1px solid var(--border);
     }
     .unknown {
       background: ${DENSITY_UNKNOWN.fill};

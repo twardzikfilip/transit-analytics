@@ -3,7 +3,7 @@
   display: grid;
   place-items: center;
   min-height: 100vh;
-  padding: 16px;
+  padding: 1rem;
   isolation: isolate;
 
   // The photo behind the form, at full strength; the form keeps its own background.
@@ -32,7 +32,7 @@
   h1 {
     display: flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
     margin: 0 0 1.25rem;
     font-size: var(--text-xl);
     letter-spacing: -0.02em;

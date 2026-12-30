@@ -129,8 +129,6 @@ import { t } from '../../core/i18n/t';
     .presets {
       max-width: 100%;
       overflow-x: auto;
-      --mat-button-toggle-label-text-size: 0.85rem;
-      --mat-button-toggle-height: 2.25rem;
     }
 
     .all {

@@ -35,15 +35,9 @@ import { ChangeDetectionStrategy, Component, input } from '@angular/core';
     h2,
     h3 {
       margin: 0;
-      font-size: var(--text-lg);
-      font-weight: 600;
-      letter-spacing: -0.01em;
-    }
-    h3 {
-      font-size: var(--text-md);
     }
     p {
-      margin: 0.15rem 0 0;
+      margin: 0.125rem 0 0;
       color: var(--muted);
       font-size: var(--text-sm);
     }

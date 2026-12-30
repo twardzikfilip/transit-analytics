@@ -50,7 +50,7 @@
     [heading]="t('hotspots.loseMost')"
     [intro]="t('hotspots.intro')"
   >
-    <div class="scroll">
+    <div class="scroll" tabindex="0">
       <table mat-table class="clickable hotspots" [dataSource]="rows()" [trackBy]="trackHotspot">
         <ng-container matColumnDef="id">
           <th mat-header-cell *matHeaderCellDef class="index">#</th>
@@ -156,6 +156,6 @@
     </ul>
   </app-collapsible>
 } @else if (loading()) {
-  <app-loading kind="map" height="420px" [label]="t('hotspots.loading')" />
+  <app-loading kind="map" height="var(--map-lg)" [label]="t('hotspots.loading')" />
   <app-loading kind="table" [count]="8" />
 }

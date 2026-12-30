@@ -61,6 +61,6 @@
     </app-card>
   }
 } @else if (loading()) {
-  <app-loading kind="map" height="560px" [label]="t('cityRail.loading')" />
+  <app-loading kind="map" height="var(--map-lg)" [label]="t('cityRail.loading')" />
   <app-loading kind="card" [count]="1" height="260px" />
 }

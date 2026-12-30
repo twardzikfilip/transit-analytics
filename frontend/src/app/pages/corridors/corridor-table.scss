@@ -11,22 +11,12 @@ thead th {
   vertical-align: bottom;
 }
 
-/* Numbers' headings on the right, over their figures. */
-th.num ::ng-deep .mat-sort-header-container {
-  justify-content: flex-end;
-}
-
-th.num,
-td.num {
-  text-align: right;
-}
-
 .sep {
   border-left: 1px solid var(--border);
 }
 
 .unit {
-  font-weight: normal;
+  font-weight: 400;
   color: var(--muted);
 }
 
@@ -35,11 +25,9 @@ table {
   min-width: 1100px;
 }
 
-/* Narrow columns: less padding than other tables, and headings that may wrap. */
+/* Narrow columns: headings may wrap. */
 th.mat-mdc-header-cell,
 td.mat-mdc-cell {
-  padding-left: 0.5rem;
-  padding-right: 0.5rem;
   vertical-align: top;
 }
 
@@ -48,7 +36,7 @@ th.mat-mdc-header-cell {
 }
 
 col.c-rank {
-  width: 3rem;
+  width: 4rem;
 }
 
 col.c-stops {
@@ -73,15 +61,15 @@ col.c-cv {
   }
 
   ol {
-    margin: 0.35rem 0 0;
-    padding-left: 1.4rem;
+    margin: 0.375rem 0 0;
+    padding-left: 1.5rem;
     font-size: var(--text-sm);
     color: var(--muted);
   }
 }
 
 .one-way {
-  margin-left: 0.35rem;
+  margin-left: 0.375rem;
 }
 
 .lines {

@@ -1,18 +1,5 @@
 h2 {
-  margin: 1.5rem 0 0.75rem;
-}
-
-h3 {
-  margin: 0 0 0.5rem;
-}
-
-.scroll {
-  overflow-x: auto;
-}
-
-.card-heading {
-  margin: 0 0 0.5rem;
-  font-size: var(--text-lg);
+  margin-top: 1.5rem;
 }
 
 th.wrap {
@@ -25,28 +12,10 @@ tr.official td {
   color: var(--muted);
 }
 
-.how ul {
-  margin: 0;
-  padding-left: 1.2rem;
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-
 table {
-  th.num,
-  td.num {
-    text-align: right;
-  }
-
   tfoot th,
   tfoot td {
     font-weight: 600;
     border-top: 2px solid var(--border);
-  }
-
-  td.mat-mdc-cell,
-  th.mat-mdc-header-cell,
-  .mat-mdc-footer-cell {
-    padding: 0.4rem 0.7rem;
   }
 }

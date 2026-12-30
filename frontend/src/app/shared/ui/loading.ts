@@ -76,7 +76,7 @@ export class Loading {
       case 'chips':
         return '3.5rem';
       case 'map':
-        return height || '420px';
+        return height || 'var(--map-lg)';
       default:
         return `calc(${height || '220px'} + 4rem)`;
     }

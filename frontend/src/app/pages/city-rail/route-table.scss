@@ -1,13 +1,6 @@
-/* Room for every day beside the route. */
-.scroll {
-  overflow-x: auto;
-}
-
 th.mat-mdc-header-cell,
 td.mat-mdc-cell,
 td.mat-mdc-footer-cell {
-  padding-left: 0.6rem;
-  padding-right: 0.6rem;
   vertical-align: top;
 }
 
@@ -21,20 +14,6 @@ tbody td:first-child {
 
 tbody td:nth-child(2) {
   min-width: 11rem;
-}
-
-tbody tr {
-  cursor: pointer;
-
-  &:hover td,
-  &.chosen td {
-    background: var(--hover);
-  }
-}
-
-td.num,
-th.num {
-  text-align: right;
 }
 
 /* A line between the days. */
@@ -53,7 +32,7 @@ th.num {
   border-radius: var(--radius-sm);
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.5rem;
   padding: 0;
   border: none;
   box-shadow: none;

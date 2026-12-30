@@ -91,7 +91,6 @@
         [endStops]="d.endStops"
         [depotStops]="d.depotStops"
         [brigadesKnown]="d.brigadesKnown"
-        [class.loading]="loadingDetail()"
       />
     }
   </app-card>
@@ -179,7 +178,7 @@
           })
         "
       >
-        <div class="scroll">
+        <div class="scroll" tabindex="0">
           <table mat-table class="clickable recorded-variants" [dataSource]="r.variants">
             <ng-container matColumnDef="towards">
               <th mat-header-cell *matHeaderCellDef>{{ t('routes.col.towards') }}</th>

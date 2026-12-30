@@ -51,15 +51,15 @@ mat-sidenav {
 
   .role {
     font-size: var(--text-xs);
-    padding: 0.15rem 0.5rem;
-    border-radius: 999px;
+    padding: 0.125rem 0.5rem;
+    border-radius: var(--radius-pill);
     background: var(--accent-soft);
     color: var(--link);
     margin-left: 0.25rem;
   }
 
   button {
-    font-size: 1.2rem;
+    font-size: var(--text-lg);
   }
 }
 
@@ -94,7 +94,7 @@ mat-sidenav {
 }
 
 /* A phone held upright: the user's name doesn't fit beside the title. */
-@media (max-width: 480px) {
+@media (max-width: 600px) {
   .topbar .user {
     display: none;
   }

@@ -62,6 +62,14 @@ export class RoutesOverview {
     );
   });
 
+  /** The headings and their number of tiles, while the figures load. */
+  protected readonly placeholders = RANKING_GROUPS.map((key) => ({
+    key,
+    tiles: rankings('', '', 0)
+      .filter((x) => x.group === key)
+      .map((x) => x.key),
+  }));
+
   /** The tiles under their headings. */
   protected readonly groups = computed(() => {
     const tiles = this.tiles();

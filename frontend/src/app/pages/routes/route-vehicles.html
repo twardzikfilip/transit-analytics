@@ -7,7 +7,7 @@
       <h3>
         {{ t('lineVehicles.all') }} <span class="muted">· {{ v.vehicles.length }}</span>
       </h3>
-      <div class="scroll">
+      <div class="scroll" tabindex="0">
         <table mat-table class="compact" [dataSource]="v.vehicles">
           <ng-container matColumnDef="vehicle">
             <th mat-header-cell *matHeaderCellDef>{{ t('lineVehicles.vehicle') }}</th>
@@ -32,7 +32,7 @@
     </div>
     <div>
       <h3>{{ t('lineVehicles.mostUsed') }}</h3>
-      <div class="scroll">
+      <div class="scroll" tabindex="0">
         <table mat-table class="compact" [dataSource]="v.brigades">
           <ng-container matColumnDef="brigade">
             <th mat-header-cell *matHeaderCellDef>{{ t('lineVehicles.brigade') }}</th>
