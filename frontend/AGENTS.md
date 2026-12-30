@@ -17,9 +17,11 @@ step with behaviour (the pages above all) in the same change as the code.
   its ‹ button or Escape hides it again. Up to 600 px the time window's presets are a dropdown, the From/To fields
   stack, and figure tiles sit two to a row.
 - Theme: light by default, dark when chosen in Settings (remembered in the browser; `core/theme/theme.ts` sets
-  `data-theme` on `<html>`). The colour tokens are at the top of `styles.scss`: Bootstrap's greys, the primary teal
-  `#00a9bc` (sidebar, focus, chosen buttons; the open page 20% darker), and one radius (8 px) and shadow for cards,
-  inputs, buttons, charts and maps.
+  `data-theme` on `<html>`). The tokens are at the top of `styles.scss`. Colours: two teals (`--brand` `#00a9bc` for
+  marks: bars, meters, bus lanes; `--primary` `#007e91` behind white text: filled buttons, chosen toggles), and green,
+  violet, rouge and amber, each an ink and a soft tint (`--green`, `--green-soft`); blue-tinted greys. Type: Inter,
+  served with the app (`@fontsource-variable/inter`), in the sizes `--text-xs` to `--text-figure`. One radius (8 px;
+  `--radius-sm` 4 px for badges, tags and swatches) and one shadow.
 - Errors: every 4xx or 5xx answer from the API (and a server that can't be reached) shows as a toast in the bottom
   right corner, with the backend's message (`core/api/error-toasts.ts`, Material's snack bar); pages never show the
   error text themselves. Toasts show one at a time, the next when the shown one closes (8 s, or its × button); the
@@ -41,11 +43,14 @@ step with behaviour (the pages above all) in the same change as the code.
   bar runs under the header while any API request is in flight (`core/api/activity.ts`; after 300 ms, so quick
   answers don't flicker; the live map's polling doesn't count). No page says "Loading…" in words.
 - Look: every control is Angular Material's (Material 3 theme in `src/theme.scss`, tuned to the app: the teal
-  primary, Bootstrap greys, 8 px corners, compact controls; its system colours follow the tokens in `styles.scss`, so
+  primary, blue-tinted greys, 8 px corners, compact controls; its system colours follow the tokens in `styles.scss`, so
   the dark theme carries over). Pages are built from the blocks in `shared/ui`: `app-card` (a section, with heading,
-  intro and actions), `app-stat-tile` in `app-tile-grid` (figures), `app-table-card` around a `mat-table` (loading,
-  empty text, sideways scroll), `app-legend`, `app-tag` (status labels), `app-collapsible` ("How this is
-  calculated", "Show as a table"), `app-loading`, `app-empty-state`, `app-page-header` and `app-filter-bar`.
+  intro and actions), `app-stat-tile` in `app-tile-grid` (figures, with an icon on a tint), `app-section-header` (a heading, note and
+  actions over several cards), `app-ranked-list` (a top 10, each value with a bar), `app-entity-header` (the top of one
+  route's or bus's page: its number, logo and facts), `app-table-card` around a `mat-table` (loading,
+  empty text, sideways scroll), `app-legend`, `app-tag` (status labels, coloured by `tone`: danger, warning, success, accent, violet), `app-collapsible` ("How this is
+  calculated", "Show as a table"), `app-loading`, `app-empty-state`, `app-page-header` and `app-filter-bar`
+  (a panel of its own on a page, as `app-time-window`; plain inside a card).
 - Storybook (`npm run storybook`, :6006; `@storybook/angular-vite`, telemetry off): every building block, the
   charts, the time window, the shell and several pages, with a toolbar for the theme and the language. Stories get
   their data from a mock store and fake APIs (`testing/story-providers.ts`).
@@ -71,7 +76,9 @@ step with behaviour (the pages above all) in the same change as the code.
 ## Pages
 
 - `pages` — login (a photo of BKM buses behind the form, in `public/images`), settings (theme; versions; GTFS import for admins), sources (where the data comes from; "Data sources" in the header menu), and:
-- Dashboard (`/dashboard`, the start page; `/home` leads there): a warning on top while a timetable is ending (`/api/gtfs/coverage`; nothing otherwise; with the day until which it is assumed. Trips, Abnormal trips and a brigade's page opened from its operator's list say when a day shown is assumed); then the live map
+- Dashboard (`/dashboard`, the start page; `/home` leads there): a warning on top while a timetable is ending (`/api/gtfs/coverage`; nothing otherwise; with the day until which it is assumed. Trips, Abnormal trips and a brigade's page opened from its operator's list say when a day shown is assumed); then
+  today in four figures (running now / most at once / different vehicles seen / mean delay, of the recorded positions
+  below; the operators and lines chosen on the map are named under the heading); then the live map
   (Leaflet/OSM; a `livePositions` load every 5 s, markers drawn from the store), with no title. Each bus is a pill-shaped badge with
   its line number in its kind's colour, an arrow pointing its way when the feed gives a bearing, and a ring in the
   delay's colour when over a minute late (none on time, up to a minute late, or not known). Its own filters, in the
@@ -90,8 +97,8 @@ step with behaviour (the pages above all) in the same change as the code.
   Below it, the recorded positions of today's service (`/api/positions/today`: from the first bus of the timetable
   date running now, which at weekends is the night bus after midnight; it turns over when the next date's first bus
   leaves), for the operators and lines chosen on the map (`mapAgency`, `mapRoute`; none means all; its delay and
-  vehicle filters don't count): no time window or filters of their own. Running now / most at once / different
-  vehicles seen / mean delay; the lines by mean delay, a top 10 with a Most / Least toggle (only the chosen lines
+  vehicle filters don't count): no time window or filters of their own. They give the four figures above the map; below
+  it, side by side on a wide screen, the lines by mean delay, a top 10 with a Most / Least toggle (only the chosen lines
   when there are any, so maybe fewer; of at least 50 reports with a delay; the least runs early first); the 5 stops
   with the longest mean dwell (on the chosen lines pooled, or on all lines); vehicles running and mean delay every
   minute (SVG line charts with a hover/keyboard tooltip and a table view); and the delay distribution in four bands
@@ -105,9 +112,9 @@ step with behaviour (the pages above all) in the same change as the code.
 - Routes: every line in a table of kinds of line (rows: urban, suburban, night, regional) by geometry (columns:
   radial, diameter, arcantial, tangential, feeder, and not classified for other operators' lines); a line's button
   shows its capacity class by its border's thickness and its fill (strongest for main lines, dashed for irregular
-  ones), with a legend. Under it, eight tiles in two rows rank the lines, a top 10 from either end: length, speed in
-  peak and off-peak hours, regularity in peak hours, delay (recorded, last 28 days) and frequency in peak and
-  off-peak hours. Choosing a line opens its page, `/routes/route/103` (a former `?line=` link leads there too; title "Route 103", a way back at the top;
+  ones), with a legend. Under it, eight tiles rank the lines, a top 10 from either end, under three headings: Service (length,
+  frequency in peak and off-peak hours), Speed (peak, off-peak) and Reliability (regularity in peak hours; delay in peak
+  and off-peak hours, recorded, last 28 days). Choosing a line opens its page, `/routes/route/103` (a former `?line=` link leads there too; title "Route 103", the way back is the header's chevron;
   Corridors links there too); its title says what its geometry and
   capacity class mean and links to its trips and its timetable on the operator's website. Regional lines of other
   operators aren't in the timetable: for them the map shows where their buses actually went, from every recorded
@@ -134,11 +141,12 @@ step with behaviour (the pages above all) in the same change as the code.
 - Important corridors: two maps of every stretch between stops by its buses in peak hours (one by line width, one
   by colour in equal classes of a sequential blue), then the corridors above in a sortable table (busiest first), with each corridor's stops in an
   expandable list and its lines linking to Routes. Store slice `corridors`, registered by its lazy route.
-- Fleet (`/vehicles`; `/fleet` leads there, and a former `?vehicle=7` link to the bus's page): tiles with the buses in use, the fleet by model, by size class (smallest first) and by make (the model
-  name's first word) — bars of in use / in the fleet, the 10 most and least used
-  buses and the bus changes (tile "Bus changes": when, and how long in days and hours until the bus was back, or that it
-  isn't yet); a
-  bar chart of every bus's hours, the most used first; and a search by number or model (title "Fleet Overview"). A
+- Fleet (`/vehicles`; `/fleet` leads there, and a former `?vehicle=7` link to the bus's page; title "Fleet Overview"):
+  a card with the search by number or model and the time window; three figures (buses in use, fleet size, bus changes);
+  the fleet by model, by size class (smallest first) and by make (the model name's first word), as bars of in use / in
+  the fleet; the 10 most and least used buses, ranked by hours; the bus changes in a table (when, and how long in days
+  and hours until the bus was back, or that it isn't yet; left out when there are none); and a bar chart of every bus's
+  hours, the most used first. A
   chosen bus opens its page, `/vehicles/7` (its id; title "Vehicle 230", its number; the time window kept; the way
   back is a chevron at the left of the header), with its runs and breaks as a timeline (a row per day, or per run for a window of a day or less), its hours per
   day (days with an abnormal trip marked) and the abnormal trips it was changed on or missed. Each bus change shows
@@ -234,8 +242,8 @@ step with behaviour (the pages above all) in the same change as the code.
   brigade's day with the trip open there. Linked from an opened trip, from Abnormal trips (a trip's stops, when it
   has a brigade) and from a bus's abnormal trips (the departure).
 - Line labels everywhere (Routes, its map and table, Corridors, Stop times, Abnormal trips, Delay generation,
-  Brigades, a bus's page, Trips, the live map) take their kind's colour: indigo urban (#4b0082), green suburban
-  (#03bf03), blue regional (#0021ff), black night lines (`--line-*` in `styles.scss`; `RouteBadge` and `RouteKinds` in `shared/route-kind`, which
+  Brigades, a bus's page, Trips, the live map) take their kind's colour: indigo urban, green suburban,
+  blue regional, near-black night lines (`--line-*` in `styles.scss`; `RouteBadge` and `RouteKinds` in `shared/route-kind`, which
   ask `/api/routes` once and classify a route not in the timetable by its name).
 - Timetable pages (read-only): Stop times of a trip; Stops (search, zone) → departure board of a stop. Filters and the page number live in the URL, so every view can be
   linked and the back button works.

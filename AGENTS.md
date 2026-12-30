@@ -36,7 +36,7 @@ This file and the two below are for agents.
   `src/theme.scss`, tuned to the app's look), Leaflet maps, Vitest through `ng test`, Storybook 11 (Vite).
   - `src/app/pages/<page>/` (the Dashboard is `home/`), `src/app/store/<slice>/`, `src/app/core/` (API, auth, theme,
     title, i18n, telemetry, models), `src/app/shared/` (maps, charts, formatting, palette, icons, time window),
-    `src/app/shared/ui/` (the building blocks on Material: card, stat tile and grid, table card, legend, tag,
+    `src/app/shared/ui/` (the building blocks on Material: card, stat tile and grid, section and entity header, ranked list, table card, legend, tag,
     collapsible, loading, empty state, page header, filter bar), `src/app/layout/shell/` (Material sidenav, toolbar
     and menu).
 - `tools/`: `version.sh`, `release.sh`, `deploy.sh`, `server-env.sh`, `fetch-backup.sh` (with `backup-timer/`).
@@ -108,11 +108,12 @@ recorder 1.0.0 on). Never `docker compose down -v`: it deletes the database volu
 - **Errors:** backend 4xx/5xx answers show only as toasts (`core/api/error-toasts.ts`, Material's snack bar, one at a
   time); never render an error's text on a page. `errors-as-toasts.spec.ts` opens every page with the API failing;
   add new pages there.
-- **Colours:** tokens at the top of `src/styles.scss` (Bootstrap greys, `--primary` #00a9bc, `$green_bkm`,
-  `$lightblue_bkm`, one `--radius` of 8 px and one `--shadow`); Material's system colours follow them
-  (`src/theme.scss`); colours set from code are in `shared/palette.ts`, kept in step with the tokens. Text keeps
-  4.5:1 contrast (the stories' tests check it; white on the teal and on line colours is the known exception).
-  Light theme by default, dark via `data-theme` (`core/theme/theme.ts`).
+- **Colours and sizes:** only the tokens at the top of `src/styles.scss`, never a hex value or a font size in a page:
+  `--brand` for teal marks, `--primary` behind white text, `--link` for teal text, the pairs `--green`/`--violet`/
+  `--rouge`/`--amber` with their `-soft` tints, `--text-*` sizes, `--radius` (8 px) and `--radius-sm` (4 px). Material's
+  system colours follow them (`src/theme.scss`); colours set from code are in `shared/palette.ts`, kept in step with
+  the tokens. Text keeps 4.5:1 contrast everywhere (the stories' tests check it, with no exceptions). Light theme by
+  default, dark via `data-theme` (`core/theme/theme.ts`).
 - **URL state:** filters, time windows and selections live in query parameters. The live map on the Dashboard has
   its own (`mapAgency`, `mapRoute`, `mapMinDelay`, `mapVehicle`, `mapBrigade`) so the history's time window never
   changes it.
@@ -120,7 +121,7 @@ recorder 1.0.0 on). Never `docker compose down -v`: it deletes the database volu
   function of the path ("Brigade 103-05") or a resolver ("Vehicle 230", `fleet.routes.ts`).
 - **One thing's page** has its own route under its list (`/brigades/:brigade`, `/vehicles/:id`,
   `/routes/route/:line`); filters stay in query parameters. Its way back is the header's chevron
-  (`injectBackLink`, `core/title/page-back.ts`); Routes still has its own back button.
+  (`injectBackLink`, `core/title/page-back.ts`).
 - **Loading:** show `<app-loading>` (`shared/ui/loading.ts`: Material's progress bar in the space of what is
   coming) while it loads (never a "Loading…" text), and only while loading (a failure is a toast, not a loading
   bar). The header's progress bar comes on by itself for `/api` requests; mark polling with the `BACKGROUND` context
