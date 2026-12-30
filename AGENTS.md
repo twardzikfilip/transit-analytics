@@ -88,9 +88,10 @@ recorder 1.0.0 on). Never `docker compose down -v`: it deletes the database volu
   database the tests use: `backend/AGENTS.md`, "Tests"; coverage floor 90%).
   To run some tests: `./gradlew :test --tests '*Name*'` (`:test`, the root project; plain `test` also runs the
   subprojects, where the filter fails).
-- Frontend: `cd frontend && npx ng test --watch=false`, `npx ng build`, `npx prettier --check src`.
+- Frontend: `cd frontend && npx ng test --watch=false`, `npx ng build`, `npx prettier --check src`,
+  `npm run check:design`.
   A run whose tests all pass can still exit 1 for unhandled errors: read the log, not only the counts.
-  `npm run test:stories` runs every story in Chromium (errors, accessibility); `npm run test:visual` compares their
+  `npm run test:stories` runs every story in Chromium in both themes (errors, accessibility); `npm run test:visual` compares their
   pictures in the pinned Playwright image (Docker; `-- --update` after an intended change of look). Paused for now
   (off in CI too) while the look changes a lot: don't run it or update its pictures until it is turned back on.
   Storybook: `npm run storybook` (:6006).
@@ -108,11 +109,13 @@ recorder 1.0.0 on). Never `docker compose down -v`: it deletes the database volu
 - **Errors:** backend 4xx/5xx answers show only as toasts (`core/api/error-toasts.ts`, Material's snack bar, one at a
   time); never render an error's text on a page. `errors-as-toasts.spec.ts` opens every page with the API failing;
   add new pages there.
-- **Colours and sizes:** only the tokens at the top of `src/styles.scss`, never a hex value or a font size in a page:
+- **Colours and sizes:** only the tokens and shared classes of `src/styles.scss`, never a hex value, a font size or a
+  spacing of one's own in a component (`npm run check:design` fails on them, in CI too; flags and `palette.ts` aside):
   `--brand` for teal marks, `--primary` behind white text, `--link` for teal text, the pairs `--green`/`--violet`/
   `--rouge`/`--amber` with their `-soft` tints, `--text-*` sizes, `--radius` (8 px) and `--radius-sm` (4 px). Material's
   system colours follow them (`src/theme.scss`); colours set from code are in `shared/palette.ts`, kept in step with
-  the tokens. Text keeps 4.5:1 contrast everywhere (the stories' tests check it, with no exceptions). Light theme by
+  the tokens. Text keeps 4.5:1 contrast everywhere (the stories' tests check it in both themes; only what
+  fades while newer data loads is exempt). Light theme by
   default, dark via `data-theme` (`core/theme/theme.ts`).
 - **URL state:** filters, time windows and selections live in query parameters. The live map on the Dashboard has
   its own (`mapAgency`, `mapRoute`, `mapMinDelay`, `mapVehicle`, `mapBrigade`) so the history's time window never
@@ -227,9 +230,9 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and on pu
   `docker-compose.yml`; Flyway builds the schema on the empty database). Fails on a failing test or line coverage
   below 90%.
 - **Grafana:** builds the image and checks it (`grafana/check.sh`).
-- **Frontend:** `npm ci`, `npx prettier --check src` (fails on unformatted code), `npm run test:coverage` (fails below the thresholds in `angular.json`) and the production
+- **Frontend:** `npm ci`, `npx prettier --check src` (fails on unformatted code), `npm run check:design` (fails on a look outside the standards), `npm run test:coverage` (fails below the thresholds in `angular.json`) and the production
   build (fails over the bundle budget).
-- **Stories:** in the pinned Playwright image, builds Storybook and runs every story (errors, accessibility); once
+- **Stories:** in the pinned Playwright image, builds Storybook and runs every story in both themes (errors, accessibility); once
   reference images are committed (`npm run test:visual -- --update`), compares their pictures too, uploading the
   differing ones.
 

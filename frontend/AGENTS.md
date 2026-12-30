@@ -19,9 +19,17 @@ step with behaviour (the pages above all) in the same change as the code.
 - Theme: light by default, dark when chosen in Settings (remembered in the browser; `core/theme/theme.ts` sets
   `data-theme` on `<html>`). The tokens are at the top of `styles.scss`. Colours: two teals (`--brand` `#00a9bc` for
   marks: bars, meters, bus lanes; `--primary` `#007e91` behind white text: filled buttons, chosen toggles), and green,
-  violet, rouge and amber, each an ink and a soft tint (`--green`, `--green-soft`); blue-tinted greys. Type: Inter,
-  served with the app (`@fontsource-variable/inter`), in the sizes `--text-xs` to `--text-figure`. One radius (8 px;
-  `--radius-sm` 4 px for badges, tags and swatches) and one shadow.
+  violet, rouge and amber, each an ink and a soft tint (`--green`, `--green-soft`); blue-tinted greys. Series in charts
+  and maps take `SERIES_COLORS` in order (blue, orange, green, rouge, amber, violet, grey), the first ones also as
+  `--blue`, `--orange` and `--green`. Type: Inter, served with the app (`@fontsource-variable/inter`), in the sizes
+  `--text-xs` to `--text-figure` (`--text-chart` in charts). One radius (8 px; `--radius-sm` 4 px for badges, tags and
+  swatches) and one shadow. Maps are `--map-lg` or `--map-sm` high (`.leaflet-map`, with `small` and `framed`).
+- Shared classes in `styles.scss`, for what isn't a component: `.note` (small grey text), `.overline` (small capitals),
+  `.loading` (faded while newer data loads), `.scroll` (wide content scrolls in its box; give it `tabindex="0"` so the
+  keyboard can scroll it), `.fact-rows`, `.value-chip`, `.sign`, `.chart-tooltip`, `.small-button`, and `compact` and
+  `clickable` on a table. Use these before writing a style in a page; a new kind of thing gets its class or component
+  there. `npm run check:design` (`tools/check-design.mjs`, in CI) fails on a colour, text size, weight, radius,
+  spacing or breakpoint outside the standards, and when `palette.ts` and the tokens differ.
 - Errors: every 4xx or 5xx answer from the API (and a server that can't be reached) shows as a toast in the bottom
   right corner, with the backend's message (`core/api/error-toasts.ts`, Material's snack bar); pages never show the
   error text themselves. Toasts show one at a time, the next when the shown one closes (8 s, or its × button); the
@@ -46,7 +54,8 @@ step with behaviour (the pages above all) in the same change as the code.
   primary, blue-tinted greys, 8 px corners, compact controls; its system colours follow the tokens in `styles.scss`, so
   the dark theme carries over). Pages are built from the blocks in `shared/ui`: `app-card` (a section, with heading,
   intro and actions), `app-stat-tile` in `app-tile-grid` (figures, with an icon on a tint), `app-section-header` (a heading, note and
-  actions over several cards), `app-ranked-list` (a top 10, each value with a bar), `app-entity-header` (the top of one
+  actions over several cards), `app-ranked-list` (a top 10, each value with a bar: the longer, the more of what the list is called, so on Routes the
+  most frequent and most regular lines have the longest), `app-entity-header` (the top of one
   route's or bus's page: its number, logo and facts), `app-table-card` around a `mat-table` (loading,
   empty text, sideways scroll), `app-legend`, `app-tag` (status labels, coloured by `tone`: danger, warning, success, accent, violet), `app-collapsible` ("How this is
   calculated", "Show as a table"), `app-loading`, `app-empty-state`, `app-page-header` and `app-filter-bar`
@@ -177,7 +186,7 @@ step with behaviour (the pages above all) in the same change as the code.
 - Brigades: every brigade of an operator (BKM by default; `?agency=`, e.g. `wschodexpress`; other operators by their short name) in rows by line, with a search by name or line.
   Choosing one opens its page, `/brigades/103-05` (a former `?brigade=` link leads there too; title "Brigade 103-05"; the way back is a chevron at the
   left of the header), with only the day (`?date=`, today's service day by default) at the top. Tiles sum the
-  day up; a timeline shows every scheduled trip in turn (consecutive trips alternate BKM light blue and green, labelled with
+  day up; a timeline shows every scheduled trip in turn (consecutive trips alternate blue and green, labelled with
   time, line and destination) and, under each, what actually ran: a bar per bus labelled with the bus and how late it
   set off, a dashed line from the scheduled to the actual start, parts not run hatched red, parts the bus wasn't seen on
   hatched grey, markers for a bus change, a lost trip and a detour, and outlines for trips without data or still to
@@ -259,7 +268,8 @@ npm run test:coverage   # once, with coverage of all of src/app (report in cover
                         # fails below the thresholds in angular.json (test options)
 npm run build
 npm run storybook       # Storybook on :6006
-npm run test:stories    # every story in Chromium: renders without errors or accessibility violations
+npm run check:design    # colours, sizes, radii and spacing keep to the standards in src/styles.scss
+npm run test:stories    # every story in Chromium, in both themes: no errors or accessibility violations
 npm run test:visual     # the same in the pinned Playwright image (Docker), comparing each story's picture in
                         # both themes with __screenshots__; `-- --update` rewrites them after a change of look
 ```
