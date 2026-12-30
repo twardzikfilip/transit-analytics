@@ -28,26 +28,26 @@ $collapsed-width: 64px;
   flex-direction: column;
   overflow-y: auto;
   overflow-x: hidden;
-  /* Material's list in white on the primary colour; items rounded on the left, square at the sidebar's edge. */
-  --mat-list-list-item-label-text-color: #fff;
-  --mat-list-list-item-hover-label-text-color: #fff;
-  --mat-list-list-item-focus-label-text-color: #fff;
-  --mat-list-list-item-leading-icon-color: #fff;
-  --mat-list-list-item-hover-leading-icon-color: #fff;
-  --mat-list-list-item-trailing-icon-color: #fff;
-  --mat-list-list-item-hover-trailing-icon-color: #fff;
-  --mat-list-list-item-hover-state-layer-color: #000;
-  --mat-list-list-item-hover-state-layer-opacity: 0.1;
-  --mat-list-list-item-focus-state-layer-color: #000;
-  --mat-list-list-item-focus-state-layer-opacity: 0.12;
-  --mat-list-active-indicator-color: var(--primary-dark);
-  --mat-list-active-indicator-shape: 999px 0 0 999px;
-  --mat-list-list-item-container-shape: 999px 0 0 999px;
+  /* Material's list: quiet items, the open page in teal on its tint. */
+  --mat-list-list-item-label-text-color: var(--fg);
+  --mat-list-list-item-hover-label-text-color: var(--fg);
+  --mat-list-list-item-focus-label-text-color: var(--fg);
+  --mat-list-list-item-leading-icon-color: var(--muted);
+  --mat-list-list-item-hover-leading-icon-color: var(--link);
+  --mat-list-list-item-trailing-icon-color: var(--muted);
+  --mat-list-list-item-hover-trailing-icon-color: var(--link);
+  --mat-list-list-item-hover-state-layer-color: var(--primary);
+  --mat-list-list-item-hover-state-layer-opacity: 0.07;
+  --mat-list-list-item-focus-state-layer-color: var(--primary);
+  --mat-list-list-item-focus-state-layer-opacity: 0.1;
+  --mat-list-active-indicator-color: var(--accent-soft);
+  --mat-list-active-indicator-shape: var(--radius);
+  --mat-list-list-item-container-shape: var(--radius);
   --mat-list-list-item-one-line-container-height: 40px;
-  --mat-list-list-item-label-text-size: 1rem;
+  --mat-list-list-item-label-text-size: 0.95rem;
   --mat-list-list-item-leading-icon-size: 1.1rem;
   --mat-list-list-item-trailing-icon-size: 0.8rem;
-  --mat-divider-color: #fff;
+  --mat-divider-color: var(--border);
 
   .brand {
     flex-shrink: 0;
@@ -55,60 +55,74 @@ $collapsed-width: 64px;
     height: $header-height;
     display: flex;
     align-items: center;
-    padding: 0 0.75rem 0 1.25rem;
-    font-weight: 600;
-    font-size: 1.1rem;
-    color: #fff;
-    border-bottom: 1px solid rgb(255 255 255 / 25%);
+    gap: 0.5rem;
+    padding: 0 0.5rem 0 1rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+    letter-spacing: -0.02em;
+    border-bottom: 1px solid var(--border);
   }
 
-  /* No right padding: the items reach the sidebar's right edge. */
   nav {
-    padding: 0.5rem 0 1rem 0.5rem;
+    padding: 0.75rem 0.75rem 1rem;
   }
 
   mat-nav-list {
     padding: 0;
     display: flex;
     flex-direction: column;
-    gap: 4px;
+    gap: 2px;
   }
 
   .mat-mdc-list-item {
-    border-radius: 999px 0 0 999px;
-    font-size: 1rem;
+    border-radius: var(--radius);
+    font-size: 0.95rem;
   }
 
   .mat-mdc-list-item .icon {
     font-size: 1.1rem;
-    margin: 0 0.75rem 0 0.25rem;
+    margin: 0 0.75rem;
   }
 
-  /* The page shown: the sidebar colour 20% darker. */
+  /* The page shown: teal on its tint, with a bar at the left. */
   .mat-mdc-list-item.active {
-    background: var(--primary-dark);
+    --mat-list-list-item-label-text-color: var(--link);
+    --mat-list-list-item-hover-label-text-color: var(--link);
+    --mat-list-list-item-focus-label-text-color: var(--link);
+    --mat-list-list-item-leading-icon-color: var(--link);
+    background: var(--accent-soft);
     font-weight: 600;
+
+    &::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 25%;
+      width: 3px;
+      height: 50%;
+      border-radius: 999px;
+      background: var(--brand);
+    }
   }
 
   /* The app's version, at the bottom (below the pages when they don't fit). */
   .version {
     margin: auto 1.25rem 0.75rem;
-    font-size: 0.75rem;
-    color: rgb(255 255 255 / 75%);
+    font-size: var(--text-xs);
+    color: var(--muted);
   }
 
   .group {
     margin: 1rem 0.75rem 0.4rem;
-    font-size: 0.72rem;
+    font-size: var(--text-xs);
     font-weight: 600;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: rgb(255 255 255 / 75%);
+    color: var(--muted);
   }
 
-  /* 10px from the sidebar's edges (nav's own padding is on the left only). */
   .divider {
-    margin: 0.75rem 10px 0.75rem calc(10px - 0.5rem);
+    margin: 0.75rem;
   }
 
   /* An item with a submenu (a button): no button frame; a chevron pointing down while open. */
@@ -120,7 +134,7 @@ $collapsed-width: 64px;
   }
 
   .parent .chevron {
-    color: #fff;
+    color: var(--muted);
     font-size: 0.8rem;
     transition: transform 0.15s ease;
   }
@@ -136,16 +150,16 @@ $collapsed-width: 64px;
 
   /* Its pages: indented past the parent's icon. */
   .sub {
-    margin-top: 4px;
+    margin-top: 2px;
 
     .mat-mdc-list-item {
-      padding-left: calc(0.75rem + 1.1rem + 1.25rem);
-      font-size: 0.92rem;
+      padding-left: calc(0.75rem + 1.1rem + 0.75rem);
+      font-size: 0.9rem;
     }
   }
 
   button[matIconButton] {
-    color: #fff;
+    color: var(--muted);
     font-size: 1.2rem;
   }
 }
@@ -154,7 +168,6 @@ $collapsed-width: 64px;
 .collapse-toggle,
 .nav-close {
   margin-left: auto;
-  margin-right: -0.25rem;
 }
 
 .nav-close {
@@ -191,8 +204,8 @@ $collapsed-width: 64px;
 
     .group {
       height: 1px;
-      margin: 0.6rem 0.5rem 0.6rem 0;
-      background: rgb(255 255 255 / 30%);
+      margin: 0.6rem 0.5rem;
+      background: var(--border);
     }
 
     .label {

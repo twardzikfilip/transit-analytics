@@ -14,8 +14,7 @@ $header-height: 56px;
 }
 
 mat-sidenav {
-  border-right: none;
-  box-shadow: 2px 0 6px rgb(0 0 0 / 12%);
+  border-right: 1px solid var(--border);
 }
 
 .main {
@@ -31,22 +30,29 @@ mat-sidenav {
   gap: 0.75rem;
   padding: 0 0.5rem 0 1.5rem;
   border-bottom: 1px solid var(--border);
-  font-size: 1rem;
+  font-size: var(--text-md);
   font-weight: 400;
 
   .page-title {
     margin: 0 auto 0 0;
-    font-size: 1.25rem;
-    font-weight: 600;
+    font-size: var(--text-xl);
+    font-weight: 700;
+    letter-spacing: -0.02em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
   }
 
+  .user {
+    color: var(--muted);
+    font-size: var(--text-sm);
+    font-weight: 600;
+  }
+
   .role {
-    font-size: 0.75rem;
-    padding: 0.1rem 0.4rem;
-    border-radius: var(--radius);
+    font-size: var(--text-xs);
+    padding: 0.15rem 0.5rem;
+    border-radius: 999px;
     background: var(--accent-soft);
     color: var(--link);
     margin-left: 0.25rem;
@@ -74,7 +80,7 @@ mat-sidenav {
     padding: 0 0.25rem 0 0.75rem;
 
     .page-title {
-      font-size: 1.1rem;
+      font-size: var(--text-lg);
     }
   }
 
