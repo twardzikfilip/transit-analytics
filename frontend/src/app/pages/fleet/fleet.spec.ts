@@ -3,17 +3,12 @@ import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { TestBed } from '@angular/core/testing';
-import {
-  ActivatedRouteSnapshot,
-  Router,
-  RouterStateSnapshot,
-  convertToParamMap,
-} from '@angular/router';
-import { Observable, firstValueFrom, of, throwError } from 'rxjs';
+import { Router } from '@angular/router';
+import { Subject, of, throwError } from 'rxjs';
 import { FleetApi } from '../../core/api/api.services';
 import { t } from '../../core/i18n/t';
 import { PageBack } from '../../core/title/page-back';
-import { pageTitle } from '../../core/title/page-title';
+import { PageTitle, pageTitle } from '../../core/title/page-title';
 import { FleetReport, FleetVehicle, VehicleDetail, VehicleUsage } from '../../core/models/models';
 import { FleetActions } from '../../store/fleet/fleet.actions';
 import {
@@ -26,7 +21,7 @@ import { queryKey } from '../../shared/time-window/time-window';
 import { renderPage, stateAfter, text, useSvgMaps } from '../../testing/page-testing';
 import { CountBars } from './count-bars';
 import { Fleet } from './fleet';
-import { FLEET_ROUTES, vehicleTitle } from './fleet.routes';
+import { FLEET_ROUTES } from './fleet.routes';
 import { VehiclePage } from './vehicle';
 import { localTime } from '../../shared/format/time';
 import {
@@ -621,24 +616,43 @@ describe('Fleet page', () => {
     expect(text(el)).toContain('No buses.');
   });
 
-  it("is titled Fleet Overview, and a bus's page by its number", async () => {
+  it("is titled Fleet Overview, and a bus's page by its number once that is there", () => {
     const [{ children }] = FLEET_ROUTES;
     expect(pageTitle(children?.find((r) => r.path === '')?.title as string)).toBe('Fleet Overview');
-    expect(children?.find((r) => r.path === ':id')?.title).toBe(vehicleTitle);
+    const route = children?.find((r) => r.path === ':id')?.title as string;
+    // Not a resolver: the page opens before the number is known.
+    expect(pageTitle(route)).toBe('Vehicle');
 
-    const title = (number: Observable<string>) => {
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [{ provide: FleetApi, useValue: { number: () => number } }],
-      });
-      const route = { paramMap: convertToParamMap({ id: '7' }) } as ActivatedRouteSnapshot;
-      return firstValueFrom(
-        TestBed.runInInjectionContext(
-          () => vehicleTitle(route, {} as RouterStateSnapshot) as Observable<string>,
-        ),
-      );
-    };
-    expect(pageTitle(await title(of('230')))).toBe('Vehicle 230');
-    expect(pageTitle(await title(throwError(() => new Error('gone'))))).toBe('Vehicle');
+    const number = new Subject<string>();
+    const { fixture, setQuery } = renderPage(
+      VehiclePage,
+      {},
+      URL,
+      [{ provide: FleetApi, useValue: { number: () => number } }],
+      { id: '1' },
+    );
+    const page = TestBed.inject(PageTitle);
+    page.route.set(route);
+    expect(page.current()).toBe('Vehicle');
+    number.next('230');
+    fixture.detectChanges();
+    expect(page.current()).toBe('Vehicle 230');
+    // The router gives the route's title again with every change of a filter.
+    setQuery({ preset: '1d' });
+    page.route.set(route);
+    expect(page.current()).toBe('Vehicle 230');
+    fixture.destroy();
+    expect(page.current()).toBe('Vehicle');
+  });
+
+  it("keeps the plain title when a bus's number can't be loaded", () => {
+    renderPage(
+      VehiclePage,
+      {},
+      URL,
+      [{ provide: FleetApi, useValue: { number: () => throwError(() => new Error('gone')) } }],
+      { id: '1' },
+    );
+    expect(TestBed.inject(PageTitle).own()).toBe('');
   });
 });

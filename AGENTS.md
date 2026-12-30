@@ -121,7 +121,8 @@ recorder 1.0.0 on). Never `docker compose down -v`: it deletes the database volu
   its own (`mapAgency`, `mapRoute`, `mapMinDelay`, `mapVehicle`, `mapBrigade`) so the history's time window never
   changes it.
 - **Page titles** come from the route's `title` (shown in the header; `core/title/page-title.ts`); a title can be a
-  function of the path ("Brigade 103-05") or a resolver ("Vehicle 230", `fleet.routes.ts`).
+  function of the path ("Brigade 103-05"). One that has to be loaded ("Vehicle 230") is set by the page with
+  `injectPageTitle`, never by a resolver, which would keep the page blank until the answer.
 - **One thing's page** has its own route under its list (`/brigades/:brigade`, `/vehicles/:id`,
   `/routes/route/:line`); filters stay in query parameters. Its way back is the header's chevron
   (`injectBackLink`, `core/title/page-back.ts`).

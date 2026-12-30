@@ -1,4 +1,4 @@
-import { Injectable, computed, effect, inject, signal } from '@angular/core';
+import { DestroyRef, Injectable, Signal, computed, effect, inject, signal } from '@angular/core';
 import { Title } from '@angular/platform-browser';
 import { RouterStateSnapshot, TitleStrategy } from '@angular/router';
 import { t } from '../i18n/t';
@@ -15,8 +15,10 @@ export class PageTitle extends TitleStrategy {
   private readonly title = inject(Title);
   /** The route's title as given: a key, maybe with a value. */
   readonly route = signal('');
-  /** The page's title in the language shown, '' when its route has none. */
-  readonly current = computed(() => pageTitle(this.route()));
+  /** The open page's own title, once it knows one better than its route's (see injectPageTitle); '' for none. */
+  readonly own = signal('');
+  /** The page's title in the language shown, '' when it has none. */
+  readonly current = computed(() => pageTitle(this.own() || this.route()));
 
   constructor() {
     super();
@@ -29,6 +31,16 @@ export class PageTitle extends TitleStrategy {
   override updateTitle(snapshot: RouterStateSnapshot): void {
     this.route.set(this.buildTitle(snapshot) ?? '');
   }
+}
+
+/**
+ * Gives a page a title that has to be loaded ("Vehicle 230"), while it is open. Until `title` has one, the route's own
+ * shows, so the page opens at once: a route's title from a resolver would keep it blank until the answer.
+ */
+export function injectPageTitle(title: Signal<string>): void {
+  const page = inject(PageTitle);
+  effect(() => page.own.set(title()));
+  inject(DestroyRef).onDestroy(() => page.own.set(''));
 }
 
 /** "titles.route:103" → "Route 103"; a title that isn't a key is shown as it is. */
