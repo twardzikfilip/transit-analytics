@@ -2,8 +2,8 @@ import { Component, computed, input } from '@angular/core';
 import { ModelCount } from '../../core/models/models';
 
 /**
- * Buses per kind (model, size class or make): a bar per kind, the fleet's buses in Bootstrap's gray-500 and those in use over them
- * in the primary colour, both fully rounded, with "in use/fleet" beside. Every kind is listed; the tile scrolls.
+ * Buses per kind (model, size class or make): a bar per kind, the fleet's buses in grey and those in use over them in the
+ * app's teal, both fully rounded, with "in use/fleet" beside. Every kind is listed, in `--count-columns` columns (1).
  */
 @Component({
   selector: 'app-count-bars',
@@ -23,13 +23,12 @@ import { ModelCount } from '../../core/models/models';
   `,
   styles: `
     .model-bars {
-      margin: 0.5rem 0 0;
+      margin: 0;
       padding: 0;
       list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.35rem;
-      font-size: 0.85rem;
+      columns: var(--count-columns, 1);
+      column-gap: 2rem;
+      font-size: var(--text-sm);
 
       /* Name and count on one line, the bar across the tile below them. */
       li {
@@ -37,6 +36,8 @@ import { ModelCount } from '../../core/models/models';
         grid-template-columns: minmax(0, 1fr) auto;
         align-items: center;
         gap: 0.15rem 0.5rem;
+        padding-bottom: 0.5rem;
+        break-inside: avoid;
       }
 
       .name {
@@ -49,7 +50,7 @@ import { ModelCount } from '../../core/models/models';
         grid-column: 1 / -1;
         grid-row: 2;
         position: relative;
-        height: 10px;
+        height: 8px;
       }
 
       .fleet,
@@ -66,7 +67,7 @@ import { ModelCount } from '../../core/models/models';
       }
 
       .used {
-        background: var(--primary);
+        background: var(--brand);
       }
 
       .num {

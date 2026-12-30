@@ -25,8 +25,18 @@ import {
 import { CountBars } from './count-bars';
 import { VehicleSearch } from './vehicle-search';
 import { MatButton } from '@angular/material/button';
-import { MatCard } from '@angular/material/card';
-import { Card, Collapsible, Loading, Tag, TileGrid } from '../../shared/ui';
+import { MatTableModule } from '@angular/material/table';
+import {
+  Card,
+  Collapsible,
+  Loading,
+  RankedItem,
+  RankedList,
+  StatTile,
+  TableCard,
+  Tag,
+  TileGrid,
+} from '../../shared/ui';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { t } from '../../core/i18n/t';
 import { decimal } from '../../shared/format/number';
@@ -80,7 +90,11 @@ export function openVehicle(router: Router, id: number): void {
     Tag,
     TileGrid,
     MatButton,
-    MatCard,
+    MatTableModule,
+    RankedItem,
+    RankedList,
+    StatTile,
+    TableCard,
   ],
   templateUrl: './fleet.html',
   styleUrl: './fleet.scss',
@@ -102,6 +116,12 @@ export class Fleet {
     const r = this.report();
     return r ? wholePercent(r.inUse, r.fleet) : 0;
   });
+  protected readonly changeColumns = ['bus', 'model', 'when', 'back'];
+  /** A bus's hours as a share of the most used one's. */
+  protected usedShare(hours: number): number {
+    const most = this.report()?.mostUsed[0]?.hours ?? 0;
+    return most > 0 ? hours / most : 0;
+  }
   protected readonly classLabel = vehicleClassLabel;
   protected readonly hoursOutText = hoursOutText;
   protected readonly hoursAxis = hoursAxis;

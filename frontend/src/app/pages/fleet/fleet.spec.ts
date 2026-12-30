@@ -320,7 +320,7 @@ describe('Fleet page', () => {
         key: `${WINDOW.from}|${WINDOW.to}|BKM`,
       }),
     );
-    expect(text(el.querySelector('.in-use .hero'))).toBe('2 of 3');
+    expect(text(el.querySelector('.in-use .value'))).toBe('2');
     expect(text(el.querySelector('.in-use'))).toContain('67% of the fleet');
     const bars = (tile: string) => [...el.querySelectorAll(`.${tile} .model-bars li`)].map(text);
     expect(bars('models')).toEqual(['Solaris Urbino 121/1', 'MAN Lion’s City1/1', 'unknown0/1']);
@@ -332,16 +332,14 @@ describe('Fleet page', () => {
     expect(bars('makes')).toEqual(['Solaris1/1', 'MAN1/1', 'unknown0/1']);
     // Every kind listed, however many: no button for more.
     expect(el.querySelector('app-count-bars button')).toBeNull();
-    const lists = [...el.querySelectorAll('.tile .mini-list')];
-    expect([...lists[0].querySelector('li')!.children].map(text)).toEqual([
-      '230',
-      'Solaris Urbino 12',
-      '30.5 h',
-      '11, 103',
-    ]);
-    expect(text(lists[1].querySelector('li'))).toContain('1230');
-    expect(text(el.querySelector('.bus-changes .hero'))).toBe('1');
-    expect(text(el.querySelector('.bus-changes li'))).toContain('not back yet (1 d 5 h)');
+    const lists = [...el.querySelectorAll('.used app-ranked-list')];
+    const first = lists[0].querySelector('app-ranked-item')!;
+    expect(
+      ['button', '.model', '.lines', '.value'].map((c) => text(first.querySelector(c))),
+    ).toEqual(['230', 'Solaris Urbino 12', '11, 103', '30.5 h']);
+    expect(text(lists[1].querySelector('app-ranked-item'))).toContain('1230');
+    expect(text(el.querySelector('.changes .value'))).toBe('1');
+    expect(text(el.querySelector('.bus-changes tbody tr'))).toContain('not back yet (1 d 5 h)');
     expect(el.querySelectorAll('app-bar-chart rect.bar')).toHaveLength(3);
     // The search comes first, above the time window; no bus is shown, so this is the overview.
     const order = [...el.querySelectorAll('.search, app-time-window')].map((e) => e.tagName);
@@ -392,7 +390,7 @@ describe('Fleet page', () => {
       new Event('click'),
     );
     expect(navigate).toHaveBeenLastCalledWith(...opened(3));
-    (el.querySelector('.tile .mini-list button.link') as HTMLButtonElement).click();
+    (el.querySelector('.used button.link') as HTMLButtonElement).click();
     expect(navigate).toHaveBeenLastCalledWith(...opened(1));
   });
 
@@ -532,7 +530,7 @@ describe('Fleet page', () => {
       { id: '1' },
     );
     // The search and the window first (the way back is in the header); no tiles or fleet chart.
-    expect(el.firstElementChild?.tagName).toBe('APP-VEHICLE-SEARCH');
+    expect(el.firstElementChild?.querySelector('app-vehicle-search')).not.toBeNull();
     expect(el.querySelector('.tiles')).toBeNull();
     expect(text(el)).not.toContain('Hours in service per bus');
     expect(el.querySelector('.search input')).not.toBeNull();
@@ -581,7 +579,7 @@ describe('Fleet page', () => {
       [],
       { id: '1' },
     );
-    expect(text(el.querySelector('.detail h4'))).toBe('Runs');
+    expect(text(el.querySelector('.detail .runs h2'))).toBe('Runs');
     expect(el.querySelectorAll('app-run-timeline text.name')).toHaveLength(4);
     expect(text(el.querySelector('.detail tbody'))).toContain("It wasn't changed on any trip");
   });
@@ -618,7 +616,7 @@ describe('Fleet page', () => {
     );
     // The progress bars tell it loads; no text.
     expect(text(el)).not.toContain('Loading');
-    expect(text(el.querySelector('.tile .mini-list'))).toBe('No bus in service in this window.');
+    expect(text(el.querySelector('.used p'))).toBe('No bus in service in this window.');
     expect(text(el)).toContain('No buses.');
   });
 

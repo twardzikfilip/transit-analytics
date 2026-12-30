@@ -122,7 +122,7 @@ interface Hover {
   styleUrl: '../../shared/timeline/timeline.scss',
   styles: `
     .run-label {
-      fill: #fff;
+      fill: var(--on-fill);
       font-size: 10px;
       pointer-events: none;
     }

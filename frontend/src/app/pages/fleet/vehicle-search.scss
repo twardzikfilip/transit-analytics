@@ -16,5 +16,5 @@
   display: grid;
   grid-template-columns: auto 1fr auto;
   gap: 0.5rem;
-  font-size: 0.9rem;
+  font-size: var(--text-sm);
 }

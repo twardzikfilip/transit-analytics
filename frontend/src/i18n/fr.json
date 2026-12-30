@@ -447,7 +447,6 @@
       "many": "{{count}} jours"
     },
     "inUse": "En service",
-    "of": "sur {{n}}",
     "servedLine": "bus ont desservi une ligne sur cette période ({{share}} % de la flotte).",
     "byModel": "Par modèle",
     "byMake": "Par marque",
@@ -528,6 +527,14 @@
       "mega": "Méga (15 m et plus, articulé)",
       "double_decker": "Impériale",
       "unknown": "Taille inconnue"
+    },
+    "fleetSize": "Taille de la flotte",
+    "notUsed": "Non utilisés sur cette période : {{n}}",
+    "changesCol": {
+      "bus": "Bus",
+      "model": "Modèle",
+      "when": "Changé",
+      "back": "Retour en service"
     }
   },
   "anomalies": {

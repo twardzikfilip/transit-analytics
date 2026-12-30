@@ -439,7 +439,6 @@
       "other": "{{count}} Tage"
     },
     "inUse": "Im Einsatz",
-    "of": "von {{n}}",
     "servedLine": "Busse fuhren in diesem Zeitraum eine Linie ({{share}} % der Flotte).",
     "byModel": "Nach Modell",
     "byMake": "Nach Hersteller",
@@ -518,6 +517,14 @@
       "mega": "Mega (15 m+, Gelenkbus)",
       "double_decker": "Doppeldecker",
       "unknown": "Unbekannte Größe"
+    },
+    "fleetSize": "Flottengröße",
+    "notUsed": "In diesem Zeitraum nicht genutzt: {{n}}",
+    "changesCol": {
+      "bus": "Bus",
+      "model": "Modell",
+      "when": "Gewechselt",
+      "back": "Wieder im Einsatz"
     }
   },
   "anomalies": {

@@ -455,7 +455,6 @@
       "other": "{{count}} dnia"
     },
     "inUse": "W użyciu",
-    "of": "z {{n}}",
     "servedLine": "autobusów obsługiwało linię w tym przedziale ({{share}}% taboru).",
     "byModel": "Według modelu",
     "byMake": "Według marki",
@@ -538,6 +537,14 @@
       "mega": "Mega (15 m+, przegubowe)",
       "double_decker": "Piętrowy",
       "unknown": "Nieznana wielkość"
+    },
+    "fleetSize": "Wielkość taboru",
+    "notUsed": "Nieużywane w tym przedziale: {{n}}",
+    "changesCol": {
+      "bus": "Autobus",
+      "model": "Model",
+      "when": "Zmiana",
+      "back": "Powrót do ruchu"
     }
   },
   "anomalies": {

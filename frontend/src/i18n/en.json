@@ -439,7 +439,6 @@
       "other": "{{count}} days"
     },
     "inUse": "In use",
-    "of": "of {{n}}",
     "servedLine": "buses served a line in this window ({{share}}% of the fleet).",
     "byModel": "By model",
     "byMake": "By make",
@@ -518,6 +517,14 @@
       "mega": "Mega (15 m+, articulated)",
       "double_decker": "Double-decker",
       "unknown": "Unknown size"
+    },
+    "fleetSize": "Fleet size",
+    "notUsed": "Not used in this window: {{n}}",
+    "changesCol": {
+      "bus": "Bus",
+      "model": "Model",
+      "when": "Changed",
+      "back": "Back in service"
     }
   },
   "anomalies": {
