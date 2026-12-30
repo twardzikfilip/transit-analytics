@@ -1,46 +1,38 @@
 :host {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-  gap: 0.75rem;
-}
+  gap: 1rem;
 
-.tile {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-  padding: 1rem 1.25rem;
-  box-shadow: var(--shadow);
-  color: var(--fg);
-
-  strong {
-    font-size: 1.35rem;
-    font-variant-numeric: tabular-nums;
+  /* Six tiles: two even rows. */
+  @media (min-width: 1100px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
 
-.small {
-  font-size: 0.8rem;
-  line-height: 1.4;
+.tile {
+  .note {
+    color: var(--muted);
+  }
 }
 
 /* Per-variant lines in the summary tiles: the stop name wraps, the value stays on the right. */
 .variant-lines {
   display: flex;
   flex-direction: column;
-  gap: 0.2rem;
+  gap: 0.25rem;
   margin: 0.5rem 0 0;
   padding: 0.5rem 0 0;
   border-top: 1px solid var(--border);
   list-style: none;
-  font-size: 0.8rem;
+  font-size: var(--text-xs);
   line-height: 1.3;
 
   li {
     display: grid;
     grid-template-columns: 1fr auto;
     gap: 0.5rem;
-    padding: 0.1rem 0.25rem;
-    border-radius: 3px;
+    padding: 0.125rem 0.25rem;
+    border-radius: var(--radius-sm);
 
     &.depot {
       background: var(--depot-soft);
@@ -49,12 +41,6 @@
 
   .what {
     color: var(--muted);
-  }
-
-  .kind {
-    font-size: 0.7rem;
-    font-weight: 600;
-    text-transform: uppercase;
   }
 
   .value {
@@ -73,7 +59,7 @@
 }
 
 /* The regularity grades in the tile's headline, a little larger than in tables. */
-.regularity strong .grade {
-  font-size: 0.9rem;
-  vertical-align: 0.15em;
+.regularity .grade {
+  margin-left: 0;
+  font-size: var(--text-xl);
 }

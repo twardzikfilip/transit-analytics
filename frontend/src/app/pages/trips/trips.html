@@ -41,5 +41,5 @@
   />
   <app-pager [page]="pageMeta()" noun="pager.trips" (pageChange)="setPage($event)" />
 } @else if (loading()) {
-  <app-loading kind="lines" [count]="10" [label]="t('trips.loading')" />
+  <app-loading kind="table" [count]="10" [label]="t('trips.loading')" />
 }

@@ -36,7 +36,7 @@ This file and the two below are for agents.
   `src/theme.scss`, tuned to the app's look), Leaflet maps, Vitest through `ng test`, Storybook 11 (Vite).
   - `src/app/pages/<page>/` (the Dashboard is `home/`), `src/app/store/<slice>/`, `src/app/core/` (API, auth, theme,
     title, i18n, telemetry, models), `src/app/shared/` (maps, charts, formatting, palette, icons, time window),
-    `src/app/shared/ui/` (the building blocks on Material: card, stat tile and grid, table card, legend, tag,
+    `src/app/shared/ui/` (the building blocks on Material: card, stat tile and grid, section and entity header, ranked list, table card, legend, tag,
     collapsible, loading, empty state, page header, filter bar), `src/app/layout/shell/` (Material sidenav, toolbar
     and menu).
 - `tools/`: `version.sh`, `release.sh`, `deploy.sh`, `server-env.sh`, `fetch-backup.sh` (with `backup-timer/`).
@@ -88,9 +88,10 @@ recorder 1.0.0 on). Never `docker compose down -v`: it deletes the database volu
   database the tests use: `backend/AGENTS.md`, "Tests"; coverage floor 90%).
   To run some tests: `./gradlew :test --tests '*Name*'` (`:test`, the root project; plain `test` also runs the
   subprojects, where the filter fails).
-- Frontend: `cd frontend && npx ng test --watch=false`, `npx ng build`, `npx prettier --check src`.
+- Frontend: `cd frontend && npx ng test --watch=false`, `npx ng build`, `npx prettier --check src`,
+  `npm run check:design`.
   A run whose tests all pass can still exit 1 for unhandled errors: read the log, not only the counts.
-  `npm run test:stories` runs every story in Chromium (errors, accessibility); `npm run test:visual` compares their
+  `npm run test:stories` runs every story in Chromium in both themes (errors, accessibility); `npm run test:visual` compares their
   pictures in the pinned Playwright image (Docker; `-- --update` after an intended change of look). Paused for now
   (off in CI too) while the look changes a lot: don't run it or update its pictures until it is turned back on.
   Storybook: `npm run storybook` (:6006).
@@ -108,22 +109,27 @@ recorder 1.0.0 on). Never `docker compose down -v`: it deletes the database volu
 - **Errors:** backend 4xx/5xx answers show only as toasts (`core/api/error-toasts.ts`, Material's snack bar, one at a
   time); never render an error's text on a page. `errors-as-toasts.spec.ts` opens every page with the API failing;
   add new pages there.
-- **Colours:** tokens at the top of `src/styles.scss` (Bootstrap greys, `--primary` #00a9bc, `$green_bkm`,
-  `$lightblue_bkm`, one `--radius` of 8 px and one `--shadow`); Material's system colours follow them
-  (`src/theme.scss`); colours set from code are in `shared/palette.ts`, kept in step with the tokens. Text keeps
-  4.5:1 contrast (the stories' tests check it; white on the teal and on line colours is the known exception).
-  Light theme by default, dark via `data-theme` (`core/theme/theme.ts`).
+- **Colours and sizes:** only the tokens and shared classes of `src/styles.scss`, never a hex value, a font size or a
+  spacing of one's own in a component (`npm run check:design` fails on them, in CI too; flags and `palette.ts` aside):
+  `--brand` for teal marks, `--primary` behind white text, `--link` for teal text, the pairs `--green`/`--violet`/
+  `--rouge`/`--amber` with their `-soft` tints, `--text-*` sizes, `--radius` (8 px) and `--radius-sm` (4 px). Material's
+  system colours follow them (`src/theme.scss`); colours set from code are in `shared/palette.ts`, kept in step with
+  the tokens. Text keeps 4.5:1 contrast everywhere (the stories' tests check it in both themes; only what
+  fades while newer data loads is exempt). Light theme by
+  default, dark via `data-theme` (`core/theme/theme.ts`).
 - **URL state:** filters, time windows and selections live in query parameters. The live map on the Dashboard has
   its own (`mapAgency`, `mapRoute`, `mapMinDelay`, `mapVehicle`, `mapBrigade`) so the history's time window never
   changes it.
 - **Page titles** come from the route's `title` (shown in the header; `core/title/page-title.ts`); a title can be a
-  function of the path ("Brigade 103-05") or a resolver ("Vehicle 230", `fleet.routes.ts`).
+  function of the path ("Brigade 103-05"). One that has to be loaded ("Vehicle 230") is set by the page with
+  `injectPageTitle`, never by a resolver, which would keep the page blank until the answer.
 - **One thing's page** has its own route under its list (`/brigades/:brigade`, `/vehicles/:id`,
   `/routes/route/:line`); filters stay in query parameters. Its way back is the header's chevron
-  (`injectBackLink`, `core/title/page-back.ts`); Routes still has its own back button.
-- **Loading:** show `<app-loading>` (`shared/ui/loading.ts`: Material's progress bar in the space of what is
-  coming) while it loads (never a "Loading…" text), and only while loading (a failure is a toast, not a loading
-  bar). The header's progress bar comes on by itself for `/api` requests; mark polling with the `BACKGROUND` context
+  (`injectBackLink`, `core/title/page-back.ts`).
+- **Loading:** show `<app-loading>` (`shared/ui/loading.ts`: still grey shapes in the space of what is
+  coming) for a part's first load, and only while loading (a failure is a toast); fade what is already shown with
+  `.loading` while newer data loads. Never a "Loading…" text, a spinner or a second moving bar: the header's
+  progress bar is the only one, and comes on by itself for `/api` requests; mark polling with the `BACKGROUND` context
   (`core/api/activity.ts`).
 - **Tests:** a page test renders with `renderPage(...)` and `stateAfter(feature, ...actions)` from
   `src/app/testing/page-testing.ts`; maps in tests need `useSvgMaps()`. Backend database tests use
@@ -226,9 +232,9 @@ GitHub Actions (`.github/workflows/ci.yml`) runs on every pull request and on pu
   `docker-compose.yml`; Flyway builds the schema on the empty database). Fails on a failing test or line coverage
   below 90%.
 - **Grafana:** builds the image and checks it (`grafana/check.sh`).
-- **Frontend:** `npm ci`, `npx prettier --check src` (fails on unformatted code), `npm run test:coverage` (fails below the thresholds in `angular.json`) and the production
+- **Frontend:** `npm ci`, `npx prettier --check src` (fails on unformatted code), `npm run check:design` (fails on a look outside the standards), `npm run test:coverage` (fails below the thresholds in `angular.json`) and the production
   build (fails over the bundle budget).
-- **Stories:** in the pinned Playwright image, builds Storybook and runs every story (errors, accessibility); once
+- **Stories:** in the pinned Playwright image, builds Storybook and runs every story in both themes (errors, accessibility); once
   reference images are committed (`npm run test:visual -- --update`), compares their pictures too, uploading the
   differing ones.
 

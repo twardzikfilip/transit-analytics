@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, booleanAttribute, input } from '@angular/core';
 import { MatChip } from '@angular/material/chips';
 
-export type TagTone = 'plain' | 'warning' | 'danger' | 'depot' | 'accent';
+export type TagTone = 'plain' | 'success' | 'warning' | 'danger' | 'depot' | 'accent' | 'violet';
 
 /**
  * A small status label (a Material chip, not interactive): e.g. "Depot run" or a trip's kind. The tone adds colour,
@@ -19,25 +19,34 @@ export type TagTone = 'plain' | 'warning' | 'danger' | 'depot' | 'accent';
       display: inline-flex;
       vertical-align: middle;
       --mat-chip-container-height: 1.3rem;
-      --mat-chip-label-text-size: 0.75rem;
+      --mat-chip-label-text-size: var(--text-xs);
       --mat-chip-label-text-weight: 600;
-      --mat-chip-container-shape-radius: 4px;
+      --mat-chip-container-shape-radius: var(--radius-sm);
       --mat-chip-with-icon-icon-size: 0.9rem;
       --mat-chip-elevated-container-color: var(--tag-bg, var(--hover));
       --mat-chip-label-text-color: var(--tag-fg, var(--fg));
       --mat-chip-outline-width: 0;
     }
+    :host([data-tone='success']) {
+      --tag-bg: var(--green-soft);
+      --tag-fg: var(--green);
+    }
     :host([data-tone='warning']),
     :host([data-tone='depot']) {
-      --tag-bg: var(--depot);
-      --tag-fg: #1f2933;
+      --tag-bg: var(--amber-soft);
+      --tag-fg: var(--amber);
     }
     :host([data-tone='danger']) {
-      --tag-bg: var(--danger);
-      --tag-fg: #fff;
+      --tag-bg: var(--rouge-soft);
+      --tag-fg: var(--rouge);
     }
     :host([data-tone='accent']) {
       --tag-bg: var(--accent-soft);
+      --tag-fg: var(--link);
+    }
+    :host([data-tone='violet']) {
+      --tag-bg: var(--violet-soft);
+      --tag-fg: var(--violet);
     }
     mat-chip {
       white-space: nowrap;
@@ -62,7 +71,7 @@ export type TagTone = 'plain' | 'warning' | 'danger' | 'depot' | 'accent';
       padding-bottom: 1px;
     }
     mat-chip ::ng-deep .mdc-evolution-chip__action--primary {
-      padding: 0 0.45rem;
+      padding: 0 0.5rem;
     }
   `,
 })

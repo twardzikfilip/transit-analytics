@@ -29,7 +29,7 @@ export function activeHours(stretches: DelayRouteStretch[]): number[] {
   selector: 'app-route-heatmap',
   imports: [MatTableModule],
   template: `
-    <div class="scroll">
+    <div class="scroll" tabindex="0">
       <table mat-table class="heatmap" [dataSource]="stretches()" [trackBy]="trackStretch">
         <ng-container matColumnDef="stretch">
           <th mat-header-cell *matHeaderCellDef>{{ t('delayGen.col.stretch') }}</th>
@@ -57,9 +57,9 @@ export function activeHours(stretches: DelayRouteStretch[]): number[] {
           </th>
           <td mat-cell *matCellDef="let s" class="num">
             <span
-              class="chip"
+              class="value-chip"
               [style.background]="color(s.meanSeconds)"
-              [class.light-text]="darkCell(s.meanSeconds)"
+              [class.light]="darkCell(s.meanSeconds)"
               >{{ signed(s.meanSeconds) }}</span
             >
           </td>
@@ -94,7 +94,7 @@ export function activeHours(stretches: DelayRouteStretch[]): number[] {
               [style.background]="
                 s.byHour[h] === null || s.byHour[h] === undefined ? null : color(s.byHour[h])
               "
-              [class.light-text]="!!s.byHour[h] && darkCell(s.byHour[h])"
+              [class.light]="!!s.byHour[h] && darkCell(s.byHour[h])"
               [attr.title]="
                 s.byHour[h]
                   ? h + ':00–' + (h + 1) + ':00: ' + signed(s.byHour[h]) + ' per bus'
@@ -141,44 +141,28 @@ export function activeHours(stretches: DelayRouteStretch[]): number[] {
       min-width: 15rem;
     }
 
-    .note {
-      font-size: 0.8rem;
-    }
-
-    .scroll {
-      overflow-x: auto;
-    }
-
     th.mat-mdc-header-cell.hour,
     td.mat-mdc-cell.cell {
       width: 2rem;
-      padding: 0.35rem 0.1rem;
+      padding: 0.375rem 0.125rem;
       text-align: center;
-      font-size: 0.78rem;
+      font-size: var(--text-xs);
       font-variant-numeric: tabular-nums;
-      color: #1f2933;
     }
 
+    /* On the scale's colours, which are the same in both themes. */
     td.mat-mdc-cell.cell {
+      color: var(--ink);
       border-bottom: 1px solid var(--surface);
       border-right: 1px solid var(--surface);
     }
 
+    td.mat-mdc-cell.cell.light {
+      color: var(--on-fill);
+    }
+
     td.mat-mdc-cell.cell.empty {
       background: transparent;
-    }
-
-    .chip {
-      display: inline-block;
-      min-width: 3.4rem;
-      padding: 0.05rem 0.35rem;
-      border-radius: 4px;
-      text-align: right;
-      color: #1f2933;
-    }
-
-    .light-text {
-      color: #fff !important;
     }
   `,
 })

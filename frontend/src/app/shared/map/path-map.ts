@@ -35,7 +35,12 @@ export interface PathLine {
   selector: 'app-path-map',
   imports: [Legend, LegendItem],
   template: `
-    <div #map class="map" role="img" [attr.aria-label]="label() || t('charts.map')"></div>
+    <div
+      #map
+      class="leaflet-map small framed"
+      role="img"
+      [attr.aria-label]="label() || t('charts.map')"
+    ></div>
     <app-legend class="legend">
       @for (l of lines(); track l.label) {
         <app-legend-item shape="none">
@@ -52,29 +57,13 @@ export interface PathLine {
   styles: `
     :host {
       display: grid;
-      gap: 0.35rem;
+      gap: 0.375rem;
       max-width: 48rem;
-    }
-
-    .map {
-      height: 280px;
-      border-radius: var(--radius);
-      border: 1px solid var(--border);
-    }
-
-    .legend {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.25rem 1rem;
-      margin: 0;
-      padding: 0;
-      font-size: 0.8rem;
-      color: var(--muted);
     }
 
     .key {
       display: inline-block;
-      width: 1.4rem;
+      width: 1.5rem;
       height: 0;
       border-top: 3px solid;
     }

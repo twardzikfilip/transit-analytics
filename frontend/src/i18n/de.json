@@ -34,7 +34,8 @@
     "cityRail": "Stadtbahn",
     "cityRailCurrent": "Heutiger Stand",
     "cityRailProposal": "Vorschlag Nr. 1",
-    "subpages": "{{name}}: Seiten"
+    "subpages": "{{name}}: Seiten",
+    "backToRoutes": "Zurück zu allen Linien"
   },
   "titles": {
     "trip": "Fahrt des Umlaufs {{value}}",
@@ -354,7 +355,6 @@
       "one": "{{count}} Besuch",
       "other": "{{count}} Besuche"
     },
-    "today": "Heutiger Betrieb, ab {{time}}",
     "linesX": "Linien {{routes}}",
     "linesLower": "Linien {{routes}}",
     "dwellRoutes": "Längste Haltezeit an Haltestellen der Linien {{routes}}",
@@ -439,7 +439,6 @@
       "other": "{{count}} Tage"
     },
     "inUse": "Im Einsatz",
-    "of": "von {{n}}",
     "servedLine": "Busse fuhren in diesem Zeitraum eine Linie ({{share}} % der Flotte).",
     "byModel": "Nach Modell",
     "byMake": "Nach Hersteller",
@@ -518,6 +517,14 @@
       "mega": "Mega (15 m+, Gelenkbus)",
       "double_decker": "Doppeldecker",
       "unknown": "Unbekannte Größe"
+    },
+    "fleetSize": "Flottengröße",
+    "notUsed": "In diesem Zeitraum nicht genutzt: {{n}}",
+    "changesCol": {
+      "bus": "Bus",
+      "model": "Modell",
+      "when": "Gewechselt",
+      "back": "Wieder im Einsatz"
     }
   },
   "anomalies": {
@@ -1253,7 +1260,12 @@
       "everyMin": "alle {{n}} Min.",
       "everyH": "alle {{h}} Std.",
       "everyHMin": "alle {{h}} Std. {{m}} Min.",
-      "none": "Noch keine Zahlen."
+      "none": "Noch keine Zahlen.",
+      "groups": {
+        "service": "Angebot",
+        "speed": "Geschwindigkeit",
+        "reliability": "Zuverlässigkeit"
+      }
     },
     "loadingLines": "Linien werden geladen",
     "loadingRankings": "Ranglisten werden geladen",
@@ -1262,7 +1274,6 @@
       "one": "{{count}}-mal",
       "other": "{{count}}-mal"
     },
-    "allRoutes": "‹ Alle Linien",
     "timetable": "Werktagsfahrplan {{service}}",
     "lineX": "Linie {{route}}",
     "organised": "Organisiert von {{organiser}}; betrieben von",

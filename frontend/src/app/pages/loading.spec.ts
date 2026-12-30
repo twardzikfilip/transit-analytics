@@ -129,18 +129,21 @@ const LOADING: [string, Type<unknown>, Record<string, unknown>, Record<string, s
 
 describe('Pages while they load', () => {
   for (const [name, page, state, path] of LOADING) {
-    it(`${name}: shows a loading bar in the space of what is coming, announced as loading`, () => {
+    it(`${name}: shows still shapes in the space of what is coming, announced as loading`, () => {
       useSvgMaps();
       const { el } = renderPage(page, state, {}, [], path);
-      const bars = [...el.querySelectorAll('app-loading')];
-      expect(bars.length, 'loading bars').toBeGreaterThan(0);
-      expect(bars[0].getAttribute('role')).toBe('status');
-      expect(bars[0].getAttribute('aria-busy')).toBe('true');
-      expect(bars[0].querySelector('mat-progress-bar')).not.toBeNull();
+      const parts = [...el.querySelectorAll('app-loading')];
+      expect(parts.length, 'loading parts').toBeGreaterThan(0);
+      expect(parts[0].getAttribute('role')).toBe('status');
+      expect(parts[0].getAttribute('aria-busy')).toBe('true');
+      for (const part of parts)
+        expect(part.querySelector('.line, .fill, .chip'), 'a shape').not.toBeNull();
+      // The one moving bar is the header's.
+      expect(el.querySelector('mat-progress-bar')).toBeNull();
     });
   }
 
-  it("doesn't show a loading bar once loading is over, even without data (a failure is a toast)", () => {
+  it('shows no loading shapes once loading is over, even without data (a failure is a toast)', () => {
     const { el } = renderPage(
       Fleet,
       stateAfter(

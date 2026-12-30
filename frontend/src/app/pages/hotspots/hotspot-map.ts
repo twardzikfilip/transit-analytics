@@ -12,7 +12,7 @@ import * as L from 'leaflet';
 import { Hotspot } from '../../core/models/models';
 import { escapeHtml } from '../../shared/format/html';
 import { leafletHost } from '../../shared/map/leaflet-host';
-import { cssColor, INK } from '../../shared/palette';
+import { INK, SERIES_COLORS } from '../../shared/palette';
 import { lostTime, nearText, waitText } from './hotspot-format';
 import { t } from '../../core/i18n/t';
 import { Legend, LegendItem } from '../../shared/ui';
@@ -65,9 +65,6 @@ export function radiusFor(hours: number, maxHours: number): number {
     :host {
       display: block;
     }
-
-    @media (max-width: 600px) {
-    }
   `,
 })
 export class HotspotMap {
@@ -87,7 +84,7 @@ export class HotspotMap {
   /** A hotspot clicked on the map: the map stays where it is when it becomes the chosen one. */
   private chosenOnMap: number | null = null;
 
-  protected readonly color = cssColor('--chart-series-2', '#eb6834');
+  protected readonly color = SERIES_COLORS[1];
   protected readonly maxRadius = MAX_RADIUS;
   private readonly maxHours = computed(() => Math.max(0, ...this.hotspots().map((h) => h.hours)));
   /** Circles in the legend: all, a quarter and a twentieth of the most time lost. */

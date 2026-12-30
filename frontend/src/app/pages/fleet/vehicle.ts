@@ -4,9 +4,19 @@ import { takeUntilDestroyed, toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { tripPage } from '../trips/trip-facts';
 import { Store } from '@ngrx/store';
-import { combineLatest, distinctUntilChanged, map } from 'rxjs';
+import {
+  catchError,
+  combineLatest,
+  distinctUntilChanged,
+  map,
+  of,
+  startWith,
+  switchMap,
+} from 'rxjs';
+import { FleetApi } from '../../core/api/api.services';
 import { VehicleIncident } from '../../core/models/models';
 import { injectBackLink } from '../../core/title/page-back';
+import { injectPageTitle } from '../../core/title/page-title';
 import { BarChart } from '../../shared/bar-chart/bar-chart';
 import { IncidentStory } from '../../shared/incident-timeline/incident-story';
 import { localTime } from '../../shared/format/time';
@@ -20,7 +30,7 @@ import { RunTimeline } from './run-timeline';
 import { VehicleSearch } from './vehicle-search';
 import { MatButton } from '@angular/material/button';
 import { MatTableModule } from '@angular/material/table';
-import { Card, Loading, Tag } from '../../shared/ui';
+import { Card, EntityHeader, Loading, Tag } from '../../shared/ui';
 import { LocalDatePipe } from '../../shared/i18n/locale-pipes';
 import { t, tn } from '../../core/i18n/t';
 import { decimal } from '../../shared/format/number';
@@ -29,7 +39,7 @@ import { RouteBadge } from '../../shared/route-kind/route-kinds';
 
 /**
  * One bus (/vehicles/7, its id): its runs day by day, its hours per day and the abnormal trips it was part of,
- * in the time window in the URL. Its title, "Vehicle 230", comes from the route (see fleet.routes.ts).
+ * in the time window in the URL. Its title is "Vehicle" until the bus's number is there: "Vehicle 230".
  */
 @Component({
   selector: 'app-fleet-vehicle',
@@ -44,6 +54,7 @@ import { RouteBadge } from '../../shared/route-kind/route-kinds';
     IncidentStory,
     VehicleSearch,
     Card,
+    EntityHeader,
     Tag,
     MatButton,
     MatTableModule,
@@ -59,6 +70,7 @@ export class VehiclePage {
   private readonly store = inject(Store);
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
+  private readonly api = inject(FleetApi);
 
   /** The fleet's report, for the search. */
   protected readonly report = this.store.selectSignal(fleetFeature.selectReport);
@@ -72,6 +84,19 @@ export class VehiclePage {
     distinctUntilChanged(),
   );
   protected readonly selectedId = toSignal(this.id$, { requireSync: true });
+  /** "Vehicle 230": the bus's number, looked up once per bus (not again when the window changes). */
+  private readonly title = toSignal(
+    this.id$.pipe(
+      switchMap((id) =>
+        this.api.number(id).pipe(
+          map((number) => `titles.vehicle:${number}`),
+          catchError(() => of('')),
+          startWith(''),
+        ),
+      ),
+    ),
+    { initialValue: '' },
+  );
   /** The chosen bus's details: only its own (not a previous bus's while it loads). */
   protected readonly shown = computed(() => {
     const d = this.detail();
@@ -104,6 +129,7 @@ export class VehiclePage {
   private readonly folded = signal<ReadonlySet<string>>(new Set());
 
   constructor() {
+    injectPageTitle(this.title);
     injectBackLink('nav.backToFleet', () => this.back());
     const state = this.store.selectSignal(fleetFeature.selectFleetState);
     combineLatest([fleetQuery(this.route), this.id$])

@@ -3,7 +3,7 @@
   display: grid;
   place-items: center;
   min-height: 100vh;
-  padding: 16px;
+  padding: 1rem;
   isolation: isolate;
 
   // The photo behind the form, at full strength; the form keeps its own background.
@@ -19,7 +19,7 @@
 .login {
   width: 100%;
   max-width: 340px;
-  padding: 1.25rem;
+  padding: 1.5rem;
   // Deeper than the app's --shadow, which is lost against the photo.
   box-shadow: var(--shadow-raised);
 
@@ -30,8 +30,12 @@
   }
 
   h1 {
-    margin: 0 0 1rem;
-    font-size: 1.4rem;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1.25rem;
+    font-size: var(--text-xl);
+    letter-spacing: -0.02em;
   }
 
   button {

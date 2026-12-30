@@ -50,15 +50,15 @@ export const TOAST_MS = 8000;
     .toast {
       display: flex;
       flex-direction: column;
-      gap: 0.15rem;
-      font-size: 0.9rem;
+      gap: 0.125rem;
+      font-size: var(--text-sm);
     }
     .toast-title {
       font-weight: 600;
     }
     .close {
-      color: #fff;
-      font-size: 1.3rem;
+      color: var(--on-fill);
+      font-size: var(--text-lg);
     }
   `,
 })

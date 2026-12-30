@@ -43,7 +43,7 @@
     [heading]="t('busLanes.compareTitle')"
     [intro]="t('busLanes.compareIntro', { days: tn('common.days', r.days) })"
   >
-    <div class="scroll">
+    <div class="scroll" tabindex="0">
       <table mat-table class="compare" [dataSource]="groups()">
         <ng-container matColumnDef="where">
           <th mat-header-cell *matHeaderCellDef>{{ t('busLanes.col.where') }}</th>
@@ -112,8 +112,8 @@
         <h2>{{ t('busLanes.speedByHour') }}</h2>
         <app-hour-chart
           [series]="speedSeries()"
-          [from]="5"
-          [to]="24"
+          [from]="hourRange().from"
+          [to]="hourRange().to"
           unit="km/h"
           [format]="kmh"
           [label]="t('busLanes.speedByHourLabel')"
@@ -124,8 +124,8 @@
         <h2>{{ t('busLanes.delayByHour') }}</h2>
         <app-hour-chart
           [series]="delaySeries()"
-          [from]="5"
-          [to]="24"
+          [from]="hourRange().from"
+          [to]="hourRange().to"
           unit="s/km"
           [format]="perKm"
           [label]="t('busLanes.delayByHourLabel')"
@@ -180,7 +180,7 @@
         </mat-select>
       </mat-form-field>
     </div>
-    <div class="scroll">
+    <div class="scroll" tabindex="0">
       <table mat-table class="clickable stretches" [dataSource]="rows()" [trackBy]="trackStretch">
         <ng-container matColumnDef="street">
           <th mat-header-cell *matHeaderCellDef>{{ t('busLanes.col.street') }}</th>

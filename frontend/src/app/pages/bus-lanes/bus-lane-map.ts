@@ -38,12 +38,12 @@ import { decimal } from '../../shared/format/number';
       <span class="muted">{{ t('busLanes.speedLegend') }}</span>
       @for (s of scale; track s.label) {
         <app-legend-item shape="none"
-          ><span legend-glyph class="swatch" [style.background]="s.color"></span
+          ><span legend-glyph class="swatch line" [style.background]="s.color"></span
           >{{ s.label.startsWith('busLanes.') ? t(s.label) : s.label }}</app-legend-item
         >
       }
       <app-legend-item shape="none"
-        ><span legend-glyph class="swatch" [style.background]="noSpeed"></span
+        ><span legend-glyph class="swatch line" [style.background]="noSpeed"></span
         >{{ t('busLanes.notRecorded') }}</app-legend-item
       >
     </app-legend>
@@ -51,13 +51,6 @@ import { decimal } from '../../shared/format/number';
   styles: `
     :host {
       display: block;
-    }
-
-    .swatch {
-      display: inline-block;
-      width: 1.4rem;
-      height: 6px;
-      border-radius: 2px;
     }
   `,
 })

@@ -1,5 +1,5 @@
-<div class="scroll">
-  <table mat-table class="variants" [dataSource]="variants()" [trackBy]="trackVariant">
+<div class="scroll" tabindex="0">
+  <table mat-table class="compact variants" [dataSource]="variants()" [trackBy]="trackVariant">
     <ng-container matColumnDef="variant">
       <th mat-header-cell *matHeaderCellDef>{{ t('speed.col.variant') }}</th>
       <td mat-cell *matCellDef="let v">

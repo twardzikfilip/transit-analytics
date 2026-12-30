@@ -155,6 +155,12 @@ export class BusLanesPage {
     return ((l.laneKm - l.official.km) / l.official.km) * 100;
   });
 
+  /** The hours the charts show: every hour with data, at least 5:00 to midnight. */
+  protected readonly hourRange = computed(() => {
+    const hours = (this.report()?.hours ?? []).map((h) => h.hour);
+    return { from: Math.min(5, ...hours), to: Math.max(24, ...hours.map((h) => h + 1)) };
+  });
+
   protected readonly speedSeries = computed((): HourSeries[] => {
     const hours = this.report()?.hours ?? [];
     return [

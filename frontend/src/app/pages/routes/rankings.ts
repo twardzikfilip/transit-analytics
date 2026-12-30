@@ -10,10 +10,20 @@ export interface RankingSide {
   descending: boolean;
 }
 
+export const RANKING_GROUPS = ['service', 'speed', 'reliability'] as const;
+export type RankingGroup = (typeof RANKING_GROUPS)[number];
+
 /** A tile of rankings: one measure, ranked from either end (e.g. longest ⇄ shortest). */
 export interface Ranking {
   key: string;
+  /** The heading it stands under. */
+  group: RankingGroup;
   title: string;
+  /**
+   * How much a value has of what the tile is called, for its bar; the value itself unless given. Minutes between buses
+   * fall as frequency grows, and unevenness as regularity does, so there the longest bar is still the best line.
+   */
+  amount?: (value: number) => number;
   /** What is measured, and when. */
   note: string;
   sides: [RankingSide, RankingSide];
@@ -27,6 +37,8 @@ export interface RankedRoute {
   color: string | null;
   textColor: string | null;
   value: string;
+  /** Its bar, 0 to 1 of the longest one listed: the amount of what the tile is called (see `amount`). */
+  share: number;
 }
 
 export const TOP = 10;
@@ -42,8 +54,8 @@ export function frequency(minutes: number): string {
 const delay = (s: number) => (s > 0 ? '+' : '') + formatDelay(s);
 
 /**
- * The eight tiles under the routes: length, speed (peak and off-peak), regularity, delay and frequency (each in peak
- * and off-peak hours); each can be ranked from either end. Regularity is the peak hours' (when it matters most).
+ * The eight tiles under the routes, in three groups: length, speed (peak and off-peak), regularity, delay and
+ * frequency (each in peak and off-peak hours); each can be ranked from either end. Regularity is the peak hours' (when it matters most).
  */
 export function rankings(peak: string, offPeak: string, delayDays: number): Ranking[] {
   const delayNote = t('routes.rank.delayNote', { days: delayDays });
@@ -52,6 +64,7 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
   return [
     {
       key: 'length',
+      group: 'service',
       title: t('routes.rank.length'),
       note: t('routes.rank.lengthNote'),
       sides: [
@@ -63,6 +76,7 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'peak-speed',
+      group: 'speed',
       title: t('routes.rank.peakSpeed'),
       note: peakNote,
       sides: [
@@ -74,6 +88,7 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'off-peak-speed',
+      group: 'speed',
       title: t('routes.rank.offPeakSpeed'),
       note: offPeakNote,
       sides: [
@@ -85,6 +100,8 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'regularity',
+      group: 'reliability',
+      amount: (cv) => 1 - cv,
       title: t('routes.rank.regularity'),
       note: t('routes.rank.regularityNote'),
       sides: [
@@ -96,6 +113,7 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'peak-delay',
+      group: 'reliability',
       title: t('routes.rank.peakDelay'),
       note: delayNote,
       sides: [
@@ -107,6 +125,8 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'peak-frequency',
+      group: 'service',
+      amount: (minutes) => 60 / minutes,
       title: t('routes.rank.peakFrequency'),
       note: peakNote,
       sides: [
@@ -118,6 +138,7 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'off-peak-delay',
+      group: 'reliability',
       title: t('routes.rank.offPeakDelay'),
       note: delayNote,
       sides: [
@@ -129,6 +150,8 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
     },
     {
       key: 'off-peak-frequency',
+      group: 'service',
+      amount: (minutes) => 60 / minutes,
       title: t('routes.rank.offPeakFrequency'),
       note: offPeakNote,
       sides: [
@@ -143,17 +166,20 @@ export function rankings(peak: string, offPeak: string, delayDays: number): Rank
 
 /** The top routes of a ranking from one end; routes without a value are left out. Ties keep the routes' order. */
 export function ranked(routes: RouteStats[], ranking: Ranking, side: RankingSide): RankedRoute[] {
-  return routes
+  const top = routes
     .map((l) => ({ l, v: ranking.value(l) }))
     .filter((x): x is { l: RouteStats; v: number } => x.v !== null)
     .sort((a, b) => (side.descending ? b.v - a.v : a.v - b.v))
-    .slice(0, TOP)
-    .map(({ l, v }) => ({
-      route: l.route,
-      color: l.color,
-      textColor: l.textColor,
-      value: ranking.format(v),
-    }));
+    .slice(0, TOP);
+  const amount = ranking.amount ?? ((v: number) => v);
+  const largest = Math.max(...top.map((x) => amount(x.v)));
+  return top.map(({ l, v }) => ({
+    route: l.route,
+    color: l.color,
+    textColor: l.textColor,
+    value: ranking.format(v),
+    share: largest > 0 ? Math.max(0, amount(v) / largest) : 0,
+  }));
 }
 
 /** "06:30–08:30, 15:00–17:00". */

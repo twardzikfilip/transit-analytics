@@ -59,8 +59,8 @@
           t('cityRail.proposal.linesIntro', { day: (p.day | date: 'EEEE d MMMM') })
         "
       >
-        <div class="scroll">
-          <table mat-table class="clickable lines" [dataSource]="routes()">
+        <div class="scroll" tabindex="0">
+          <table mat-table class="clickable compact lines" [dataSource]="routes()">
             <ng-container matColumnDef="line">
               <th mat-header-cell *matHeaderCellDef>{{ t('cityRail.proposal.line') }}</th>
               <td mat-cell *matCellDef="let route">
@@ -187,13 +187,13 @@
           </p>
           <app-legend class="legend muted">
             <app-legend-item shape="none">
-              <span class="kind-swatch city"></span>{{ t('cityRail.proposal.kindsOfTrain.city') }}
+              <span class="swatch kind city"></span>{{ t('cityRail.proposal.kindsOfTrain.city') }}
             </app-legend-item>
             <app-legend-item shape="none">
-              <span class="kind-swatch PR"></span>{{ t('cityRail.proposal.kindsOfTrain.PR') }}
+              <span class="swatch kind PR"></span>{{ t('cityRail.proposal.kindsOfTrain.PR') }}
             </app-legend-item>
             <app-legend-item shape="none">
-              <span class="kind-swatch IC"></span>{{ t('cityRail.proposal.kindsOfTrain.IC') }}
+              <span class="swatch kind IC"></span>{{ t('cityRail.proposal.kindsOfTrain.IC') }}
             </app-legend-item>
             <app-legend-item shape="none"
               ><b>|</b> {{ t('cityRail.proposal.passes') }}</app-legend-item
@@ -201,8 +201,8 @@
           </app-legend>
           @for (way of ways(); track way.key) {
             <h3>{{ way.title }}</h3>
-            <div class="scroll timetable-wrap">
-              <table mat-table class="times" [dataSource]="way.stations">
+            <div class="scroll timetable-wrap" tabindex="0">
+              <table mat-table class="compact times" [dataSource]="way.stations">
                 <ng-container matColumnDef="station">
                   <th mat-header-cell *matHeaderCellDef scope="col" class="corner">
                     <span class="sr-only">{{ t('cityRail.proposal.station') }}</span>
@@ -210,9 +210,13 @@
                   <th mat-cell *matCellDef="let s" scope="row">
                     {{ s.name }}
                     @if (s.kind === 'new' || s.kind === 'passed') {
-                      <app-tag [class]="s.kind">{{
-                        t('cityRail.proposal.kinds.' + s.kind)
-                      }}</app-tag>
+                      <app-tag
+                        [class]="s.kind"
+                        [tone]="
+                          s.kind === 'new' ? 'warning' : s.kind === 'unserved' ? 'accent' : 'plain'
+                        "
+                        >{{ t('cityRail.proposal.kinds.' + s.kind) }}</app-tag
+                      >
                     }
                   </th>
                 </ng-container>
@@ -252,7 +256,7 @@
         </app-card>
       }
     } @else if (variantLoading()) {
-      <app-loading kind="map" height="560px" [label]="t('cityRail.proposal.loading')" />
+      <app-loading kind="map" height="var(--map-lg)" [label]="t('cityRail.proposal.loading')" />
       <app-loading kind="table" [count]="6" />
     }
   } @else {
@@ -261,6 +265,6 @@
     </app-card>
   }
 } @else if (loading()) {
-  <app-loading kind="map" height="560px" [label]="t('cityRail.proposal.loading')" />
+  <app-loading kind="map" height="var(--map-lg)" [label]="t('cityRail.proposal.loading')" />
   <app-loading kind="table" [count]="6" />
 }

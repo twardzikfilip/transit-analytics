@@ -97,7 +97,7 @@ const MAX_MATCHES = 8;
     }
     .muted {
       margin-left: 0.5rem;
-      font-size: 0.85rem;
+      font-size: var(--text-sm);
     }
   `,
 })

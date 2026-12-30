@@ -144,8 +144,8 @@ export const LANE_HEIGHT = 34;
       stroke-dasharray: 2 2;
     }
     .marker text {
-      fill: #fff;
-      font-size: 9px;
+      fill: var(--on-fill);
+      font-size: var(--text-chart-sm);
       font-weight: 700;
       text-anchor: middle;
     }
@@ -191,7 +191,7 @@ export class TripLane {
     }
     svg {
       display: block;
-      font-size: 11px;
+      font-size: var(--text-chart);
       overflow: visible;
     }
     text {

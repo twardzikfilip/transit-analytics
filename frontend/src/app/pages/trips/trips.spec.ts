@@ -204,10 +204,10 @@ describe('Trips page', () => {
     expect(chart.querySelectorAll('.stop-point .dot')).toHaveLength(1);
     chart.querySelector('.stop-point')!.dispatchEvent(new MouseEvent('mouseenter'));
     fixture.detectChanges();
-    expect(text(chart.querySelector('.tooltip'))).toContain('Piastowska');
+    expect(text(chart.querySelector('.chart-tooltip'))).toContain('Piastowska');
     chart.querySelectorAll('.stop-hit')[1].dispatchEvent(new MouseEvent('mouseenter'));
     fixture.detectChanges();
-    const tip = text(chart.querySelector('.tooltip'));
+    const tip = text(chart.querySelector('.chart-tooltip'));
     expect(tip).toContain('Lipowa');
     expect(tip).toContain('Stop 2 of 20');
     expect(tip).toContain(`Due ${localTime(at('14:10'))}`);
@@ -215,7 +215,7 @@ describe('Trips page', () => {
     expect(chart.querySelector('.stop-guide')).not.toBeNull();
     chart.querySelectorAll('.stop-hit')[2].dispatchEvent(new MouseEvent('mouseenter'));
     fixture.detectChanges();
-    expect(text(chart.querySelector('.tooltip'))).toContain('Not seen passing');
+    expect(text(chart.querySelector('.chart-tooltip'))).toContain('Not seen passing');
     expect(detail.querySelector('a.brigade-link')!.getAttribute('href')).toBe(
       '/brigades/103-05?date=2026-11-23',
     );
@@ -272,7 +272,7 @@ describe('Trips page', () => {
     );
     chart.querySelectorAll('.stop-hit')[1].dispatchEvent(new MouseEvent('mouseenter'));
     fixture.detectChanges();
-    expect(text(chart.querySelector('.tooltip'))).toContain('Stood 1:20 at the stop');
+    expect(text(chart.querySelector('.chart-tooltip'))).toContain('Stood 1:20 at the stop');
 
     const button = el.querySelector<HTMLButtonElement>('.detail .map-button')!;
     expect(text(button)).toBe('Map');
@@ -280,7 +280,7 @@ describe('Trips page', () => {
     expect(el.querySelector('app-trip-map')).toBeNull();
     setQuery({ trip: tripKey(r), map: '1' });
     expect(el.querySelector('.detail .map-button')!.getAttribute('aria-pressed')).toBe('true');
-    expect(el.querySelector('app-trip-map .map')).not.toBeNull();
+    expect(el.querySelector('app-trip-map .leaflet-map')).not.toBeNull();
     expect(detail).toHaveBeenCalledTimes(1);
   });
 

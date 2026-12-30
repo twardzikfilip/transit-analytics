@@ -1,18 +1,14 @@
+import { SERIES_COLORS } from '../../shared/palette';
 import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatSelectHarness } from '@angular/material/select/testing';
 import { TestBed } from '@angular/core/testing';
-import {
-  ActivatedRouteSnapshot,
-  Router,
-  RouterStateSnapshot,
-  convertToParamMap,
-} from '@angular/router';
-import { Observable, firstValueFrom, of, throwError } from 'rxjs';
+import { Router } from '@angular/router';
+import { Subject, of, throwError } from 'rxjs';
 import { FleetApi } from '../../core/api/api.services';
 import { t } from '../../core/i18n/t';
 import { PageBack } from '../../core/title/page-back';
-import { pageTitle } from '../../core/title/page-title';
+import { PageTitle, pageTitle } from '../../core/title/page-title';
 import { FleetReport, FleetVehicle, VehicleDetail, VehicleUsage } from '../../core/models/models';
 import { FleetActions } from '../../store/fleet/fleet.actions';
 import {
@@ -25,7 +21,7 @@ import { queryKey } from '../../shared/time-window/time-window';
 import { renderPage, stateAfter, text, useSvgMaps } from '../../testing/page-testing';
 import { CountBars } from './count-bars';
 import { Fleet } from './fleet';
-import { FLEET_ROUTES, vehicleTitle } from './fleet.routes';
+import { FLEET_ROUTES } from './fleet.routes';
 import { VehiclePage } from './vehicle';
 import { localTime } from '../../shared/format/time';
 import {
@@ -320,7 +316,7 @@ describe('Fleet page', () => {
         key: `${WINDOW.from}|${WINDOW.to}|BKM`,
       }),
     );
-    expect(text(el.querySelector('.in-use .hero'))).toBe('2 of 3');
+    expect(text(el.querySelector('.in-use .value'))).toBe('2');
     expect(text(el.querySelector('.in-use'))).toContain('67% of the fleet');
     const bars = (tile: string) => [...el.querySelectorAll(`.${tile} .model-bars li`)].map(text);
     expect(bars('models')).toEqual(['Solaris Urbino 121/1', 'MAN Lion’s City1/1', 'unknown0/1']);
@@ -332,16 +328,14 @@ describe('Fleet page', () => {
     expect(bars('makes')).toEqual(['Solaris1/1', 'MAN1/1', 'unknown0/1']);
     // Every kind listed, however many: no button for more.
     expect(el.querySelector('app-count-bars button')).toBeNull();
-    const lists = [...el.querySelectorAll('.tile .mini-list')];
-    expect([...lists[0].querySelector('li')!.children].map(text)).toEqual([
-      '230',
-      'Solaris Urbino 12',
-      '30.5 h',
-      '11, 103',
-    ]);
-    expect(text(lists[1].querySelector('li'))).toContain('1230');
-    expect(text(el.querySelector('.bus-changes .hero'))).toBe('1');
-    expect(text(el.querySelector('.bus-changes li'))).toContain('not back yet (1 d 5 h)');
+    const lists = [...el.querySelectorAll('.used app-ranked-list')];
+    const first = lists[0].querySelector('app-ranked-item')!;
+    expect(
+      ['button', '.model', '.lines', '.value'].map((c) => text(first.querySelector(c))),
+    ).toEqual(['230', 'Solaris Urbino 12', '11, 103', '30.5 h']);
+    expect(text(lists[1].querySelector('app-ranked-item'))).toContain('1230');
+    expect(text(el.querySelector('.changes .value'))).toBe('1');
+    expect(text(el.querySelector('.bus-changes tbody tr'))).toContain('not back yet (1 d 5 h)');
     expect(el.querySelectorAll('app-bar-chart rect.bar')).toHaveLength(3);
     // The search comes first, above the time window; no bus is shown, so this is the overview.
     const order = [...el.querySelectorAll('.search, app-time-window')].map((e) => e.tagName);
@@ -392,7 +386,7 @@ describe('Fleet page', () => {
       new Event('click'),
     );
     expect(navigate).toHaveBeenLastCalledWith(...opened(3));
-    (el.querySelector('.tile .mini-list button.link') as HTMLButtonElement).click();
+    (el.querySelector('.used button.link') as HTMLButtonElement).click();
     expect(navigate).toHaveBeenLastCalledWith(...opened(1));
   });
 
@@ -508,7 +502,7 @@ describe('Fleet page', () => {
     const strokes = [...map.querySelectorAll('.leaflet-overlay-pane path')].map((p) =>
       p.getAttribute('stroke'),
     );
-    expect(strokes).toEqual(['#eb6834', '#eb6834', '#1e88e5']);
+    expect(strokes).toEqual([SERIES_COLORS[1], SERIES_COLORS[1], SERIES_COLORS[0]]);
 
     toggle.click();
     fixture.detectChanges();
@@ -532,7 +526,7 @@ describe('Fleet page', () => {
       { id: '1' },
     );
     // The search and the window first (the way back is in the header); no tiles or fleet chart.
-    expect(el.firstElementChild?.tagName).toBe('APP-VEHICLE-SEARCH');
+    expect(el.firstElementChild?.querySelector('app-vehicle-search')).not.toBeNull();
     expect(el.querySelector('.tiles')).toBeNull();
     expect(text(el)).not.toContain('Hours in service per bus');
     expect(el.querySelector('.search input')).not.toBeNull();
@@ -581,7 +575,7 @@ describe('Fleet page', () => {
       [],
       { id: '1' },
     );
-    expect(text(el.querySelector('.detail h4'))).toBe('Runs');
+    expect(text(el.querySelector('.detail .runs h2'))).toBe('Runs');
     expect(el.querySelectorAll('app-run-timeline text.name')).toHaveLength(4);
     expect(text(el.querySelector('.detail tbody'))).toContain("It wasn't changed on any trip");
   });
@@ -618,28 +612,47 @@ describe('Fleet page', () => {
     );
     // The progress bars tell it loads; no text.
     expect(text(el)).not.toContain('Loading');
-    expect(text(el.querySelector('.tile .mini-list'))).toBe('No bus in service in this window.');
+    expect(text(el.querySelector('.used p'))).toBe('No bus in service in this window.');
     expect(text(el)).toContain('No buses.');
   });
 
-  it("is titled Fleet Overview, and a bus's page by its number", async () => {
+  it("is titled Fleet Overview, and a bus's page by its number once that is there", () => {
     const [{ children }] = FLEET_ROUTES;
     expect(pageTitle(children?.find((r) => r.path === '')?.title as string)).toBe('Fleet Overview');
-    expect(children?.find((r) => r.path === ':id')?.title).toBe(vehicleTitle);
+    const route = children?.find((r) => r.path === ':id')?.title as string;
+    // Not a resolver: the page opens before the number is known.
+    expect(pageTitle(route)).toBe('Vehicle');
 
-    const title = (number: Observable<string>) => {
-      TestBed.resetTestingModule();
-      TestBed.configureTestingModule({
-        providers: [{ provide: FleetApi, useValue: { number: () => number } }],
-      });
-      const route = { paramMap: convertToParamMap({ id: '7' }) } as ActivatedRouteSnapshot;
-      return firstValueFrom(
-        TestBed.runInInjectionContext(
-          () => vehicleTitle(route, {} as RouterStateSnapshot) as Observable<string>,
-        ),
-      );
-    };
-    expect(pageTitle(await title(of('230')))).toBe('Vehicle 230');
-    expect(pageTitle(await title(throwError(() => new Error('gone'))))).toBe('Vehicle');
+    const number = new Subject<string>();
+    const { fixture, setQuery } = renderPage(
+      VehiclePage,
+      {},
+      URL,
+      [{ provide: FleetApi, useValue: { number: () => number } }],
+      { id: '1' },
+    );
+    const page = TestBed.inject(PageTitle);
+    page.route.set(route);
+    expect(page.current()).toBe('Vehicle');
+    number.next('230');
+    fixture.detectChanges();
+    expect(page.current()).toBe('Vehicle 230');
+    // The router gives the route's title again with every change of a filter.
+    setQuery({ preset: '1d' });
+    page.route.set(route);
+    expect(page.current()).toBe('Vehicle 230');
+    fixture.destroy();
+    expect(page.current()).toBe('Vehicle');
+  });
+
+  it("keeps the plain title when a bus's number can't be loaded", () => {
+    renderPage(
+      VehiclePage,
+      {},
+      URL,
+      [{ provide: FleetApi, useValue: { number: () => throwError(() => new Error('gone')) } }],
+      { id: '1' },
+    );
+    expect(TestBed.inject(PageTitle).own()).toBe('');
   });
 });

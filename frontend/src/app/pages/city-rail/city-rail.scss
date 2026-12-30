@@ -1,7 +1,7 @@
 :host {
   display: flex;
   flex-direction: column;
-  gap: 0.75rem;
+  gap: 1rem;
 }
 
 /* The blocks' own margins give way to the column's gap. */
@@ -9,24 +9,13 @@
   margin: 0;
 }
 
-.legend app-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-/* As RAILWAY_STYLES in the palette. */
 .swatch.railway,
 .swatch.spur {
+  width: 1.5rem;
   height: 3px;
-  background: #495057;
+  background: var(--muted);
 }
 
 .swatch.spur {
   height: 1px;
-}
-
-.note {
-  margin: 0.75rem 0 0;
-  font-size: 0.85rem;
 }

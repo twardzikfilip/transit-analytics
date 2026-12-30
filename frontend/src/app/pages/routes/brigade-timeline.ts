@@ -16,7 +16,7 @@ const RIGHT = 12;
 let nextId = 0;
 
 /** The two directions: BKM's light blue and green (styles.scss). */
-export const DIRECTION_COLORS = ['var(--lightblue-bkm)', 'var(--green-bkm)'];
+export const DIRECTION_COLORS = ['var(--blue-fill)', 'var(--green-fill)'];
 
 /**
  * Trips on one of a brigade's trips today: today's service day (03:00 to 03:00) as the window, the brigade as the

@@ -1,5 +1,5 @@
-<div class="scroll">
-  <table mat-table [dataSource]="rows()" [trackBy]="trackRoute">
+<div class="scroll" tabindex="0">
+  <table mat-table class="clickable compact" [dataSource]="rows()" [trackBy]="trackRoute">
     <ng-container matColumnDef="route">
       <th mat-header-cell *matHeaderCellDef rowspan="2">
         {{ t(stations() ? 'cityRail.route' : 'cityRail.routeOnly') }}
@@ -56,7 +56,7 @@
     <tr
       mat-row
       *matRowDef="let route; columns: columns()"
-      [class.chosen]="chosen() === route.id"
+      [class.selected]="chosen() === route.id"
       (mouseenter)="hover.emit(route.id)"
       (mouseleave)="hover.emit(null)"
       (click)="choose.emit(route.id)"

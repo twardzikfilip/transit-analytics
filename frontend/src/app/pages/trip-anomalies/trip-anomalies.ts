@@ -8,7 +8,7 @@ import { concat, distinctUntilChanged, interval, map, of, switchMap } from 'rxjs
 import { AbnormalTrip, TripAnomalyKind } from '../../core/models/models';
 import { AssumedTimetable } from '../../shared/assumed-timetable';
 import { PathLine, PathMap } from '../../shared/map/path-map';
-import { cssColor } from '../../shared/palette';
+import { SERIES_COLORS } from '../../shared/palette';
 import { TimeWindowPicker } from '../../shared/time-window/time-window-picker';
 import {
   TimeWindow,
@@ -22,6 +22,7 @@ import { TripAnomaliesActions } from '../../store/trip-anomalies/trip-anomalies.
 import { tripAnomaliesFeature } from '../../store/trip-anomalies/trip-anomalies.reducer';
 import {
   KINDS,
+  kindTone,
   abnormalCount,
   changeFateLabel,
   coverage,
@@ -115,6 +116,7 @@ export class TripAnomalies {
 
   protected readonly defaultPreset = DEFAULT_PRESET;
   protected readonly kinds = KINDS;
+  protected readonly kindTone = kindTone;
   private readonly query$ = inject(ActivatedRoute).queryParamMap.pipe(
     map((params) => ({ params, window: readWindow(params, DEFAULT_PRESET) })),
     distinctUntilChanged(sameQuery),
@@ -234,14 +236,14 @@ export class TripAnomalies {
     return [
       {
         points: trip.detourRoute,
-        color: cssColor('--chart-line', '#1e88e5'),
+        color: SERIES_COLORS[0],
         label: t('anomalies.usualRoute'),
         weight: 6,
         opacity: 0.75,
       },
       {
         points: trip.detourPath,
-        color: cssColor('--chart-series-2', '#eb6834'),
+        color: SERIES_COLORS[1],
         label: t('anomalies.busPath'),
         dots: true,
       },

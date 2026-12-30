@@ -1,91 +1,129 @@
-<app-vehicle-search [usage]="report()?.usage ?? []" (choose)="choose($event)" />
-
-<app-time-window [defaultPreset]="defaultPreset" [agencies]="report()?.agencies ?? []">
-</app-time-window>
+<app-card class="filters">
+  <app-vehicle-search [usage]="report()?.usage ?? []" (choose)="choose($event)" />
+  <app-time-window [defaultPreset]="defaultPreset" [agencies]="report()?.agencies ?? []" />
+</app-card>
 
 @if (report(); as r) {
-  <app-tile-grid class="tiles" min="260px" [class.loading]="loading()">
-    <mat-card appearance="outlined" class="tile in-use">
-      <h2>{{ t('fleet.inUse') }}</h2>
-      <p class="hero">
-        {{ r.inUse }} <span class="muted">{{ t('fleet.of', { n: r.fleet }) }}</span>
-      </p>
-      <p class="muted">{{ t('fleet.servedLine', { share: inUseShare() }) }}</p>
+  <app-tile-grid class="tiles" min="15rem" [class.loading]="loading()">
+    <app-stat-tile
+      class="in-use"
+      icon="fleet"
+      [label]="t('fleet.inUse')"
+      [value]="r.inUse"
+      [note]="t('fleet.servedLine', { share: inUseShare() })"
+    >
       <div class="meter" aria-hidden="true"><span [style.width.%]="inUseShare()"></span></div>
-    </mat-card>
+    </app-stat-tile>
+    <app-stat-tile
+      class="size"
+      icon="brigades"
+      tone="green"
+      [label]="t('fleet.fleetSize')"
+      [value]="r.fleet"
+      [note]="t('fleet.notUsed', { n: r.fleet - r.inUse })"
+    />
+    <app-stat-tile
+      class="changes"
+      icon="tripAnomalies"
+      tone="violet"
+      [label]="t('fleet.busChanges')"
+      [value]="r.busChanges.length"
+      [note]="t('fleet.replacedMidway')"
+    />
+  </app-tile-grid>
 
-    <mat-card appearance="outlined" class="tile models">
-      <h2>{{ t('fleet.byModel') }}</h2>
-      <p class="muted">{{ t('fleet.inUseOfFleet') }}</p>
+  <div class="kinds" [class.loading]="loading()">
+    <app-card class="models" [heading]="t('fleet.byModel')" [intro]="t('fleet.inUseOfFleet')">
       <app-count-bars [counts]="r.models" />
-    </mat-card>
-
-    <mat-card appearance="outlined" class="tile classes">
-      <h2>{{ t('fleet.bySize') }}</h2>
-      <p class="muted">{{ t('fleet.inUseOfFleetSmallest') }}</p>
+    </app-card>
+    <app-card
+      class="classes"
+      [heading]="t('fleet.bySize')"
+      [intro]="t('fleet.inUseOfFleetSmallest')"
+    >
       <app-count-bars [counts]="r.classes" [label]="classLabel" />
-    </mat-card>
-
-    <mat-card appearance="outlined" class="tile makes">
-      <h2>{{ t('fleet.byMake') }}</h2>
-      <p class="muted">{{ t('fleet.inUseOfFleet') }}</p>
+    </app-card>
+    <app-card class="makes" [heading]="t('fleet.byMake')" [intro]="t('fleet.inUseOfFleet')">
       <app-count-bars [counts]="r.makes" />
-    </mat-card>
+    </app-card>
+  </div>
 
-    <mat-card appearance="outlined" class="tile">
-      <h2>{{ t('fleet.mostUsed') }}</h2>
-      <ol class="mini-list">
-        @for (u of r.mostUsed; track u.vehicle.id) {
-          <li>
-            <button matButton type="button" class="link" (click)="choose(u.vehicle.id)">
-              {{ u.vehicle.number }}
-            </button>
-            <span class="muted model">{{ u.vehicle.model ?? '—' }}</span>
-            <span class="num">{{ t('fleet.hours', { n: decimal(u.hours) }) }}</span>
-            <span class="muted lines">{{ u.routes.join(', ') }}</span>
-          </li>
-        } @empty {
-          <li class="muted">{{ t('fleet.noBusInService') }}</li>
-        }
-      </ol>
-    </mat-card>
+  <div class="pair" [class.loading]="loading()">
+    <app-card class="used" [heading]="t('fleet.mostUsed')">
+      @if (r.mostUsed.length) {
+        <app-ranked-list>
+          @for (u of r.mostUsed; track u.vehicle.id) {
+            <app-ranked-item
+              [value]="t('fleet.hours', { n: decimal(u.hours) })"
+              [share]="usedShare(u.hours)"
+            >
+              <button matButton type="button" class="link" (click)="choose(u.vehicle.id)">
+                {{ u.vehicle.number }}
+              </button>
+              <span class="model">{{ u.vehicle.model ?? '—' }}</span>
+              <span class="muted lines">{{ u.routes.join(', ') }}</span>
+            </app-ranked-item>
+          }
+        </app-ranked-list>
+      } @else {
+        <p class="muted">{{ t('fleet.noBusInService') }}</p>
+      }
+    </app-card>
+    <app-card class="used" [heading]="t('fleet.leastUsed')">
+      @if (r.leastUsed.length) {
+        <app-ranked-list>
+          @for (u of r.leastUsed; track u.vehicle.id) {
+            <app-ranked-item
+              [value]="t('fleet.hours', { n: decimal(u.hours) })"
+              [share]="usedShare(u.hours)"
+            >
+              <button matButton type="button" class="link" (click)="choose(u.vehicle.id)">
+                {{ u.vehicle.number }}
+              </button>
+              <span class="model">{{ u.vehicle.model ?? '—' }}</span>
+              <span class="muted lines">{{ u.routes.join(', ') }}</span>
+            </app-ranked-item>
+          }
+        </app-ranked-list>
+      } @else {
+        <p class="muted">{{ t('fleet.noBusInService') }}</p>
+      }
+    </app-card>
+  </div>
 
-    <mat-card appearance="outlined" class="tile">
-      <h2>{{ t('fleet.leastUsed') }}</h2>
-      <ol class="mini-list">
-        @for (u of r.leastUsed; track u.vehicle.id) {
-          <li>
-            <button matButton type="button" class="link" (click)="choose(u.vehicle.id)">
-              {{ u.vehicle.number }}
-            </button>
-            <span class="muted model">{{ u.vehicle.model ?? '—' }}</span>
-            <span class="num">{{ t('fleet.hours', { n: decimal(u.hours) }) }}</span>
-            <span class="muted lines">{{ u.routes.join(', ') }}</span>
-          </li>
-        } @empty {
-          <li class="muted">{{ t('fleet.noBusInService') }}</li>
-        }
-      </ol>
-    </mat-card>
-
-    <mat-card appearance="outlined" class="tile bus-changes">
-      <h2>{{ t('fleet.busChanges') }}</h2>
-      <p class="hero">{{ r.busChanges.length }}</p>
-      <p class="muted">{{ t('fleet.replacedMidway') }}</p>
-      <ul class="mini-list">
-        @for (b of r.busChanges; track b.vehicle.id + b.at) {
-          <li>
+  @if (r.busChanges.length) {
+    <app-table-card class="bus-changes" [rows]="r.busChanges.length" [loading]="loading()">
+      <h2 table-title>{{ t('fleet.busChanges') }}</h2>
+      <table mat-table [dataSource]="r.busChanges">
+        <ng-container matColumnDef="bus">
+          <th mat-header-cell *matHeaderCellDef>{{ t('fleet.changesCol.bus') }}</th>
+          <td mat-cell *matCellDef="let b">
             <button matButton type="button" class="link" (click)="choose(b.vehicle.id)">
               {{ b.vehicle.number }}
             </button>
-            <span class="muted model">{{ b.vehicle.model ?? '—' }}</span>
-            <span class="nowrap">{{ b.at | date: 'EEE d MMM, HH:mm' }}</span>
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="model">
+          <th mat-header-cell *matHeaderCellDef>{{ t('fleet.changesCol.model') }}</th>
+          <td mat-cell *matCellDef="let b">{{ b.vehicle.model ?? '—' }}</td>
+        </ng-container>
+        <ng-container matColumnDef="when">
+          <th mat-header-cell *matHeaderCellDef>{{ t('fleet.changesCol.when') }}</th>
+          <td mat-cell *matCellDef="let b" class="nowrap">
+            {{ b.at | date: 'EEE d MMM, HH:mm' }}
+          </td>
+        </ng-container>
+        <ng-container matColumnDef="back">
+          <th mat-header-cell *matHeaderCellDef>{{ t('fleet.changesCol.back') }}</th>
+          <td mat-cell *matCellDef="let b">
             <app-tag [tone]="b.returned ? 'warning' : 'danger'">{{ hoursOutText(b) }}</app-tag>
-          </li>
-        }
-      </ul>
-    </mat-card>
-  </app-tile-grid>
+          </td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="changeColumns; sticky: true"></tr>
+        <tr mat-row *matRowDef="let b; columns: changeColumns"></tr>
+      </table>
+    </app-table-card>
+  }
 
   <app-card
     class="section"
@@ -114,6 +152,6 @@
     </ul>
   </app-collapsible>
 } @else if (loading()) {
-  <app-loading kind="tiles" [count]="7" [label]="t('fleet.loadingFleet')" />
+  <app-loading kind="tiles" [count]="3" [label]="t('fleet.loadingFleet')" />
   <app-loading kind="chart" />
 }

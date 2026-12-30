@@ -6,11 +6,6 @@
   min-width: min(360px, 84vw);
 }
 
-.hint {
-  margin: 0;
-  font-size: 0.85rem;
-}
-
 .delete {
-  --mat-button-filled-container-color: var(--danger);
+  --mat-button-filled-container-color: var(--danger-fill);
 }

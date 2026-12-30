@@ -35,7 +35,7 @@ export interface RefLine {
 }
 
 const HEIGHT = 240;
-const MARGIN = { top: 12, right: 16, bottom: 28, left: 44 };
+const MARGIN = { top: 12, right: 16, bottom: 28 };
 
 /**
  * Values over the hours of a service day (SVG, no chart library): line series over an optional shaded band, dashed
@@ -68,7 +68,11 @@ export class HourChart {
 
   protected readonly width = hostWidth(600, 280);
   protected readonly height = HEIGHT;
-  protected readonly margin = MARGIN;
+  /** Room on the left for the longest y label (about 6.5 px a character). */
+  protected readonly margin = computed(() => {
+    const longest = Math.max(...this.yTicks().map((v) => this.format()(v).length));
+    return { ...MARGIN, left: Math.max(44, Math.ceil(longest * 6.5) + 12) };
+  });
   protected readonly hoverX = signal<number | null>(null);
 
   protected readonly plotRight = computed(() => this.width() - MARGIN.right);
@@ -89,7 +93,9 @@ export class HourChart {
 
   protected x(hour: number): number {
     const span = this.to() - this.from() || 1;
-    return MARGIN.left + ((hour - this.from()) / span) * (this.plotRight() - MARGIN.left);
+    return (
+      this.margin().left + ((hour - this.from()) / span) * (this.plotRight() - this.margin().left)
+    );
   }
 
   protected y(value: number): number {
@@ -219,7 +225,8 @@ export class HourChart {
     const px = event.clientX - rect.left;
     const hour =
       this.from() +
-      ((px - MARGIN.left) / (this.plotRight() - MARGIN.left)) * (this.to() - this.from());
+      ((px - this.margin().left) / (this.plotRight() - this.margin().left)) *
+        (this.to() - this.from());
     const xs = this.xs();
     if (!xs.length) return;
     this.hoverX.set(

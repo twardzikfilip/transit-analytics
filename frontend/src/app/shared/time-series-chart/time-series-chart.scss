@@ -1,12 +1,6 @@
 :host {
   position: relative;
   display: block;
-  transition: opacity 0.15s;
-}
-
-/* Refetch keeps the frame: the previous chart stays, dimmed, until new data arrives. */
-:host(.loading) {
-  opacity: 0.55;
 }
 
 svg {
@@ -57,10 +51,10 @@ svg {
 }
 
 .chart-tooltip {
-  gap: 0.1rem;
+  gap: 0.125rem;
 
   strong {
-    font-size: 0.95rem;
+    font-size: var(--text-md);
   }
 
   span {

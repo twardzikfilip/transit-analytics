@@ -25,7 +25,10 @@ describe('TripPage', () => {
     expect(text(el.querySelector('h3'))).toBe('→ Choroszcz');
     expect(text(el.querySelector('.header'))).toContain('Brigade 103-05');
     expect(el.querySelector('app-trip-detail')).not.toBeNull();
-    expect(el.querySelector('app-trip-map .map'), 'the map is shown at first').not.toBeNull();
+    expect(
+      el.querySelector('app-trip-map .leaflet-map'),
+      'the map is shown at first',
+    ).not.toBeNull();
     expect(text(el.querySelector('.facts .halts'))).toContain('Lipowa 0:45');
     expect(el.querySelector('.facts a.page-link'), 'no link to this very page').toBeNull();
     expect(el.querySelector('.facts a.brigade-link')!.getAttribute('href')).toBe(

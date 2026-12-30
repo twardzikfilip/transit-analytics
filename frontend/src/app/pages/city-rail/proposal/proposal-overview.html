@@ -34,8 +34,8 @@
     [heading]="t('cityRail.proposal.network')"
     [intro]="t('cityRail.proposal.networkIntro')"
   >
-    <div class="scroll">
-      <table mat-table class="network" [dataSource]="networkRows()">
+    <div class="scroll" tabindex="0">
+      <table mat-table class="compact network" [dataSource]="networkRows()">
         <ng-container matColumnDef="railway">
           <th mat-header-cell *matHeaderCellDef>{{ t('cityRail.proposal.railway') }}</th>
           <!-- A railway heads its first station's row; the rows after it say it to screen readers only. -->
@@ -74,9 +74,17 @@
           <th mat-header-cell *matHeaderCellDef>{{ t('cityRail.proposal.kind') }}</th>
           <td mat-cell *matCellDef="let row">
             @if (row.station.kind !== 'served') {
-              <app-tag [class]="row.station.kind">{{
-                t('cityRail.proposal.kinds.' + row.station.kind)
-              }}</app-tag>
+              <app-tag
+                [class]="row.station.kind"
+                [tone]="
+                  row.station.kind === 'new'
+                    ? 'warning'
+                    : row.station.kind === 'unserved'
+                      ? 'accent'
+                      : 'plain'
+                "
+                >{{ t('cityRail.proposal.kinds.' + row.station.kind) }}</app-tag
+              >
             }
           </td>
         </ng-container>
@@ -139,6 +147,6 @@
     }
   </app-card>
 } @else if (loading()) {
-  <app-loading kind="map" height="560px" [label]="t('cityRail.proposal.loading')" />
+  <app-loading kind="map" height="var(--map-lg)" [label]="t('cityRail.proposal.loading')" />
   <app-loading kind="card" [count]="1" height="260px" />
 }

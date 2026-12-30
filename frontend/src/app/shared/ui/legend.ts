@@ -11,12 +11,13 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@an
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 0.4rem 1rem;
-      padding: 0.6rem 0 0;
-      font-size: 0.85rem;
+      gap: 0.375rem 1rem;
+      padding: 0.5rem 0 0;
+      color: var(--muted);
+      font-size: var(--text-sm);
     }
     :host(.inset) {
-      padding: 0.6rem 1rem;
+      padding: 0.5rem 1.25rem;
     }
   `,
 })
@@ -53,18 +54,11 @@ export class Legend {
     :host {
       display: inline-flex;
       align-items: center;
-      gap: 0.35rem;
-    }
-    .swatch {
-      display: inline-block;
-      flex: none;
-      width: 1rem;
-      height: 0.8rem;
-      border-radius: 2px;
+      gap: 0.375rem;
     }
     .line {
       display: inline-block;
-      width: 1.4rem;
+      width: 1.5rem;
       height: 0;
       border-top-width: 3px;
     }

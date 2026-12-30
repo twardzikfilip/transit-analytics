@@ -86,7 +86,7 @@ export function scheduledTime(left: string, delaySeconds: number): string {
         </circle>
       }
     </svg>
-    <div class="scroll">
+    <div class="scroll" tabindex="0">
       <table mat-table class="compact" [dataSource]="rows()">
         <ng-container matColumnDef="stop">
           <th mat-header-cell *matHeaderCellDef>{{ tr('delayGen.profile.stopLeft') }}</th>
@@ -113,9 +113,9 @@ export function scheduledTime(left: string, delaySeconds: number): string {
           <td mat-cell *matCellDef="let r" class="num">
             @if (r.change !== null) {
               <span
-                class="chip"
+                class="value-chip"
                 [style.background]="color(r.change)"
-                [class.light-text]="dark(r.change)"
+                [class.light]="dark(r.change)"
                 >{{ signed(r.change) }}</span
               >
             } @else if (r.i > 0) {
@@ -137,16 +137,6 @@ export function scheduledTime(left: string, delaySeconds: number): string {
       display: block;
     }
 
-    h3 {
-      margin: 0 0 0.2rem;
-      font-size: 1rem;
-    }
-
-    p.muted {
-      margin: 0 0 0.5rem;
-      font-size: 0.9rem;
-    }
-
     svg {
       display: block;
       max-width: 100%;
@@ -163,7 +153,7 @@ export function scheduledTime(left: string, delaySeconds: number): string {
 
     .tick {
       fill: var(--muted);
-      font-size: 0.75rem;
+      font-size: var(--text-chart);
       text-anchor: end;
     }
 
@@ -174,7 +164,7 @@ export function scheduledTime(left: string, delaySeconds: number): string {
     }
 
     .chosen {
-      stroke: #a32626;
+      stroke: var(--danger);
       stroke-width: 4;
       stroke-linecap: round;
     }
@@ -183,20 +173,6 @@ export function scheduledTime(left: string, delaySeconds: number): string {
       fill: var(--chart-line);
       stroke: var(--surface);
       stroke-width: 1.5;
-    }
-
-    .chip {
-      display: inline-block;
-      min-width: 3.4rem;
-      padding: 0.05rem 0.35rem;
-      border-radius: 4px;
-      text-align: right;
-      color: #1f2933;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .light-text {
-      color: #fff;
     }
 
     tr.chosen-row td {

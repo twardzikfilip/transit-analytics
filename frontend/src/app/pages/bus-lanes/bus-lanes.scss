@@ -2,37 +2,22 @@
   margin: 0 0 1rem;
 }
 
-.scroll {
-  overflow-x: auto;
-}
-
 .note {
-  font-size: 0.8rem;
-  font-weight: normal;
+  font-weight: 400;
 }
 
 .strong {
   font-weight: 600;
 }
 
-.compare th[scope='row'] {
-  text-align: left;
-}
-
 .chart-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
   gap: 1rem;
-
-  h2 {
-    margin: 0 0 0.5rem;
-    font-size: 1rem;
-  }
 }
 
 .table-head h2 {
   margin: 0;
-  font-size: 1.15rem;
 }
 
 .table-head {
@@ -59,14 +44,5 @@
 }
 
 .more {
-  margin-top: 0.6rem;
-}
-
-.how ul {
-  margin: 0.5rem 0 0;
-  padding-left: 1.2rem;
-
-  li {
-    margin-bottom: 0.4rem;
-  }
+  margin-top: 0.5rem;
 }

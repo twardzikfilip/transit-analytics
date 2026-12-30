@@ -25,7 +25,7 @@ import { t } from '../../core/i18n/t';
   `,
   styles: `
     app-icon {
-      margin-right: 0.4rem;
+      margin-right: 0.375rem;
       vertical-align: -0.125em;
     }
   `,

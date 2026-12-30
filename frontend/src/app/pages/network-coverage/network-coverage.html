@@ -5,8 +5,8 @@
 </app-page-header>
 
 @if (loading()) {
-  <app-loading kind="tiles" [count]="4" [label]="t('coverage.working')" />
-  <app-loading kind="map" height="480px" />
+  <app-loading kind="tiles" [count]="5" [label]="t('coverage.working')" />
+  <app-loading kind="map" height="var(--map-lg)" />
 } @else if (data(); as d) {
   @for (c of d.coverages; track c.radiusMeters) {
     <section class="radius" [attr.aria-labelledby]="'coverage-' + c.radiusMeters">
@@ -64,8 +64,8 @@
   }
 
   <app-card [heading]="t('coverage.woodsTitle')" [intro]="t('coverage.woodsIntro')">
-    <div class="scroll">
-      <table mat-table class="woods" [dataSource]="d.forests">
+    <div class="scroll" tabindex="0">
+      <table mat-table class="compact woods" [dataSource]="d.forests">
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef>{{ t('coverage.col.wood') }}</th>
           <td mat-cell *matCellDef="let f">
@@ -103,8 +103,8 @@
   </app-card>
 
   <app-card [heading]="t('coverage.valleyTitle')" [intro]="t('coverage.valleyIntro')">
-    <div class="scroll">
-      <table mat-table class="valley" [dataSource]="d.valley">
+    <div class="scroll" tabindex="0">
+      <table mat-table class="compact valley" [dataSource]="d.valley">
         <ng-container matColumnDef="name">
           <th mat-header-cell *matHeaderCellDef>{{ t('coverage.col.stretch') }}</th>
           <td mat-cell *matCellDef="let v">{{ v.name }}</td>
@@ -142,8 +142,8 @@
     </app-card>
 
     <app-card [heading]="t('coverage.areaResidents')">
-      <div class="scroll">
-        <table mat-table class="districts" [dataSource]="districts()">
+      <div class="scroll" tabindex="0">
+        <table mat-table class="compact districts" [dataSource]="districts()">
           <ng-container matColumnDef="name">
             <th mat-header-cell *matHeaderCellDef>{{ t('coverage.col.district') }}</th>
             <td mat-cell *matCellDef="let x">{{ x.name }}</td>
@@ -213,8 +213,8 @@
       [heading]="t('coverage.withoutTitle')"
       [intro]="t('coverage.withoutIntro', { share: percent(d.forestShare) })"
     >
-      <div class="scroll">
-        <table mat-table class="wooded" [dataSource]="wooded()">
+      <div class="scroll" tabindex="0">
+        <table mat-table class="compact wooded" [dataSource]="wooded()">
           <ng-container matColumnDef="name">
             <th mat-header-cell *matHeaderCellDef>{{ t('coverage.col.district') }}</th>
             <td mat-cell *matCellDef="let x">{{ x.name }}</td>
@@ -284,7 +284,7 @@
     </app-card>
 
     <app-card aria-labelledby="belt-title">
-      <h2 card-title id="belt-title" class="card-heading">{{ t('coverage.beltTitle') }}</h2>
+      <h2 card-title id="belt-title">{{ t('coverage.beltTitle') }}</h2>
       <p class="muted">
         {{
           t('coverage.beltIntro', {
@@ -297,8 +297,8 @@
           })
         }}
       </p>
-      <div class="scroll">
-        <table mat-table class="belt" [dataSource]="belt()">
+      <div class="scroll" tabindex="0">
+        <table mat-table class="compact belt" [dataSource]="belt()">
           <ng-container matColumnDef="place">
             <th mat-header-cell *matHeaderCellDef>{{ t('coverage.col.place') }}</th>
             <td mat-cell *matCellDef="let p">

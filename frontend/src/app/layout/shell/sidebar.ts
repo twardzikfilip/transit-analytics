@@ -14,6 +14,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/ro
 import { filter, map } from 'rxjs';
 import { Icon } from '../../shared/icons/icon';
 import { IconName } from '../../shared/icons/icons';
+import { BrandMark } from '../../shared/ui/brand-mark';
 import { t } from '../../core/i18n/t';
 import { APP_VERSION } from '../../core/version';
 
@@ -42,6 +43,7 @@ interface NavGroup {
 @Component({
   selector: 'app-sidebar',
   imports: [
+    BrandMark,
     RouterLink,
     RouterLinkActive,
     Icon,

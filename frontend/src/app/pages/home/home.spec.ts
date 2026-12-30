@@ -9,7 +9,7 @@ import { Home } from './home';
 import { TimetableWarning } from './timetable-warning';
 
 describe('Home page', () => {
-  it("shows the faulty trackers, the live map, then today's recorded positions with no window of their own", () => {
+  it("shows today's figures, the live map, then today's recorded positions and the faulty trackers, with no window of their own", () => {
     useSvgMaps();
     const el = renderPage(
       Home,
@@ -24,7 +24,9 @@ describe('Home page', () => {
       ],
     ).el;
     expect(el.querySelector('app-faulty-trackers')).not.toBeNull();
-    expect(el.querySelector('app-live-map')).not.toBeNull();
+    // The figures come first, then the map.
+    const order = [...el.querySelectorAll('app-position-figures, app-live-map')];
+    expect(order.map((e) => e.localName)).toEqual(['app-position-figures', 'app-live-map']);
     expect(el.querySelector('app-position-history')).not.toBeNull();
     // The figures follow the map's filters and today's service: no time window anywhere.
     expect(el.querySelector('app-time-window')).toBeNull();

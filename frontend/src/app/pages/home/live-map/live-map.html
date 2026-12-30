@@ -70,7 +70,7 @@
     (cleared)="setTarget(null)"
   />
 </app-filter-bar>
-<div #map class="map"></div>
+<div #map class="leaflet-map framed"></div>
 <app-legend class="legend muted" [attr.aria-label]="t('live.mapLegend')">
   <span class="group">
     {{ t('live.lineKinds') }}
@@ -97,7 +97,7 @@
         ><span
           class="line-swatch"
           [class.bus-lane]="b.label === 'palette.busLane'"
-          [style.border-top-color]="b.color"
+          [style.border-top-color]="b.label === 'palette.busLane' ? b.color : 'var(--fg)'"
           [style.border-top-style]="b.dashArray ? 'dashed' : 'solid'"
         ></span
         >{{ t(b.label) }}</app-legend-item

@@ -68,23 +68,23 @@ describe('Routes page parts', () => {
     const el = render(VariantTiles, { detail });
 
     expect(el.querySelectorAll('.tile')).toHaveLength(6);
-    expect(text(el.querySelector('.tile strong'))).toBe('9.9 km');
+    expect(text(el.querySelector('.tile [tile-value]'))).toBe('9.9 km');
     expect(el.querySelectorAll('.tile:first-child li')).toHaveLength(3);
     expect(text(el.querySelector('.tile:first-child li.depot'))).toContain('Wiejska');
     expect(text(el)).toContain('only on longer variants');
     expect(text(el)).toContain('15 trips a weekday');
     const brigades = () => [...el.querySelectorAll('.tile')][4];
-    expect(text(brigades().querySelector('strong'))).toBe('2');
+    expect(text(brigades().querySelector('[tile-value]'))).toBe('2');
     // Regularity not known yet (or for a route without weekday statistics).
-    expect(text(el.querySelector('.tile.regularity strong'))).toBe('—');
+    expect(text(el.querySelector('.tile.regularity [tile-value]'))).toBe('—');
 
     // Another operator's timetable without brigades: says so instead of 0.
     const other = render(VariantTiles, {
       detail: { ...detail, brigades: [], brigadesKnown: false },
     });
     const otherBrigades = [...other.querySelectorAll('.tile')][4];
-    expect(text(otherBrigades.querySelector('strong'))).toBe('Not given');
-    expect(text(otherBrigades.querySelector('.small'))).toBe(
+    expect(text(otherBrigades.querySelector('[tile-value]'))).toBe('Not given');
+    expect(text(otherBrigades.querySelector('.note'))).toBe(
       "15 trips a weekday; this timetable doesn't say which bus runs each trip",
     );
 
@@ -102,7 +102,7 @@ describe('Routes page parts', () => {
       },
     });
     const tile = regular.querySelector('.tile.regularity')!;
-    expect(text(tile.querySelector('strong'))).toBe('B peak · E off-peak');
+    expect(text(tile.querySelector('[tile-value]'))).toBe('B peak · E off-peak');
     expect(tile.querySelector('.grade')?.getAttribute('data-grade')).toBe('B');
     const rows = [...tile.querySelectorAll('li')].map(text);
     expect(rows[0]).toContain('Peak 06:30–08:30, 15:00–17:00');

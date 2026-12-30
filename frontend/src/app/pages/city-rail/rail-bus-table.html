@@ -7,8 +7,8 @@
     })
   }}
 </p>
-<div class="scroll">
-  <table mat-table [dataSource]="rows()" [trackBy]="trackPair">
+<div class="scroll" tabindex="0">
+  <table mat-table class="compact" [dataSource]="rows()" [trackBy]="trackPair">
     <ng-container matColumnDef="from">
       <th mat-header-cell *matHeaderCellDef>{{ t('cityRail.vsBus.from') }}</th>
       <!-- A station's name heads its first row; the rows after it say it to screen readers only. -->

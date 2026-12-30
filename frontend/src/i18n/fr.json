@@ -34,7 +34,8 @@
     "cityRail": "Train urbain",
     "cityRailCurrent": "État actuel",
     "cityRailProposal": "Proposition n° 1",
-    "subpages": "{{name}} : pages"
+    "subpages": "{{name}} : pages",
+    "backToRoutes": "Retour à toutes les lignes"
   },
   "titles": {
     "trip": "Course du service {{value}}",
@@ -361,7 +362,6 @@
       "other": "{{count}} passages",
       "many": "{{count}} passages"
     },
-    "today": "Service du jour, depuis {{time}}",
     "linesX": "Lignes {{routes}}",
     "linesLower": "lignes {{routes}}",
     "dwellRoutes": "Arrêts aux plus longs stationnements des lignes {{routes}}",
@@ -447,7 +447,6 @@
       "many": "{{count}} jours"
     },
     "inUse": "En service",
-    "of": "sur {{n}}",
     "servedLine": "bus ont desservi une ligne sur cette période ({{share}} % de la flotte).",
     "byModel": "Par modèle",
     "byMake": "Par marque",
@@ -528,6 +527,14 @@
       "mega": "Méga (15 m et plus, articulé)",
       "double_decker": "Impériale",
       "unknown": "Taille inconnue"
+    },
+    "fleetSize": "Taille de la flotte",
+    "notUsed": "Non utilisés sur cette période : {{n}}",
+    "changesCol": {
+      "bus": "Bus",
+      "model": "Modèle",
+      "when": "Changé",
+      "back": "Retour en service"
     }
   },
   "anomalies": {
@@ -1266,7 +1273,12 @@
       "everyMin": "toutes les {{n}} min",
       "everyH": "toutes les {{h}} h",
       "everyHMin": "toutes les {{h}} h {{m}} min",
-      "none": "Pas encore de chiffres."
+      "none": "Pas encore de chiffres.",
+      "groups": {
+        "service": "Offre",
+        "speed": "Vitesse",
+        "reliability": "Fiabilité"
+      }
     },
     "loadingLines": "Chargement des lignes",
     "loadingRankings": "Chargement des classements",
@@ -1276,7 +1288,6 @@
       "other": "{{count}} fois",
       "many": "{{count}} fois"
     },
-    "allRoutes": "‹ Toutes les lignes",
     "timetable": "Horaire de semaine {{service}}",
     "lineX": "Ligne {{route}}",
     "organised": "Organisée par {{organiser}} ; exploitée par",

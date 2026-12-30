@@ -38,7 +38,7 @@ const HEIGHT = SPEED.top + SPEED.height + 8;
   template: `
     <button
       type="button"
-      class="map-button"
+      class="map-button small-button"
       [matButton]="mapShown() ? 'filled' : 'outlined'"
       [class.active]="mapShown()"
       [style.top.px]="ACTUAL_Y - 4"
@@ -256,7 +256,7 @@ const HEIGHT = SPEED.top + SPEED.height + 8;
       }
     </svg>
     @if (stopTip(); as s) {
-      <div class="tooltip" role="status" [style.left.px]="s.left">
+      <div class="chart-tooltip fixed" role="status" [style.left.px]="s.left">
         <strong>{{ s.name }}</strong>
         <span class="muted">{{
           t('trips.stops.index', { index: s.index, total: run().trip.stops })
@@ -272,7 +272,7 @@ const HEIGHT = SPEED.top + SPEED.height + 8;
         }
       </div>
     } @else if (tip(); as tip) {
-      <div class="tooltip" role="status" [style.left.px]="tip.left">
+      <div class="chart-tooltip fixed" role="status" [style.left.px]="tip.left">
         <strong>{{ tip.time }}</strong>
         <span>{{ t('trips.detail.bus', { bus: tip.bus }) }}</span>
         <span>{{ t('trips.detail.delayAt', { delay: tip.delay }) }}</span>
@@ -294,11 +294,7 @@ const HEIGHT = SPEED.top + SPEED.height + 8;
     }
     svg {
       display: block;
-      font-size: 11px;
-    }
-    .grid {
-      stroke: var(--border);
-      stroke-width: 1;
+      font-size: var(--text-chart);
     }
     .grid.zero {
       stroke: var(--muted);
@@ -343,8 +339,8 @@ const HEIGHT = SPEED.top + SPEED.height + 8;
       stroke-dasharray: 3 3;
     }
     .marker text {
-      fill: #fff;
-      font-size: 10px;
+      fill: var(--on-fill);
+      font-size: var(--text-chart-sm);
       font-weight: 700;
       text-anchor: middle;
     }
@@ -380,36 +376,17 @@ const HEIGHT = SPEED.top + SPEED.height + 8;
       stroke: var(--fg);
       stroke-width: 1;
     }
+    .chart-tooltip {
+      top: 0;
+    }
     .map-button {
       position: absolute;
       z-index: 1;
       left: 30px;
-      min-width: 0;
-      --mat-button-outlined-container-height: 1.4rem;
-      --mat-button-filled-container-height: 1.4rem;
-      --mat-button-outlined-horizontal-padding: 0.4rem;
-      --mat-button-filled-horizontal-padding: 0.4rem;
-      --mat-button-outlined-label-text-size: 0.75rem;
-      --mat-button-filled-label-text-size: 0.75rem;
       background: var(--surface);
     }
     .map-button.active {
       background: var(--primary);
-    }
-    .tooltip {
-      position: absolute;
-      top: 0;
-      z-index: 2;
-      display: flex;
-      flex-direction: column;
-      gap: 0.1rem;
-      padding: 0.4rem 0.6rem;
-      font-size: 0.8rem;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: var(--radius);
-      box-shadow: var(--shadow-float);
-      pointer-events: none;
     }
   `,
   host: { '[style.--stand-color]': 'change' },

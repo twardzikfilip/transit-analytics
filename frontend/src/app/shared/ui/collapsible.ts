@@ -36,11 +36,17 @@ import {
       overflow-x: auto;
     }
     mat-panel-title {
+      padding: 0.375rem 0;
+      font-size: var(--text-md);
       font-weight: 600;
       color: var(--fg);
     }
     :host(.framed) {
       margin: 0 0 1rem;
+    }
+    /* Titled as the cards beside it. */
+    :host(.framed) mat-panel-title {
+      font-size: var(--text-lg);
     }
     :host(.framed) mat-expansion-panel {
       border: 1px solid var(--border);
@@ -54,7 +60,10 @@ import {
     :host(.framed) mat-expansion-panel ::ng-deep .mat-expansion-panel-body {
       padding: 0 1.25rem 1rem;
     }
+    /* As tall as its title: on a phone a long one takes two lines. */
     mat-expansion-panel ::ng-deep .mat-expansion-panel-header {
+      height: auto;
+      min-height: 2.5rem;
       padding: 0 0.25rem;
     }
     mat-expansion-panel ::ng-deep .mat-expansion-panel-body {

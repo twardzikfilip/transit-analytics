@@ -7,11 +7,12 @@ import { MatInput } from '@angular/material/input';
 import { Store } from '@ngrx/store';
 import { AuthActions } from '../../store/auth/auth.actions';
 import { authFeature } from '../../store/auth/auth.reducer';
+import { BrandMark } from '../../shared/ui/brand-mark';
 import { t } from '../../core/i18n/t';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, MatCard, MatFormField, MatLabel, MatInput, MatButton],
+  imports: [ReactiveFormsModule, MatCard, MatFormField, MatLabel, MatInput, MatButton, BrandMark],
   templateUrl: './login.html',
   styleUrl: './login.scss',
 })

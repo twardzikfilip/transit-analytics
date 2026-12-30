@@ -103,8 +103,20 @@ import { t } from '../../core/i18n/t';
     :host {
       display: flex;
       flex-direction: column;
-      gap: 0.5rem;
+      gap: 0.75rem;
       margin-bottom: 1rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    /* On the page itself the filters are a panel; inside a card the card is it. */
+    :host-context(app-card) {
+      padding: 0;
+      border: none;
+      box-shadow: none;
     }
 
     .row {
@@ -117,13 +129,10 @@ import { t } from '../../core/i18n/t';
     .presets {
       max-width: 100%;
       overflow-x: auto;
-      box-shadow: var(--shadow);
-      --mat-button-toggle-label-text-size: 0.85rem;
-      --mat-button-toggle-height: 2.25rem;
     }
 
     .all {
-      font-size: 0.85rem;
+      font-size: var(--text-sm);
     }
 
     .preset-select {

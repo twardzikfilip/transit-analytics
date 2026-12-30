@@ -1,9 +1,9 @@
-import { MatCard } from '@angular/material/card';
 import { Component, computed, input } from '@angular/core';
 import { RouteDetail, TimePeriod, VariantKind } from '../../core/models/models';
 import { regularityGrade, regularityMeaning } from '../../shared/regularity';
 import { LocalNumberPipe } from '../../shared/i18n/locale-pipes';
 import { t } from '../../core/i18n/t';
+import { StatTile } from '../../shared/ui';
 
 /**
  * How evenly a route's departures are spread on a weekday, in peak and off-peak hours: the coefficient of variation
@@ -22,7 +22,7 @@ export interface RouteRegularity {
  */
 @Component({
   selector: 'app-variant-tiles',
-  imports: [LocalNumberPipe, MatCard],
+  imports: [LocalNumberPipe, StatTile],
   templateUrl: './variant-tiles.html',
   styleUrl: './variant-tiles.scss',
 })
@@ -54,4 +54,7 @@ export class VariantTiles {
       longer: zones.filter((z) => z.kind !== 'main'),
     };
   });
+
+  /** The zone 2 part the tile shows large: the base route's, else a longer variant's. */
+  protected readonly zoneShown = computed(() => this.zone2().base[0] ?? this.zone2().longer[0]);
 }

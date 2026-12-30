@@ -1,3 +1,4 @@
+import { SERIES_COLORS } from '../../shared/palette';
 import { TestbedHarnessEnvironment } from '@angular/cdk/testing/testbed';
 import { MatAutocompleteHarness } from '@angular/material/autocomplete/testing';
 import { MatSelectHarness } from '@angular/material/select/testing';
@@ -240,15 +241,18 @@ describe('Abnormal trips page', () => {
     expect(text(rows[3].querySelector('app-tag'))).toBe('Bus changed');
     expect(changed[3]).toBe('319 → 412 New bus from line 29 (029-05)');
     expect(text(rows[3].querySelector('.fate'))).toBe('Old bus not used again');
-    expect([...rows[3].querySelectorAll('.changeover .chip')].map(text)).toEqual([
+    expect([...rows[3].querySelectorAll('.changeover app-tag')].map(text)).toEqual([
       'No bus for 17 min',
       'Delay +2:02 → +17:15',
       'Joined 1 stop further on',
       'Old bus stood 34 min, then went silent',
     ]);
-    expect(rows[3].querySelector('.chip.skipped')?.getAttribute('title')).toBe(
+    expect(rows[3].querySelector('.changeover app-tag[title]')?.getAttribute('title')).toBe(
       'Old bus heading to C; new bus to E',
     );
+    expect(
+      [...rows[3].querySelectorAll('.changeover app-tag')].map((c) => c.getAttribute('data-tone')),
+    ).toEqual(['danger', 'accent', 'danger', 'danger']);
     expect(rows[0].querySelector('.changeover')).toBeNull();
     expect(text(el.querySelector('.kind-card .changes'))).toBe('1 not used again · 1 reassigned');
     expect(text(el.querySelector('app-card.trips-card p.muted'))).toContain(
@@ -369,7 +373,7 @@ describe('Abnormal trips page', () => {
     const strokes = [...map.querySelectorAll('.leaflet-overlay-pane path')].map((p) =>
       p.getAttribute('stroke'),
     );
-    expect(strokes).toEqual(['#1e88e5', ...Array(5).fill('#eb6834')]);
+    expect(strokes).toEqual([SERIES_COLORS[0], ...Array(5).fill(SERIES_COLORS[1])]);
     expect([...map.querySelectorAll('.legend app-legend-item')].map(text)).toEqual([
       'Usual route',
       "The bus's path (dots: its reports)",

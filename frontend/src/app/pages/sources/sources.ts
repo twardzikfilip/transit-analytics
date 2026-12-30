@@ -34,7 +34,7 @@ interface Source {
         </ng-container>
         <ng-container matColumnDef="gives">
           <th mat-header-cell *matHeaderCellDef>{{ t('sources.col.gives') }}</th>
-          <td mat-cell *matCellDef="let s">
+          <td mat-cell *matCellDef="let s" class="gives">
             {{ t('sources.' + s.id + '.gives') }}
             @if (s.detail) {
               <p class="muted detail" [innerHTML]="t('sources.' + s.id + '.detail')"></p>
@@ -43,7 +43,9 @@ interface Source {
         </ng-container>
         <ng-container matColumnDef="usedOn">
           <th mat-header-cell *matHeaderCellDef>{{ t('sources.col.usedOn') }}</th>
-          <td mat-cell *matCellDef="let s">{{ t('sources.' + s.id + '.usedOn') }}</td>
+          <td mat-cell *matCellDef="let s" class="used-on">
+            {{ t('sources.' + s.id + '.usedOn') }}
+          </td>
         </ng-container>
         <ng-container matColumnDef="updated">
           <th mat-header-cell *matHeaderCellDef>{{ t('sources.col.updated') }}</th>
@@ -65,13 +67,25 @@ interface Source {
       font-weight: 600;
       white-space: nowrap;
     }
+    /* Readable columns on a phone, where the table scrolls sideways. */
+    .gives {
+      min-width: 18rem;
+    }
+    .used-on {
+      min-width: 14rem;
+    }
+    @media (max-width: 600px) {
+      .name {
+        min-width: 8rem;
+        white-space: normal;
+      }
+    }
     .detail {
-      margin: 0.4rem 0 0;
-      font-size: 0.85rem;
+      margin: 0.375rem 0 0;
+      font-size: var(--text-sm);
     }
     .note {
       margin-top: 0.75rem;
-      font-size: 0.85rem;
     }
   `,
 })

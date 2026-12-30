@@ -34,7 +34,8 @@
     "cityRail": "City Rail",
     "cityRailCurrent": "Current state",
     "cityRailProposal": "Proposal no. 1",
-    "subpages": "{{name}}: pages"
+    "subpages": "{{name}}: pages",
+    "backToRoutes": "Back to all routes"
   },
   "titles": {
     "trip": "Trip of brigade {{value}}",
@@ -354,7 +355,6 @@
       "one": "{{count}} visit",
       "other": "{{count}} visits"
     },
-    "today": "Today’s service, from {{time}}",
     "linesX": "Lines {{routes}}",
     "linesLower": "lines {{routes}}",
     "dwellRoutes": "Longest dwell at stops of lines {{routes}}",
@@ -439,7 +439,6 @@
       "other": "{{count}} days"
     },
     "inUse": "In use",
-    "of": "of {{n}}",
     "servedLine": "buses served a line in this window ({{share}}% of the fleet).",
     "byModel": "By model",
     "byMake": "By make",
@@ -518,6 +517,14 @@
       "mega": "Mega (15 m+, articulated)",
       "double_decker": "Double-decker",
       "unknown": "Unknown size"
+    },
+    "fleetSize": "Fleet size",
+    "notUsed": "Not used in this window: {{n}}",
+    "changesCol": {
+      "bus": "Bus",
+      "model": "Model",
+      "when": "Changed",
+      "back": "Back in service"
     }
   },
   "anomalies": {
@@ -1253,7 +1260,12 @@
       "everyMin": "every {{n}} min",
       "everyH": "every {{h}} h",
       "everyHMin": "every {{h}} h {{m}} min",
-      "none": "No figures yet."
+      "none": "No figures yet.",
+      "groups": {
+        "service": "Service",
+        "speed": "Speed",
+        "reliability": "Reliability"
+      }
     },
     "loadingLines": "Loading the lines",
     "loadingRankings": "Loading the rankings",
@@ -1262,7 +1274,6 @@
       "one": "{{count}} time",
       "other": "{{count}} times"
     },
-    "allRoutes": "‹ All routes",
     "timetable": "Weekday timetable {{service}}",
     "lineX": "Line {{route}}",
     "organised": "Organised by {{organiser}}; operated by",

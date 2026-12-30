@@ -1,26 +1,14 @@
-<button matButton="outlined" type="button" class="back" (click)="back()">
-  {{ t('routes.allRoutes') }}
-</button>
-
-<app-page-header>
-  @if (detail()?.serviceId; as service) {
-    {{ t('routes.timetable', { service }) }}
-  }
-</app-page-header>
-
 @if (detail(); as d) {
-  <div class="line-title" [class.loading]="loadingDetail()">
-    <div class="line-mark">
-      <span class="badge" [style.--chip-color]="'var(' + colorVar(d.subtype) + ')'">{{
-        d.name
-      }}</span>
-      @if (operatorLogo(d.operator?.code); as logo) {
-        <span class="operator-logo"><img [src]="logo" [alt]="d.operator?.code" /></span>
-      }
-    </div>
-    <div>
-      <h2>{{ termini() || t('routes.lineX', { route: d.name }) }}</h2>
-      <span class="muted">{{ t('routes.lineKind.' + d.subtype) }}</span>
+  <app-card [class.loading]="loadingDetail()">
+    <app-entity-header
+      class="line-title"
+      [badge]="d.name"
+      [color]="'var(' + colorVar(d.subtype) + ')'"
+      [logo]="operatorLogo(d.operator?.code)"
+      [logoName]="d.operator?.code ?? ''"
+      [heading]="termini() || t('routes.lineX', { route: d.name })"
+      [subtitle]="t('routes.lineKind.' + d.subtype)"
+    >
       @if (d.operator; as o) {
         <p class="operator">
           @if (o.code) {
@@ -69,39 +57,50 @@
           <dl class="line-classes">
             @if (c.geometry; as g) {
               <div>
-                <dt>{{ g.label }}</dt>
+                <dt>
+                  <app-tag tone="accent">{{ g.label }}</app-tag>
+                </dt>
                 <dd>{{ g.description }}</dd>
               </div>
             }
             @if (c.capacity; as k) {
               <div>
-                <dt>{{ k.label }}</dt>
+                <dt>
+                  <app-tag tone="violet">{{ k.label }}</app-tag>
+                </dt>
                 <dd>{{ k.description }}</dd>
               </div>
             }
           </dl>
         }
       }
-    </div>
-    <nav class="line-links" [attr.aria-label]="t('routes.more')">
-      @if (d.id !== null) {
-        <a [routerLink]="['/trips']" [queryParams]="{ q: d.route }">{{ t('routes.trips') }}</a>
+      @if (d.serviceId; as service) {
+        <p class="service">{{ t('routes.timetable', { service }) }}</p>
       }
-      @if (d.url) {
-        <a [href]="d.url" target="_blank" rel="noopener">{{ t('routes.onWebsite') }}</a>
-      }
-    </nav>
-  </div>
-  @if (d.serviceId) {
-    <app-end-stops
-      [endStops]="d.endStops"
-      [depotStops]="d.depotStops"
-      [brigadesKnown]="d.brigadesKnown"
-      [class.loading]="loadingDetail()"
-    />
+      <nav entity-links class="line-links" [attr.aria-label]="t('routes.more')">
+        @if (d.id !== null) {
+          <a [routerLink]="['/trips']" [queryParams]="{ q: d.route }">{{ t('routes.trips') }}</a>
+        }
+        @if (d.url) {
+          <a [href]="d.url" target="_blank" rel="noopener">{{ t('routes.onWebsite') }}</a>
+        }
+      </nav>
+    </app-entity-header>
+    @if (d.serviceId) {
+      <app-end-stops
+        [endStops]="d.endStops"
+        [depotStops]="d.depotStops"
+        [brigadesKnown]="d.brigadesKnown"
+      />
+    }
+  </app-card>
+
+  @if (d.id !== null && d.serviceId) {
+    <app-variant-tiles [detail]="d" [regularity]="regularity()" [class.loading]="loadingDetail()" />
   }
 } @else if (loadingDetail()) {
-  <app-loading kind="lines" [count]="3" [label]="t('routes.loadingRoute')" />
+  <app-loading kind="table" [count]="4" height="17rem" [label]="t('routes.loadingRoute')" />
+  <app-loading kind="tiles" [count]="6" tileMin="20rem" />
 }
 
 <!-- Kept in the page (Leaflet needs its element); hidden for a line with neither a timetable nor recordings. -->
@@ -117,11 +116,7 @@
         ><span class="key stop end"></span>{{ t('routes.legend.runsEnd') }}</app-legend-item
       >
       <app-legend-item shape="none">
-        <span
-          class="line-swatch"
-          [style.border-top-color]="boundaryStyles.city.color"
-          style="border-top-style: dashed"
-        ></span>
+        <span class="line-swatch" style="border-top-style: dashed"></span>
         {{ t('palette.cityLimits') }}
       </app-legend-item>
       <app-legend-item shape="none">
@@ -147,15 +142,11 @@
         ><span class="key depot-link"></span>{{ t('routes.legend.depotLink') }}</app-legend-item
       >
       <app-legend-item shape="none">
-        <span
-          class="line-swatch"
-          [style.border-top-color]="boundaryStyles.city.color"
-          style="border-top-style: dashed"
-        ></span>
+        <span class="line-swatch" style="border-top-style: dashed"></span>
         {{ t('palette.cityLimits') }}
       </app-legend-item>
       <app-legend-item shape="none">
-        <span class="line-swatch" [style.border-top-color]="boundaryStyles.centre.color"></span>
+        <span class="line-swatch"></span>
         {{ t('routes.legend.centre') }}
       </app-legend-item>
       <app-legend-item shape="none">
@@ -187,7 +178,7 @@
           })
         "
       >
-        <div class="scroll">
+        <div class="scroll" tabindex="0">
           <table mat-table class="clickable recorded-variants" [dataSource]="r.variants">
             <ng-container matColumnDef="towards">
               <th mat-header-cell *matHeaderCellDef>{{ t('routes.col.towards') }}</th>
@@ -247,8 +238,6 @@
   } @else if (!d.serviceId) {
     <p class="muted">{{ t('routes.noTimetable') }}</p>
   } @else {
-    <app-variant-tiles [detail]="d" [regularity]="regularity()" [class.loading]="loadingDetail()" />
-
     <app-card class="section" [heading]="t('routes.variants')">
       <app-variant-table [variants]="d.variants" />
     </app-card>
@@ -289,6 +278,5 @@
     </app-collapsible>
   }
 } @else if (loadingDetail()) {
-  <app-loading kind="tiles" [count]="6" />
   <app-loading kind="chart" />
 }

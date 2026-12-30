@@ -36,11 +36,11 @@
 		# Files with a hash in their name never change; the page itself is asked for every time, so a new version shows.
 		@hashed {
 			file
-			path_regexp -[A-Za-z0-9_-]{8}\.(js|css)$
+			path_regexp -[A-Za-z0-9_-]{8}\.(js|css|woff2)$
 		}
 		@changing not {
 			file
-			path_regexp -[A-Za-z0-9_-]{8}\.(js|css)$
+			path_regexp -[A-Za-z0-9_-]{8}\.(js|css|woff2)$
 		}
 		header @changing Cache-Control no-cache
 		header @hashed Cache-Control "public, max-age=31536000, immutable"

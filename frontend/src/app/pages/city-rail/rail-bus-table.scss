@@ -1,15 +1,5 @@
-.intro {
-  margin: 0.25rem 0 0.75rem;
-}
-
-.scroll {
-  overflow-x: auto;
-}
-
 th.mat-mdc-header-cell,
 .mat-mdc-cell {
-  padding-left: 0.6rem;
-  padding-right: 0.6rem;
   vertical-align: top;
 }
 
@@ -23,7 +13,7 @@ tr.mat-mdc-row:not(.group) > * {
 }
 
 th.from {
-  text-align: left;
+  vertical-align: top;
   font-weight: 600;
   white-space: nowrap;
 }
@@ -42,32 +32,24 @@ td.journey {
 
   .legs {
     display: block;
-    font-size: 0.8rem;
+    font-size: var(--text-sm);
     cursor: help;
   }
 
   /* The faster way between the two stations. */
   &.faster .minutes {
     font-weight: 700;
-    color: var(--green-bkm);
+    color: var(--green);
   }
-}
-
-td.num,
-th.num {
-  text-align: right;
-  white-space: nowrap;
-  font-variant-numeric: tabular-nums;
 }
 
 .note {
   margin: 0.75rem 0 0;
-  font-size: 0.85rem;
 }
 
 .stops {
   margin-top: 0.5rem;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 
   summary {
     cursor: pointer;
@@ -75,7 +57,7 @@ th.num {
 
   ul {
     margin: 0.5rem 0 0;
-    padding-left: 1.2rem;
+    padding-left: 1.25rem;
   }
 
   li + li {

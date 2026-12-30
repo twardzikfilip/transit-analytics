@@ -1,109 +1,76 @@
-.section-head {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
+/* The rankings side by side, ten lines in two columns beside five stops, so both are as high; one above the other on
+   narrow screens. */
+.pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
-  flex-wrap: wrap;
-  margin: 0 0 0.75rem;
+  margin-bottom: 1rem;
 
-  h2 {
-    margin: 0;
-    font-size: 1.15rem;
+  @media (min-width: 1100px) {
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  }
+
+  app-card {
+    margin-bottom: 0;
   }
 }
 
-.figures {
-  transition: opacity 0.15s;
-
-  &.loading {
-    opacity: 0.55;
-  }
+.visits {
+  font-size: var(--text-sm);
 }
 
-/* The section's Material cards: the app's padding and shadow. */
-.ranking,
-.dwell,
-.chart-card {
-  padding: 1.25rem;
-  box-shadow: var(--shadow);
-  color: var(--fg);
-}
+.charts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 28rem), 1fr));
+  gap: 1rem 1.5rem;
 
-.scroll {
-  overflow-x: auto;
-}
-
-.chart-card {
-  margin-bottom: 1.5rem;
-}
-
-.chart-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: start;
-  gap: 1rem;
-  margin-bottom: 0.75rem;
-
-  h2 {
-    font-size: 1.05rem;
-    margin: 0 0 0.2rem;
+  > div {
+    min-width: 0;
   }
 
-  p {
-    margin: 0;
-    font-size: 0.85rem;
+  h3 .muted {
+    font-weight: 400;
   }
 }
 
 .table-view {
-  max-height: 260px;
+  max-height: 320px;
   overflow-y: auto;
-}
-
-.chart-card h3 {
-  font-size: 0.9rem;
-  font-weight: 600;
-  margin: 0.75rem 0 0.25rem;
-
-  .muted {
-    font-weight: normal;
-  }
 }
 
 /* Collapsible, as the trackers' list: a heading line that opens it. */
 .delays-card {
-  margin-bottom: 1.5rem;
-
   h2 {
     margin: 0;
-    font-size: 1.05rem;
   }
 
-  p {
-    margin: 0 0 0.75rem;
-    font-size: 0.85rem;
+  .coverage {
+    margin-left: 0.5rem;
+    font-size: var(--text-sm);
+    font-weight: 400;
+    color: var(--muted);
   }
 }
 
-/* Share of time: a thin bar (series colour on a lighter track of the same hue) with the value beside it in text colour. */
+/* Share of time: a thin bar (teal, as every meter) with the value beside it in text colour. */
 table.bands .share {
   display: flex;
   align-items: center;
-  gap: 0.6rem;
-  min-width: 220px;
+  gap: 0.5rem;
+  min-width: 14rem;
 
   .bar {
     flex: 1;
     height: 8px;
-    border-radius: var(--radius);
-    background: color-mix(in srgb, var(--chart-line) 15%, transparent);
+    border-radius: var(--radius-pill);
+    background: var(--progress-rest);
     overflow: hidden;
 
     span {
       display: block;
       height: 100%;
-      border-radius: var(--radius);
-      background: var(--chart-line);
+      border-radius: var(--radius-pill);
+      background: var(--brand);
     }
   }
 
@@ -111,81 +78,4 @@ table.bands .share {
     width: 3.5rem;
     text-align: right;
   }
-}
-
-.delays-card h2 .coverage {
-  margin-left: 0.5rem;
-  font-size: 0.9rem;
-  font-weight: normal;
-  color: var(--muted);
-}
-
-table.bands {
-  th.num,
-  td.num {
-    text-align: right;
-  }
-}
-
-/* The lines by delay, from the end the toggle chooses. */
-.ranking {
-  margin-bottom: 1rem;
-  transition: opacity 0.15s;
-}
-
-.ranking-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  margin-bottom: 0.25rem;
-
-  h3 {
-    margin: 0;
-  }
-}
-
-.ranking.loading,
-.dwell.loading {
-  opacity: 0.6;
-}
-
-.ranking,
-.dwell {
-  h3 {
-    margin: 0 0 0.5rem;
-    font-size: 1rem;
-  }
-
-  ol {
-    margin: 0;
-    padding-left: 1.5rem;
-  }
-
-  /* Numbered rows: the route or stop, its figure at the right. */
-  li {
-    padding: 0.2rem 0;
-
-    > * {
-      vertical-align: middle;
-    }
-
-    strong {
-      float: right;
-      font-variant-numeric: tabular-nums;
-    }
-  }
-}
-
-.dwell {
-  margin-bottom: 1rem;
-
-  .stop {
-    margin-right: 0.5rem;
-  }
-}
-
-.small {
-  font-size: 0.85rem;
 }
