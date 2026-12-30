@@ -90,7 +90,7 @@ export const VARIANT_COLORS = [
 ];
 
 /**
- * Bus lanes on maps: a wide, translucent band in the primary colour (--primary in styles.scss) under the vehicles
+ * Bus lanes on maps: a wide, translucent band in the app's teal (--brand in styles.scss) under the vehicles
  * and the route, so it reads as part of the street.
  */
 export const BUS_LANE_STYLE = {
@@ -105,6 +105,9 @@ export const RAILWAY_STYLES = {
   line: { color: '#495057', weight: 2, opacity: 0.8 },
   spur: { color: '#495057', weight: 1, opacity: 0.7 },
 } as const;
+
+/** Stations City Rail's proposal adds, on its map. */
+export const NEW_STATION_COLOR = '#e8590c';
 
 /** Dark ink for outlines and dots on maps (chosen or highlighted marks, stops). */
 export const INK = '#1f2933';
@@ -140,10 +143,10 @@ export const DENSITY_UNKNOWN = { fill: WHITE, line: NEUTRAL_GREY } as const;
 /**
  * Each kind of route's colour (badges, maps), kept in step with the --line-* tokens in styles.scss: a token in styles.scss (light and dark), and its value before styles load. */
 export const ROUTE_KIND_COLORS: Record<RouteSubtype, { token: string; fallback: string }> = {
-  urban: { token: '--line-urban', fallback: '#4b0082' },
-  suburban: { token: '--line-suburban', fallback: '#03bf03' },
-  regional: { token: '--line-regional', fallback: '#0021ff' },
-  night_urban: { token: '--line-night', fallback: '#111111' },
+  urban: { token: '--line-urban', fallback: '#4b2a9b' },
+  suburban: { token: '--line-suburban', fallback: '#1b7f37' },
+  regional: { token: '--line-regional', fallback: '#1f4fd8' },
+  night_urban: { token: '--line-night', fallback: '#1b2430' },
 };
 
 /** Route numbers on a route kind's colour. */

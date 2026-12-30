@@ -76,23 +76,8 @@ const preview: Preview = {
     layout: 'padded',
     backgrounds: { disable: true },
     controls: { expanded: true },
-    // Accessibility violations fail a story's test. Two exceptions to the contrast rule: white text on the primary
-    // teal (the sidebar, filled buttons, a chosen toggle) is 2.8:1, below WCAG's 4.5:1, and white on some of the
-    // city's line colours (route badges). Both are the app's chosen colours, so contrast isn't checked there;
-    // everywhere else it is.
-    a11y: {
-      test: 'error',
-      config: {
-        rules: [
-          {
-            id: 'color-contrast',
-            selector:
-              '*:not(.sidebar, .sidebar *, .mat-mdc-unelevated-button, .mat-mdc-unelevated-button *, ' +
-              '.mat-button-toggle-checked, .mat-button-toggle-checked *, .route-badge)',
-          },
-        ],
-      },
-    },
+    // Accessibility violations fail a story's test, contrast included: every text reads at 4.5:1 or more.
+    a11y: { test: 'error' },
   },
   tags: ['autodocs'],
 };

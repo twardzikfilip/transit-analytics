@@ -54,7 +54,7 @@ import { Lang } from '../../core/i18n/t';
       width: 1.5em;
       height: 1em;
       flex-shrink: 0;
-      border-radius: 2px;
+      border-radius: var(--radius-sm);
       overflow: hidden;
       box-shadow: 0 0 0 1px rgb(0 0 0 / 15%);
     }

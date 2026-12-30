@@ -38,6 +38,6 @@ describe('Line kinds', () => {
     expect(colors).toEqual(['var(--line-regional)', 'var(--line-night)', 'var(--line-suburban)']);
     expect(routes).toHaveBeenCalledTimes(1);
     expect(TestBed.inject(RouteKinds).color(null)).toBeNull();
-    expect(TestBed.inject(RouteKinds).color('5')).toBe('#03bf03');
+    expect(TestBed.inject(RouteKinds).color('5')).toBe('#1b7f37');
   });
 });

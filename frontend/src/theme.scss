@@ -1,16 +1,11 @@
-/* Angular Material's theme (Material 3), tuned to the app's look: the teal primary colour, Bootstrap greys, one 8 px
+/* Angular Material's theme (Material 3), tuned to the app's look: the teal primary colour, blue-tinted greys, one 8 px
    radius and compact controls. Material's system colours follow the app's tokens in styles.scss, so components and
    the app's own boxes share one palette in both themes; light or dark follows `color-scheme`, which styles.scss sets
    from data-theme (core/theme/theme.ts). The palettes are generated from #00a9bc (_theme-colors.scss). */
 @use '@angular/material' as mat;
 @use 'theme-colors' as palettes;
 
-$font:
-  system-ui,
-  -apple-system,
-  'Segoe UI',
-  Roboto,
-  sans-serif;
+$font: var(--font);
 
 html {
   @include mat.theme(
@@ -50,12 +45,20 @@ html {
       outline: color-mix(in srgb, var(--border) 60%, var(--muted)),
       outline-variant: var(--border),
       error: var(--danger),
-      inverse-surface: #2b3035,
+      inverse-surface: #21343c,
       inverse-on-surface: #fff,
       corner-extra-small: 4px,
       corner-small: var(--radius),
       corner-medium: var(--radius),
       corner-large: var(--radius),
+      /* Inter needs no extra letter spacing. */ body-large-tracking: 0,
+      body-medium-tracking: 0,
+      body-small-tracking: 0,
+      label-large-tracking: 0,
+      label-medium-tracking: 0,
+      label-small-tracking: 0,
+      title-medium-tracking: 0,
+      title-small-tracking: 0,
       level1: var(--shadow),
       level2: var(--shadow-float),
       level3: var(--shadow-raised),
@@ -76,6 +79,18 @@ html {
       tonal-label-text-size: 1rem,
       protected-label-text-size: 1rem,
       outlined-outline-color: var(--border),
+      outlined-label-text-color: var(--link),
+      text-label-text-color: var(--link),
+    )
+  );
+  @include mat.tabs-overrides(
+    (
+      active-label-text-color: var(--link),
+      active-hover-label-text-color: var(--link),
+      active-focus-label-text-color: var(--link),
+      active-indicator-color: var(--brand),
+      active-hover-indicator-color: var(--brand),
+      active-focus-indicator-color: var(--brand),
     )
   );
   @include mat.button-toggle-overrides(
@@ -92,6 +107,7 @@ html {
       outlined-container-shape: var(--radius),
       outlined-outline-color: var(--border),
       outlined-hover-outline-color: var(--muted),
+      outlined-focus-label-text-color: var(--link),
       container-text-size: 1rem,
       outlined-label-text-size: 1rem,
     )
@@ -109,14 +125,14 @@ html {
       container-shape-radius: 999px,
       outline-color: transparent,
       elevated-container-color: var(--accent-soft),
-      label-text-size: 0.9rem,
+      label-text-size: var(--text-sm),
     )
   );
   @include mat.table-overrides(
     (
       background-color: transparent,
       header-headline-color: var(--muted),
-      header-headline-size: 0.85rem,
+      header-headline-size: var(--text-sm),
       header-headline-weight: 600,
       row-item-label-text-size: 1rem,
       row-item-outline-color: var(--border),
@@ -138,7 +154,7 @@ html {
   @include mat.snack-bar-overrides(
     (
       container-shape: var(--radius),
-      container-color: #b02a37,
+      container-color: var(--danger-fill),
       supporting-text-color: #fff,
       button-color: #fff,
     )
@@ -160,7 +176,7 @@ html {
   );
   @include mat.progress-bar-overrides(
     (
-      active-indicator-color: var(--primary),
+      active-indicator-color: var(--brand),
       track-color: var(--accent-soft),
     )
   );

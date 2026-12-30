@@ -596,7 +596,7 @@ describe('Live map (Home)', () => {
 
     const [late, early] = [...el.querySelectorAll<HTMLElement>('.live-bus .pill')];
     expect(text(late)).toBe('103');
-    expect(late.style.getPropertyValue('--kind')).toBe('#03bf03');
+    expect(late.style.getPropertyValue('--kind')).toBe('#1b7f37');
     expect(late.classList).toContain('late');
     expect(late.style.getPropertyValue('--delay')).toBe('#d7301f');
     expect(late.querySelector('.arrow')!.getAttribute('style')).toContain('rotate(90deg)');
@@ -604,7 +604,7 @@ describe('Live map (Home)', () => {
     expect(text(early)).toBe('5');
     expect(early.classList).not.toContain('late');
     expect(early.querySelector('.arrow')).toBeNull();
-    expect(early.style.getPropertyValue('--kind')).toBe('#4b0082');
+    expect(early.style.getPropertyValue('--kind')).toBe('#4b2a9b');
     expect(text(el.querySelector('.legend'))).toContain('Suburban');
 
     // The city limits and centre are drawn under the vehicles, and don't take clicks.
