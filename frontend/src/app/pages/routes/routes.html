@@ -99,8 +99,8 @@
     <app-variant-tiles [detail]="d" [regularity]="regularity()" [class.loading]="loadingDetail()" />
   }
 } @else if (loadingDetail()) {
-  <app-loading kind="lines" [count]="3" [label]="t('routes.loadingRoute')" />
-  <app-loading kind="tiles" [count]="6" />
+  <app-loading kind="table" [count]="4" height="17rem" [label]="t('routes.loadingRoute')" />
+  <app-loading kind="tiles" [count]="6" tileMin="20rem" />
 }
 
 <!-- Kept in the page (Leaflet needs its element); hidden for a line with neither a timetable nor recordings. -->

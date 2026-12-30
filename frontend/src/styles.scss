@@ -81,6 +81,8 @@
   --muted: #56676f;
   /* The rest of a meter, beyond its filled part. */
   --progress-rest: #d5e0e4;
+  /* The still shapes shown for what is loading (app-loading). */
+  --placeholder: #e3ebef;
   --border: #dbe5e9;
   --hover: #eaf1f4;
   /* Dark text on a bright colour, in both themes. */
@@ -165,6 +167,7 @@
   --subtle: #142127;
   --muted: #9db2ba;
   --progress-rest: #324750;
+  --placeholder: #263a43;
   --border: #2d424b;
   --hover: #21343c;
   --shadow: 0 1px 3px rgb(0 0 0 / 40%), 0 1px 2px rgb(0 0 0 / 30%);

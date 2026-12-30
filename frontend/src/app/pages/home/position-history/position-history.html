@@ -28,7 +28,7 @@
       </app-ranked-list>
     </app-card>
   } @else if (loadingRoutes()) {
-    <app-loading kind="lines" [count]="5" [label]="t('history.loadingRankings')" />
+    <app-loading kind="table" [count]="5" height="17rem" [label]="t('history.loadingRankings')" />
   }
 
   @if (dwell(); as d) {
@@ -54,7 +54,7 @@
       }
     </app-card>
   } @else if (loadingDwell()) {
-    <app-loading kind="lines" [count]="5" [label]="t('history.loadingDwell')" />
+    <app-loading kind="table" [count]="5" height="17rem" [label]="t('history.loadingDwell')" />
   }
 </div>
 

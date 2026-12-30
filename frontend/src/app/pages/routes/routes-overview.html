@@ -12,7 +12,12 @@
     <app-section-header [heading]="t('routes.rank.groups.' + group.key)" />
     <div class="rankings">
       @for (key of group.tiles; track key) {
-        <app-loading kind="card" height="28rem" [label]="t('routes.loadingRankings')" />
+        <app-loading
+          kind="table"
+          [count]="10"
+          height="32rem"
+          [label]="t('routes.loadingRankings')"
+        />
       }
     </div>
   }

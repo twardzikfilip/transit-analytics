@@ -125,9 +125,10 @@ recorder 1.0.0 on). Never `docker compose down -v`: it deletes the database volu
 - **One thing's page** has its own route under its list (`/brigades/:brigade`, `/vehicles/:id`,
   `/routes/route/:line`); filters stay in query parameters. Its way back is the header's chevron
   (`injectBackLink`, `core/title/page-back.ts`).
-- **Loading:** show `<app-loading>` (`shared/ui/loading.ts`: Material's progress bar in the space of what is
-  coming) while it loads (never a "Loading…" text), and only while loading (a failure is a toast, not a loading
-  bar). The header's progress bar comes on by itself for `/api` requests; mark polling with the `BACKGROUND` context
+- **Loading:** show `<app-loading>` (`shared/ui/loading.ts`: still grey shapes in the space of what is
+  coming) for a part's first load, and only while loading (a failure is a toast); fade what is already shown with
+  `.loading` while newer data loads. Never a "Loading…" text, a spinner or a second moving bar: the header's
+  progress bar is the only one, and comes on by itself for `/api` requests; mark polling with the `BACKGROUND` context
   (`core/api/activity.ts`).
 - **Tests:** a page test renders with `renderPage(...)` and `stateAfter(feature, ...actions)` from
   `src/app/testing/page-testing.ts`; maps in tests need `useSvgMaps()`. Backend database tests use

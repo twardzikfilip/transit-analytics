@@ -21,3 +21,5 @@ export const Tiles: Story = { args: { kind: 'tiles' } };
 export const Chart: Story = { args: { kind: 'chart', height: '160px' } };
 export const Map: Story = { args: { kind: 'map', height: '240px' } };
 export const Lines: Story = { args: { kind: 'lines', count: 3 } };
+export const Chips: Story = { args: { kind: 'chips', count: 24 } };
+export const Card: Story = { args: { kind: 'card', height: '160px' } };

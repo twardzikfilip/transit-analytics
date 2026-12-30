@@ -46,10 +46,11 @@ step with behaviour (the pages above all) in the same change as the code.
   an Angular Material dialog (raised like the login card): a name, a password typed twice and a role, each rule
   checked as you type (the backend checks the same); the new user shows at once. Delete (not on your own row) asks
   first in the same kind of dialog. Store slice `users`, registered by its lazy route.
-- Loading: while a part of a page waits for its data it shows Material's progress bar at the top of a box the size of
-  what is coming (`shared/ui/loading.ts`: a card for tiles, charts and tables, bare for maps and text), and a thin
-  bar runs under the header while any API request is in flight (`core/api/activity.ts`; after 300 ms, so quick
-  answers don't flicker; the live map's polling doesn't count). No page says "Loading…" in words.
+- Loading: while a part of a page waits for its data it shows still grey shapes of what is coming, in its space
+  (`shared/ui/loading.ts`: tiles, table rows, a chart, a map; without a card of their own inside a card). The one
+  moving sign is the thin bar under the header, while any API request is in flight (`core/api/activity.ts`; the live
+  map's polling doesn't count). Both appear after 300 ms, so quick answers don't flicker. Newer data for what is
+  already shown fades it (`.loading`). No page says "Loading…" in words.
 - Look: every control is Angular Material's (Material 3 theme in `src/theme.scss`, tuned to the app: the teal
   primary, blue-tinted greys, 8 px corners, compact controls; its system colours follow the tokens in `styles.scss`, so
   the dark theme carries over). Pages are built from the blocks in `shared/ui`: `app-card` (a section, with heading,
