@@ -8,9 +8,9 @@
 
 .hint {
   margin: 0;
-  font-size: 0.85rem;
+  font-size: var(--text-sm);
 }
 
 .delete {
-  --mat-button-filled-container-color: var(--danger);
+  --mat-button-filled-container-color: var(--danger-fill);
 }
