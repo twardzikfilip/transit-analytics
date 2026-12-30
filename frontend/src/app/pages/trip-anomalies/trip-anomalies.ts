@@ -22,6 +22,7 @@ import { TripAnomaliesActions } from '../../store/trip-anomalies/trip-anomalies.
 import { tripAnomaliesFeature } from '../../store/trip-anomalies/trip-anomalies.reducer';
 import {
   KINDS,
+  kindTone,
   abnormalCount,
   changeFateLabel,
   coverage,
@@ -115,6 +116,7 @@ export class TripAnomalies {
 
   protected readonly defaultPreset = DEFAULT_PRESET;
   protected readonly kinds = KINDS;
+  protected readonly kindTone = kindTone;
   private readonly query$ = inject(ActivatedRoute).queryParamMap.pipe(
     map((params) => ({ params, window: readWindow(params, DEFAULT_PRESET) })),
     distinctUntilChanged(sameQuery),

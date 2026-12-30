@@ -343,7 +343,7 @@ const HEIGHT = SPEED.top + SPEED.height + 8;
       stroke-dasharray: 3 3;
     }
     .marker text {
-      fill: #fff;
+      fill: var(--on-fill);
       font-size: 10px;
       font-weight: 700;
       text-anchor: middle;
@@ -404,7 +404,7 @@ const HEIGHT = SPEED.top + SPEED.height + 8;
       flex-direction: column;
       gap: 0.1rem;
       padding: 0.4rem 0.6rem;
-      font-size: 0.8rem;
+      font-size: var(--text-sm);
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);

@@ -144,7 +144,7 @@ export const LANE_HEIGHT = 34;
       stroke-dasharray: 2 2;
     }
     .marker text {
-      fill: #fff;
+      fill: var(--on-fill);
       font-size: 9px;
       font-weight: 700;
       text-anchor: middle;

@@ -28,7 +28,7 @@ app-time-window {
   overflow: hidden;
 
   .value {
-    font-size: 1.6rem;
+    font-size: var(--text-xl);
     font-variant-numeric: tabular-nums;
   }
 
@@ -60,7 +60,7 @@ app-time-window {
 }
 
 .small {
-  font-size: 0.8rem;
+  font-size: var(--text-sm);
 }
 
 .loading {
@@ -70,7 +70,7 @@ app-time-window {
 
 h2 {
   margin: 0 0 0.25rem;
-  font-size: 1.05rem;
+  font-size: var(--text-lg);
 }
 
 .table-head {
@@ -112,37 +112,6 @@ button.more {
   margin-top: 0.5rem;
 }
 
-/* Kinds of abnormal trip: the label always says which; the colour only helps. */
-app-tag.kind-cancelled {
-  --tag-bg: #d03b3b;
-  --tag-fg: #fff;
-}
-
-app-tag.kind-missed {
-  --tag-bg: #ec835a;
-  --tag-fg: #1f2933;
-}
-
-app-tag.kind-lost {
-  --tag-bg: #7a1f2b;
-  --tag-fg: #fff;
-}
-
-app-tag.kind-short-turned {
-  --tag-bg: #fab219;
-  --tag-fg: #1f2933;
-}
-
-app-tag.kind-detour {
-  --tag-bg: #6250d6;
-  --tag-fg: #fff;
-}
-
-app-tag.kind-vehicle-changed {
-  --tag-bg: #17736c;
-  --tag-fg: #fff;
-}
-
 td.bus {
   min-width: 6rem;
 }
@@ -154,18 +123,6 @@ td.bus {
   margin-top: 6px;
 }
 
-/* The change of bus in figures: teal labels, red where it took long or skipped stops. */
-app-tag.chip {
-  --tag-bg: rgba(23, 115, 108, 0.14);
-  --mat-chip-label-text-weight: 400;
-  --mat-chip-label-text-size: 0.8rem;
-}
-
-app-tag.chip.long,
-app-tag.chip.skipped {
-  --tag-bg: rgba(208, 59, 59, 0.16);
-}
-
 .fate {
   margin-top: 2px;
   font-weight: 600;
@@ -173,16 +130,7 @@ app-tag.chip.skipped {
 }
 
 .fate-not-used {
-  color: #a32626;
-}
-
-:host-context([data-theme='dark']) .fate-not-used {
-  color: #ec948a;
-}
-
-app-tag.kind-no-signal {
-  --tag-bg: #c3c2b7;
-  --tag-fg: #1f2933;
+  color: var(--danger);
 }
 
 /* A detour's map, on a line of its own under the trip. */

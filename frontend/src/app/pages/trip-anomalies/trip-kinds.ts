@@ -7,6 +7,7 @@ import {
 } from '../../core/models/models';
 import { duration, formatDelay } from '../../shared/format/time';
 import { km, shareOf } from '../../shared/format/number';
+import { TagTone } from '../../shared/ui/tag';
 import { t, tn } from '../../core/i18n/t';
 
 /** Kinds of abnormal trip, the most serious first, with where their count is in the summary and per route. */
@@ -16,48 +17,57 @@ export const KINDS: {
   label: string;
   description: string;
   count: keyof TripAnomalySummary & keyof TripAnomalyRoute;
+  /** Its label's tone: rouge for trips that didn't run, amber for parts not run, others for how they ran. */
+  tone: TagTone;
 }[] = [
   {
     key: 'cancelled',
     label: 'anomalies.kinds.cancelled',
     description: 'anomalies.desc.cancelled',
     count: 'cancelled',
+    tone: 'danger',
   },
   {
     key: 'missed',
     label: 'anomalies.kinds.missed',
     description: 'anomalies.desc.missed',
     count: 'missed',
+    tone: 'danger',
   },
   {
     key: 'lost',
     label: 'anomalies.kinds.lost',
     description: 'anomalies.desc.lost',
     count: 'lost',
+    tone: 'danger',
   },
   {
     key: 'short-turned',
     label: 'anomalies.kinds.short-turned',
     description: 'anomalies.desc.short-turned',
     count: 'shortTurned',
+    tone: 'warning',
   },
   {
     key: 'detour',
     label: 'anomalies.kinds.detour',
     description: 'anomalies.desc.detour',
     count: 'detours',
+    tone: 'violet',
   },
   {
     key: 'vehicle-changed',
     label: 'anomalies.kinds.vehicle-changed',
     description: 'anomalies.desc.vehicle-changed',
     count: 'vehicleChanged',
+    tone: 'accent',
   },
   {
     key: 'no-signal',
     label: 'anomalies.kinds.no-signal',
     description: 'anomalies.desc.no-signal',
     count: 'noSignal',
+    tone: 'plain',
   },
 ];
 
@@ -131,4 +141,8 @@ export function coverage(trip: AbnormalTrip): string {
 /** Abnormal trips per route, all kinds together. */
 export function abnormalCount(route: TripAnomalyRoute): number {
   return route.judged - route.completed;
+}
+
+export function kindTone(kind: TripAnomalyKind): TagTone {
+  return KINDS.find((k) => k.key === kind)?.tone ?? 'plain';
 }

@@ -72,7 +72,7 @@ svg {
 }
 
 .marker-text {
-  fill: #fff;
+  fill: var(--on-fill);
   font-size: 10px;
   font-weight: 700;
   text-anchor: middle;
@@ -97,7 +97,7 @@ svg {
   gap: 0.1rem;
   max-width: 22rem;
   padding: 0.5rem 0.7rem;
-  font-size: 0.82rem;
+  font-size: var(--text-sm);
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius);

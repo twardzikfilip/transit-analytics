@@ -108,7 +108,7 @@ export function stopTooltip(stop: TripDetailStop, total: number): string {
       flex-wrap: wrap;
       gap: 0.25rem 1rem;
       margin-top: 0.35rem;
-      font-size: 0.8rem;
+      font-size: var(--text-sm);
     }
     .item {
       display: inline-flex;

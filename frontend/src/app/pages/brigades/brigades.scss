@@ -45,7 +45,7 @@
   display: inline-block;
   width: 1.2rem;
   height: 0.75rem;
-  border-radius: 2px;
+  border-radius: var(--radius-sm);
 
   /* The legend's swatches: the chart's colours, BKM's light blue and green (TRIP_COLORS). */
   &.a {
@@ -62,11 +62,15 @@
   }
 
   &.not-run {
-    background: repeating-linear-gradient(45deg, #d7301f 0 2px, rgba(215, 48, 31, 0.15) 2px 5px);
+    background: repeating-linear-gradient(
+      45deg,
+      var(--mark-problem) 0 2px,
+      color-mix(in srgb, var(--mark-problem) 15%, transparent) 2px 5px
+    );
   }
 
   &.not-seen {
-    background: repeating-linear-gradient(45deg, #8a8f98 0 2px, transparent 2px 5px);
+    background: repeating-linear-gradient(45deg, var(--mark-none) 0 2px, transparent 2px 5px);
   }
 
   &.no-data {
@@ -81,16 +85,16 @@
   width: 1rem;
   height: 1rem;
   border-radius: 50%;
-  color: #fff;
-  font-size: 0.65rem;
+  color: var(--on-fill);
+  font-size: var(--text-xs);
   font-weight: 700;
 
   &.change {
-    background: #d48806;
+    background: var(--mark-change);
   }
 
   &.lost {
-    background: #d7301f;
+    background: var(--mark-problem);
   }
 }
 
@@ -103,7 +107,7 @@
 
 .list-title {
   margin: 1.25rem 0 0.5rem;
-  font-size: 1.1rem;
+  font-size: var(--text-lg);
 }
 
 .how ul {
