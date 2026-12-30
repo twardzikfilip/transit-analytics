@@ -60,7 +60,7 @@ svg {
   gap: 0.1rem;
 
   strong {
-    font-size: 0.95rem;
+    font-size: var(--text-md);
   }
 
   span {

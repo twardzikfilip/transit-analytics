@@ -9,8 +9,8 @@ const meta: Meta<Legend> = {
   render: (args) => ({
     props: args,
     template: `<app-legend [inset]="inset">
-      <app-legend-item color="#4b0082">Urban</app-legend-item>
-      <app-legend-item color="#03bf03">Suburban</app-legend-item>
+      <app-legend-item color="#4b2a9b">Urban</app-legend-item>
+      <app-legend-item color="#1b7f37">Suburban</app-legend-item>
       <app-legend-item shape="line" color="#495057">Railway</app-legend-item>
       <app-legend-item shape="line" color="#495057" [dashed]="true">City limits</app-legend-item>
       <app-legend-item shape="none"><svg legend-glyph width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#1c5cab" /></svg>A glyph of its own</app-legend-item>

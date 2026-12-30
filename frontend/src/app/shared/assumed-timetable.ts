@@ -54,7 +54,7 @@ export function assumedDays(
   styles: `
     p {
       margin: 0 0 0.75rem;
-      font-size: 0.85rem;
+      font-size: var(--text-sm);
     }
   `,
 })

@@ -68,7 +68,7 @@ export interface PathLine {
       gap: 0.25rem 1rem;
       margin: 0;
       padding: 0;
-      font-size: 0.8rem;
+      font-size: var(--text-sm);
       color: var(--muted);
     }
 

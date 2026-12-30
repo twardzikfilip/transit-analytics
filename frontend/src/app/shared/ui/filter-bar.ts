@@ -16,6 +16,18 @@ import { ChangeDetectionStrategy, Component } from '@angular/core';
       align-items: center;
       gap: 0.5rem 0.75rem;
       margin-bottom: 1rem;
+      padding: 1rem 1.25rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--surface);
+      box-shadow: var(--shadow);
+    }
+
+    /* On the page itself the filters are a panel; inside a card the card is it. */
+    :host-context(app-card) {
+      padding: 0;
+      border: none;
+      box-shadow: none;
     }
     :host ::ng-deep .mat-mdc-form-field {
       min-width: 11rem;

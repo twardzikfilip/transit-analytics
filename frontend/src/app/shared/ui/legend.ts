@@ -13,10 +13,10 @@ import { booleanAttribute, ChangeDetectionStrategy, Component, input } from '@an
       align-items: center;
       gap: 0.4rem 1rem;
       padding: 0.6rem 0 0;
-      font-size: 0.85rem;
+      font-size: var(--text-sm);
     }
     :host(.inset) {
-      padding: 0.6rem 1rem;
+      padding: 0.6rem 1.25rem;
     }
   `,
 })
@@ -60,7 +60,8 @@ export class Legend {
       flex: none;
       width: 1rem;
       height: 0.8rem;
-      border-radius: 2px;
+      border-radius: var(--radius-sm);
+      box-shadow: inset 0 0 0 1px var(--badge-edge, transparent);
     }
     .line {
       display: inline-block;

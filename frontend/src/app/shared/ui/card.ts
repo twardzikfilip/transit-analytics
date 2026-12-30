@@ -46,23 +46,26 @@ import { MatCard } from '@angular/material/card';
     }
     :host(.flush) .head,
     :host(.flush) .intro {
-      padding: 1rem 1rem 0;
+      padding: 1rem 1.25rem 0;
     }
     .head {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 0.5rem 1rem;
+      margin-bottom: 0.5rem;
     }
     h2 {
-      margin: 0 0 0.5rem;
-      font-size: 1.15rem;
+      margin: 0;
+      font-size: var(--text-lg);
+      font-weight: 600;
+      letter-spacing: -0.01em;
     }
     .intro {
       margin: 0 0 0.75rem;
       color: var(--muted);
-      font-size: 0.9rem;
+      font-size: var(--text-sm);
     }
     @media (max-width: 600px) {
       mat-card {
