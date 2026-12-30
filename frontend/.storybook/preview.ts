@@ -71,7 +71,8 @@ const preview: Preview = {
       },
     },
   },
-  initialGlobals: { theme: 'light', lang: 'en' },
+  // The story tests run once per theme (`npm run test:stories`), so both are checked for contrast.
+  initialGlobals: { theme: import.meta.env['STORYBOOK_THEME'] ?? 'light', lang: 'en' },
   parameters: {
     layout: 'padded',
     backgrounds: { disable: true },
