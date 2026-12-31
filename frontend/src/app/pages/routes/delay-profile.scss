@@ -1,0 +1,48 @@
+:host {
+  display: grid;
+  gap: 0.75rem;
+  min-width: 0;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.variant {
+  flex: 1 1 20rem;
+  max-width: 36rem;
+}
+
+.scale {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+
+.ramp {
+  width: 10rem;
+  height: 0.5rem;
+  border-radius: var(--radius-sm);
+}
+
+.few {
+  display: inline-block;
+  width: 1.5rem;
+  border-top: 2px dashed;
+}
+
+h3,
+.note {
+  margin: 0;
+}
+
+/* A long name wraps on a phone. */
+app-ranked-item .small-button {
+  height: auto;
+  min-height: var(--control-sm);
+  text-align: start;
+}

@@ -138,6 +138,12 @@ step with behaviour (the pages above all) in the same change as the code.
   the timeline shows the busiest weekday's timetable, so on another day the trip may not run and the brigade's trips
   are listed instead). Depot runs are yellow and labelled everywhere, the standard end stops
   and depot-run stops are listed under the title, and a Vehicles section lists the buses and brigade changes.
+  "Where buses gain or lose delay" (`delay-profile.ts`) draws one variant on a grey map in 50 m parts, blended from green
+  (catching up) through grey (on schedule) to red (falling behind; `delayFlowColor` in `palette.ts`, full colour at 10 s
+  per part, 45 s per leg), with the five worst parts listed (one chosen moves the map there). Its choices are in the URL:
+  `variant` (base routes first), `part` (of the day) and `per=leg` (from stop to stop: the parts added up, drive and the
+  halt at its end; exact parts are red at most stops, as the delay grows while a bus halts). Parts with under 10 runs, or
+  a tenth of the route's usual number, are thin and dashed, and not added to a leg. Stops lie under the line, so they don't hide the colours.
   Store slice `routeDetail`, registered by its lazy route.
   Under the title: who runs the line — BKM organises, and one of three companies operates it (KPKM, KPK or KZK, its
   logo under the line number; see

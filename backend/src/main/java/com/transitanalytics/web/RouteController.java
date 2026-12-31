@@ -1,9 +1,11 @@
 package com.transitanalytics.web;
 
+import com.transitanalytics.dto.DelayProfileDto;
 import com.transitanalytics.dto.RouteDetailDto;
 import com.transitanalytics.dto.RouteStatsDto;
 import com.transitanalytics.routes.RouteDetailService;
 import com.transitanalytics.routes.RouteStatsService;
+import com.transitanalytics.trips.DelayProfiles;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -21,10 +23,12 @@ public class RouteController {
 
     private final RouteDetailService routes;
     private final RouteStatsService stats;
+    private final DelayProfiles delayProfiles;
 
-    public RouteController(RouteDetailService routes, RouteStatsService stats) {
+    public RouteController(RouteDetailService routes, RouteStatsService stats, DelayProfiles delayProfiles) {
         this.routes = routes;
         this.stats = stats;
+        this.delayProfiles = delayProfiles;
     }
 
     @Operation(summary = "All routes",
@@ -61,5 +65,14 @@ public class RouteController {
     public RouteDetailDto.Performance performance(
             @Parameter(description = "Route GTFS id, e.g. 103") @PathVariable String route) {
         return routes.performance(route);
+    }
+
+    @Operation(summary = "Where a route's buses gain or lose delay",
+            description = "Over every service day that is over: per variant of today's timetable, the mean change in "
+                    + "delay on each 50 m of the route, for the whole day and its parts, with how many runs it is over.")
+    @GetMapping("/{route}/delay-profile")
+    public DelayProfileDto.Profile delayProfile(
+            @Parameter(description = "Route GTFS id, e.g. 103") @PathVariable String route) {
+        return delayProfiles.profile(route);
     }
 }

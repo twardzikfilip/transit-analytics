@@ -14,6 +14,7 @@ import com.transitanalytics.dto.HotspotDto;
 import com.transitanalytics.dto.LivePositionDto;
 import com.transitanalytics.dto.NetworkCoverageDto;
 import com.transitanalytics.dto.PositionHistoryDto;
+import com.transitanalytics.dto.DelayProfileDto;
 import com.transitanalytics.dto.RouteStatsDto;
 import com.transitanalytics.dto.TripAnomalyDto;
 import com.transitanalytics.dto.TripRunDto;
@@ -26,6 +27,7 @@ import com.transitanalytics.hotspots.HotspotService;
 import com.transitanalytics.recording.PositionHistoryService;
 import com.transitanalytics.routes.RouteDetailService;
 import com.transitanalytics.routes.RouteStatsService;
+import com.transitanalytics.trips.DelayProfiles;
 import com.transitanalytics.service.ExternalServiceException;
 import com.transitanalytics.timetable.TimetableCoverageService;
 import com.transitanalytics.trips.FaultyTrackers;
@@ -144,6 +146,9 @@ class SecurityWebTest {
             return new ReportWindows(jdbc, Clock.fixed(NOW, ZoneOffset.UTC));
         }
     }
+
+    @MockitoBean
+    DelayProfiles delayProfiles;
 
     @MockitoBean
     AuthenticationManager authenticationManager;
@@ -467,6 +472,17 @@ class SecurityWebTest {
                 .andExpect(jsonPath("$.routes[0].lengthKm").value(19.8))
                 .andExpect(jsonPath("$.offPeak[0].to").value("20:00"));
         mvc.perform(get("/api/routes/stats")).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void guestCanReadWhereARouteGainsDelay() throws Exception {
+        given(delayProfiles.profile("103")).willReturn(
+                new DelayProfileDto.Profile("103", 47, null, null, 50, List.of(), List.of()));
+        mvc.perform(get("/api/routes/103/delay-profile").header("Authorization", bearer("guest", "GUEST")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.days").value(47))
+                .andExpect(jsonPath("$.segmentMeters").value(50));
+        mvc.perform(get("/api/routes/103/delay-profile")).andExpect(status().isUnauthorized());
     }
 
     @Test

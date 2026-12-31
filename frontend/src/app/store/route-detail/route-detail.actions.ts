@@ -1,5 +1,5 @@
 import { createActionGroup, emptyProps, props } from '@ngrx/store';
-import { RouteDetail, RoutePerformance, RouteRef } from '../../core/models/models';
+import { DelayProfile, RouteDetail, RoutePerformance, RouteRef } from '../../core/models/models';
 
 export const RouteDetailActions = createActionGroup({
   source: 'Route Detail',
@@ -12,6 +12,9 @@ export const RouteDetailActions = createActionGroup({
     Select: props<{ route: string }>(),
     'Load Detail Success': props<{ detail: RouteDetail }>(),
     'Load Performance Success': props<{ route: string; performance: RoutePerformance }>(),
+    /** Where along the route delay changes: a part of its own, so its failure leaves the others alone. */
+    'Load Delay Profile Success': props<{ profile: DelayProfile }>(),
+    'Load Delay Profile Failure': props<{ error: string }>(),
     'Select Failure': props<{ error: string }>(),
   },
 });
