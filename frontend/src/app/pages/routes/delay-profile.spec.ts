@@ -64,8 +64,8 @@ describe('Where buses gain or lose delay', () => {
   it('names each 50 m by the stops around it, or the stop in it', () => {
     const parts = profileParts(variant(), 0, 'segment');
     expect(parts).toHaveLength(8);
-    expect(parts[1]).toMatchObject({ from: 'Centrum', to: 'Rynek', seconds: -2 });
-    expect(parts[3]).toMatchObject({ from: 'Rynek', to: null, seconds: 15 });
+    expect(parts[1]).toMatchObject({ from: 'Centrum', to: 'Rynek', seconds: -2, past: 1 });
+    expect(parts[3]).toMatchObject({ from: 'Rynek', to: null, seconds: 15, past: null });
   });
 
   it('adds segments up from just past one stop to just past the next', () => {

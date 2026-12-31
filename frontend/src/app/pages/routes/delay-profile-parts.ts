@@ -30,6 +30,8 @@ export interface ProfilePart {
   /** The stops around it; `to` is null for a segment with a stop in it (`from`). */
   from: string;
   to: string | null;
+  /** How many segments past `from` it starts, when it is one of several between two stops; else null. */
+  past: number | null;
 }
 
 /** The parts of a variant's route in a part of the day (its index in the profile's bands). */
@@ -58,6 +60,7 @@ function segments(v: DelayProfileVariant, band: number, least: number): ProfileP
       few: v.runs[band][i] < least,
       from: at?.name ?? before?.name ?? v.firstStop ?? '',
       to: at ? null : (after?.name ?? v.lastStop ?? ''),
+      past: at ? null : i - (before?.segment ?? 0),
     };
   });
 }
@@ -84,6 +87,7 @@ function legs(v: DelayProfileVariant, band: number, least: number): ProfilePart[
       few: runs < least,
       from: from!.name,
       to: to.name,
+      past: null,
     });
     from = to;
     start = end;

@@ -1370,6 +1370,7 @@
       "fewRuns": "Zu wenige Fahrten",
       "perBus": "Im Mittel {{change}} pro Bus",
       "atStop": "{{stop}} (an der Haltestelle)",
+      "pastStop": "{{way}} (nach {{m}} m)",
       "worst": "Wo die Verspätung am stärksten wächst",
       "days": "Gemessen: {{days}}, {{first}} – {{last}}. Der heutige Tag kommt morgen früh dazu.",
       "none": "Auf dieser Linie wurde nichts gemessen. Tage mit aufgezeichneten Fahrten kommen am Morgen danach dazu."

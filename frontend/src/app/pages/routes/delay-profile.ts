@@ -140,7 +140,12 @@ export class DelayProfileSection {
   }
 
   protected where(p: ProfilePart): string {
-    return p.to === null ? t('routes.profile.atStop', { stop: p.from }) : `${p.from} → ${p.to}`;
+    if (p.to === null) return t('routes.profile.atStop', { stop: p.from });
+    const way = `${p.from} → ${p.to}`;
+    // Several segments lie between two stops: how far along tells them apart.
+    return p.past === null
+      ? way
+      : t('routes.profile.pastStop', { way, m: p.past * this.profile().segmentMeters });
   }
 
   /** Moves the map to a part. */

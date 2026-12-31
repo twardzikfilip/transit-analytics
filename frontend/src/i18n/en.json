@@ -1370,6 +1370,7 @@
       "fewRuns": "Too few runs to tell",
       "perBus": "{{change}} per bus on average",
       "atStop": "{{stop}} (at the stop)",
+      "pastStop": "{{way}} (after {{m}} m)",
       "worst": "Where buses fall behind the most",
       "days": "{{days}} measured, {{first}} – {{last}}. Today is added tomorrow morning.",
       "none": "Nothing measured on this line. Days with recorded trips are added the morning after."

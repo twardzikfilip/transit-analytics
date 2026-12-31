@@ -1386,6 +1386,7 @@
       "fewRuns": "Trop peu de trajets",
       "perBus": "{{change}} par bus en moyenne",
       "atStop": "{{stop}} (à l'arrêt)",
+      "pastStop": "{{way}} (après {{m}} m)",
       "worst": "Où le retard augmente le plus",
       "days": "Mesuré : {{days}}, {{first}} – {{last}}. La journée d'aujourd'hui s'ajoute demain matin.",
       "none": "Rien n'a été mesuré sur cette ligne. Les jours avec des trajets enregistrés s'ajoutent le lendemain matin."

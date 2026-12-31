@@ -1402,6 +1402,7 @@
       "fewRuns": "Za mało przejazdów",
       "perBus": "Średnio {{change}} na autobus",
       "atStop": "{{stop}} (na przystanku)",
+      "pastStop": "{{way}} (po {{m}} m)",
       "worst": "Gdzie opóźnienie rośnie najbardziej",
       "days": "Pomiary: {{days}}, {{first}} – {{last}}. Dzisiejszy dzień dojdzie jutro rano.",
       "none": "Na tej linii nic nie zmierzono. Dni z zapisanymi kursami dochodzą następnego ranka."
