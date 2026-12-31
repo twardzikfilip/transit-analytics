@@ -202,6 +202,20 @@ erDiagram
     bigint positions
     bytea content
   }
+  route_delay_profile {
+    text route PK
+    text shape_hash PK
+    date service_day PK
+    smallint band PK
+    smallint_array runs
+    integer_array gain
+  }
+  route_delay_profile_day {
+    date service_day PK
+    smallint logic
+    timestamptz source_built_at
+    timestamptz computed_at
+  }
   app_user {
     bigint id PK
     varchar username UK
@@ -217,7 +231,7 @@ erDiagram
 
 - **Timetable** (from GTFS): `agency`, `route`, `trip`, `stop_time`, `stop`, `shape_point`, `calendar_date`. Less used columns are left out. `feed` says which feed a row came from. `assumed_timetable_day` lists the days continued after a timetable ran out. `gtfs_feed_import` keeps each feed's last import, so the same feed isn't imported twice.
 - **Recordings:** `vehicle` and `position_sample`, a TimescaleDB table split by time. The views `fleet_5min` and `route_delay_hourly` are computed from it.
-- **Worked out by the backend:** `trip_brigade` and `recorded_brigade_line` (brigades learnt from recordings), and `day_summary` (stored results of finished days).
+- **Worked out by the backend:** `trip_brigade` and `recorded_brigade_line` (brigades learnt from recordings), `day_summary` (stored results of finished days), `recorded_trip` with `recorded_trip_shape` and `recorded_trip_day` (how each trip was really driven), and `route_delay_profile` with `route_delay_profile_day` (where along a route buses gain or lose delay, per day).
 
 ## 5. Data sources
 
