@@ -19,6 +19,7 @@ import { changeClass, lateOrEarlyText, minutesPerDay, signedChange } from './del
 import { RouteHeatmap } from './route-heatmap';
 import { MIN_MAP_RUNS, StretchMap } from './stretch-map';
 import { TripProfile } from './trip-profile';
+import { dayPartLabel } from '../../shared/format/day-part';
 import { int, percent } from '../../shared/format/number';
 import { MatButton } from '@angular/material/button';
 import { MatButtonToggle, MatButtonToggleGroup } from '@angular/material/button-toggle';
@@ -182,6 +183,7 @@ export class DelayGeneration {
     () => this.examples().find((e) => e.id === this.exampleId()) ?? this.examples()[0] ?? null,
   );
 
+  protected readonly bandLabel = dayPartLabel;
   protected readonly signed = signedChange;
   protected readonly lateOrEarlyText = lateOrEarlyText;
   protected readonly time = localTime;
@@ -242,12 +244,5 @@ export class DelayGeneration {
 
   protected worst(l: DelayRouteSummary): string {
     return l.worstFrom ? `${l.worstFrom} → ${l.worstTo}` : '—';
-  }
-
-  /** A part of the day's name, in the language shown (the backend's when it isn't known here). */
-  protected bandLabel(band: { key: string; label: string }): string {
-    const key = `delayGen.bands.${band.key}`;
-    const text = t(key);
-    return text === key ? band.label : text;
   }
 }

@@ -39,6 +39,7 @@ import { TravelCharts } from './travel-charts';
 import { VariantTiles } from './variant-tiles';
 import { VariantTable } from './variant-table';
 import { DepotRuns } from './depot-runs';
+import { DelayProfileSection } from './delay-profile';
 import { leafletHost } from '../../shared/map/leaflet-host';
 import { injectBusLanes } from '../../shared/map/bus-lanes';
 import { injectCityBoundaries } from '../../shared/map/city-boundaries';
@@ -69,6 +70,7 @@ export const RARE_SHARE = 0.05;
     VariantTiles,
     VariantTable,
     DepotRuns,
+    DelayProfileSection,
     TravelCharts,
     BrigadeTimeline,
     EndStops,
@@ -103,6 +105,11 @@ export class RoutesPage {
   );
   protected readonly loadingPerformance = this.store.selectSignal(
     routeDetailFeature.selectLoadingPerformance,
+  );
+
+  protected readonly delayProfile = this.store.selectSignal(routeDetailFeature.selectDelayProfile);
+  protected readonly loadingDelayProfile = this.store.selectSignal(
+    routeDetailFeature.selectLoadingDelayProfile,
   );
 
   /** Every route's weekday statistics (GET /api/routes/stats), for the chosen route's regularity tile. */

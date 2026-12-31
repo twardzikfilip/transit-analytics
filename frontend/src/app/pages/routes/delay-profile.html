@@ -1,0 +1,85 @@
+@if (variant(); as v) {
+  <div class="controls">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="variant">
+      <mat-label>{{ t('routes.profile.variant') }}</mat-label>
+      <mat-select [value]="variantKey(v)" (selectionChange)="setQuery({ variant: $event.value })">
+        @for (o of variants(); track variantKey(o)) {
+          <mat-option [value]="variantKey(o)"
+            >{{ o.firstStop }} → {{ o.lastStop }} ({{ variantKindLabel(o.kind) }},
+            {{ km(o.km) }})</mat-option
+          >
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-form-field appearance="outline" subscriptSizing="dynamic" class="part">
+      <mat-label>{{ t('delayGen.partOfDay') }}</mat-label>
+      <mat-select
+        [value]="profile().bands[band()].key"
+        (selectionChange)="setQuery({ part: $event.value === 'all' ? null : $event.value })"
+      >
+        @for (b of profile().bands; track b.key) {
+          <mat-option [value]="b.key">{{ dayPartLabel(b) }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
+    <mat-button-toggle-group
+      hideSingleSelectionIndicator
+      [attr.aria-label]="t('routes.profile.step')"
+      [value]="step()"
+      (change)="setQuery({ per: $event.value === 'leg' ? 'leg' : null })"
+    >
+      <mat-button-toggle value="segment">{{
+        t('routes.profile.every', { m: profile().segmentMeters })
+      }}</mat-button-toggle>
+      <mat-button-toggle value="leg">{{ t('routes.profile.stopToStop') }}</mat-button-toggle>
+    </mat-button-toggle-group>
+  </div>
+} @else {
+  <app-empty-state>{{ t('routes.profile.none') }}</app-empty-state>
+}
+
+<!-- Kept in the page (Leaflet needs its element). -->
+<div [hidden]="!variant()">
+  <div
+    #map
+    class="leaflet-map framed"
+    role="region"
+    [attr.aria-label]="t('routes.profile.mapLabel')"
+  ></div>
+</div>
+
+@if (variant()) {
+  <app-legend>
+    <span class="scale">
+      <span>{{ t('routes.profile.recovers') }} {{ ends()[0] }}</span>
+      <span class="ramp" [style.background]="gradient" aria-hidden="true"></span>
+      <span>{{ ends()[1] }} {{ t('routes.profile.loses') }}</span>
+    </span>
+    <app-legend-item shape="none">
+      <span class="few" [style.border-top-color]="fewColor"></span>
+      {{ t('routes.profile.fewRuns') }}
+    </app-legend-item>
+  </app-legend>
+
+  @if (worst().length) {
+    <h3>{{ t('routes.profile.worst') }}</h3>
+    <app-ranked-list>
+      @for (p of worst(); track $index) {
+        <app-ranked-item [value]="signed(p.seconds!)" [share]="p.seconds! / worst()[0].seconds!">
+          <button matButton type="button" class="small-button" (click)="show(p)">
+            {{ where(p) }}
+          </button>
+        </app-ranked-item>
+      }
+    </app-ranked-list>
+  }
+  <p class="note">
+    {{
+      t('routes.profile.days', {
+        days: tn('common.days', profile().days),
+        first: profile().first | date: 'd MMM y',
+        last: profile().last | date: 'd MMM y',
+      })
+    }}
+  </p>
+}

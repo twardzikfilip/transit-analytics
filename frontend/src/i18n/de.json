@@ -1330,6 +1330,7 @@
     "how9": "<strong>Mittlere Verspätung</strong> je 15 Minuten, aus allen Positionsmeldungen der Linie an Werktagen, außer Bussen, die an der ersten Haltestelle warten, und Meldungen über 30 Minuten Verspätung (wahrscheinlich Fehler). Negativ heißt zu früh.",
     "how10": "<strong>Fahrzeuge</strong> stammen aus allen aufgezeichneten Tagen, auch Wochenenden. Ein Bus, der an einem Tag in weniger als 5 Meldungen auf einem Umlauf gesehen wurde, bleibt als Datenfehler außen vor und zählt nicht als Fahrzeugwechsel.",
     "how11": "<strong>Geschwindigkeit zwischen Haltestellen:</strong> Gesamtstrecke durch Gesamtzeit aller vollständigen Fahrten in der Spitzenzeit auf diesem Abschnitt, sodass sich der Zeitfehler einzelner Meldungen ausmittelt. Die Zeit an der Haltestelle ist enthalten.",
+    "how12": "<strong>Wo Busse Zeit verlieren oder aufholen:</strong> Die Live-Daten geben die Verspätung jedes Busses etwa alle 10 Sekunden an, auch zwischen Haltestellen. Die Änderung zwischen zwei Positionen wird den dazwischen gefahrenen 50-m-Abschnitten zugeordnet und über alle Fahrten aller abgeschlossenen Tage gemittelt, auch an Wochenenden. Während ein Bus hält, wächst seine Verspätung; Abschnitte mit Haltestelle sind daher meist rot, die dazwischen leicht grün. <strong>Von Halt zu Halt</strong> zählt die Fahrt und den Halt an ihrem Ende zusammen. Umleitungen, das Warten vor der ersten Haltestelle und die Pause nach der letzten bleiben außen vor. Fahrten auf einer inzwischen geänderten Strecke zählen dort, wo sie gleich verlief.",
     "lineKind": {
       "urban": "Stadtlinie",
       "suburban": "Vorortlinie",
@@ -1355,6 +1356,23 @@
       "runsEnd": "{{headsign}}: hier enden Fahrten",
       "variantOf": "Variante {{kind}}",
       "variant": "{{kind}} Richtung {{headsign}}: {{km}} km, {{trips}} Fahrten pro Werktag"
+    },
+    "profile": {
+      "title": "Wo Busse Zeit verlieren oder aufholen",
+      "intro": "Die Strecke nach der Änderung der Verspätung gefärbt, im Mittel über alle aufgezeichneten Tage: grün, wo Busse aufholen, grau, wo sie im Fahrplan bleiben, rot, wo die Verspätung wächst.",
+      "variant": "Richtung und Variante",
+      "step": "Länge der gefärbten Abschnitte",
+      "every": "Alle {{m}} m",
+      "stopToStop": "Von Halt zu Halt",
+      "mapLabel": "Karte der Stellen, an denen Busse Zeit verlieren oder aufholen",
+      "recovers": "Holen auf",
+      "loses": "Verlieren Zeit",
+      "fewRuns": "Zu wenige Fahrten",
+      "perBus": "Im Mittel {{change}} pro Bus",
+      "atStop": "{{stop}} (an der Haltestelle)",
+      "worst": "Wo die Verspätung am stärksten wächst",
+      "days": "Gemessen: {{days}}, {{first}} – {{last}}. Der heutige Tag kommt morgen früh dazu.",
+      "none": "Auf dieser Linie wurde nichts gemessen. Tage mit aufgezeichneten Fahrten kommen am Morgen danach dazu."
     }
   },
   "travel": {

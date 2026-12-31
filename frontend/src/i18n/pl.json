@@ -1358,6 +1358,7 @@
     "how9": "<strong>Średnie opóźnienie</strong> w przedziałach 15-minutowych, ze wszystkich odczytów pozycji linii w dni robocze, z wyjątkiem autobusów czekających na pierwszym przystanku i odczytów z opóźnieniem ponad 30 minut (prawdopodobnie błędy). Wartość ujemna oznacza jazdę przed czasem.",
     "how10": "<strong>Pojazdy</strong> pochodzą ze wszystkich zapisanych dni, także weekendów. Autobus widziany na brygadzie w mniej niż 5 odczytach dziennie jest pomijany jako błąd danych, więc nie liczy się jako zmiana pojazdu.",
     "how11": "<strong>Prędkość między przystankami:</strong> łączny dystans przez łączny czas wszystkich pełnych przejazdów w szczycie na tym odcinku, więc błąd czasu pojedynczych odczytów się uśrednia. Obejmuje czas spędzony na przystanku.",
+    "how12": "<strong>Gdzie autobusy zyskują lub tracą czas:</strong> dane na żywo podają opóźnienie każdego autobusu mniej więcej co 10 sekund, także między przystankami. Zmiana między dwiema pozycjami jest przypisana do przejechanych między nimi 50-metrowych odcinków trasy i uśredniona ze wszystkich przejazdów we wszystkich zakończonych dniach, także w weekendy. Podczas postoju opóźnienie rośnie, więc odcinki z przystankiem są zwykle czerwone, a te między przystankami lekko zielone; <strong>Między przystankami</strong> sumuje jazdę i postój na jej końcu. Pominięte są objazdy, czekanie przed pierwszym przystankiem i przerwa po ostatnim. Przejazdy trasą później zmienioną liczą się tam, gdzie biegła tak samo.",
     "lineKind": {
       "urban": "Linia miejska",
       "suburban": "Linia podmiejska",
@@ -1387,6 +1388,23 @@
       "runsEnd": "{{headsign}}: tu kończą się przejazdy",
       "variantOf": "Wariant {{kind}}",
       "variant": "{{kind}} w kierunku {{headsign}}: {{km}} km, {{trips}} kursów w dzień powszedni"
+    },
+    "profile": {
+      "title": "Gdzie autobusy zyskują lub tracą czas",
+      "intro": "Trasa pokolorowana według zmian opóźnienia, średnio ze wszystkich zapisanych dni: na zielono tam, gdzie autobusy nadrabiają, na szaro tam, gdzie jadą zgodnie z rozkładem, na czerwono tam, gdzie opóźnienie rośnie.",
+      "variant": "Kierunek i wariant",
+      "step": "Długość kolorowanych odcinków",
+      "every": "Co {{m}} m",
+      "stopToStop": "Między przystankami",
+      "mapLabel": "Mapa miejsc, w których autobusy zyskują lub tracą czas na trasie",
+      "recovers": "Nadrabiają",
+      "loses": "Tracą czas",
+      "fewRuns": "Za mało przejazdów",
+      "perBus": "Średnio {{change}} na autobus",
+      "atStop": "{{stop}} (na przystanku)",
+      "worst": "Gdzie opóźnienie rośnie najbardziej",
+      "days": "Pomiary: {{days}}, {{first}} – {{last}}. Dzisiejszy dzień dojdzie jutro rano.",
+      "none": "Na tej linii nic nie zmierzono. Dni z zapisanymi kursami dochodzą następnego ranka."
     }
   },
   "travel": {

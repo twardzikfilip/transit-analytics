@@ -1,4 +1,5 @@
 import { RouteBusLanes } from './bus-lanes';
+import { DayPart } from './delay-generation';
 import { RouteCapacity, RouteGeometry, RouteSubtype } from './timetable';
 
 /** Routes in detail: one route's timetable and its measured performance. */
@@ -190,6 +191,44 @@ export interface DelaySlot {
   minute: number;
   avgDelaySeconds: number;
   samples: number;
+}
+
+/** Where along a route its buses gain or lose delay, over every service day that is over. */
+export interface DelayProfile {
+  route: string;
+  /** Service days with runs measured, the first and the last of them. */
+  days: number;
+  first: string | null;
+  last: string | null;
+  segmentMeters: number;
+  /** Parts of the day, the whole day first. */
+  bands: DayPart[];
+  variants: DelayProfileVariant[];
+}
+
+export interface DelayProfileVariant {
+  direction: number;
+  shapeId: string;
+  headsign: string | null;
+  kind: VariantKind;
+  firstStop: string | null;
+  lastStop: string | null;
+  km: number;
+  /** Each segment's points [lat, lon], in route order. */
+  segments: [number, number][][];
+  /** Per part of the day and segment: runs measured there. */
+  runs: number[][];
+  /** Likewise: their mean change in delay in seconds, positive where they fall behind; null without runs. */
+  gain: (number | null)[][];
+  stops: DelayProfileStop[];
+}
+
+export interface DelayProfileStop {
+  name: string;
+  lat: number;
+  lon: number;
+  /** The segment it is in. */
+  segment: number;
 }
 
 /** Measured from recorded positions on weekdays. */

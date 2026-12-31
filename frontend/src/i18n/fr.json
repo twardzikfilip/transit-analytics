@@ -1344,6 +1344,7 @@
     "how9": "<strong>Retard moyen</strong> par 15 minutes, d'après chaque relevé de position de la ligne en semaine, sauf les bus qui attendent au premier arrêt et les relevés de plus de 30 minutes de retard (erreurs probables). Négatif signifie en avance.",
     "how10": "<strong>Les véhicules</strong> viennent de chaque jour enregistré, week-ends compris. Un bus vu moins de 5 fois sur un service dans une journée est exclu comme erreur des données, il ne compte donc pas comme changement de véhicule.",
     "how11": "<strong>Vitesse entre les arrêts :</strong> distance totale divisée par le temps total de tous les trajets complets aux heures de pointe sur ce tronçon, de sorte que l'erreur de temps des relevés isolés se compense. Le temps passé à l'arrêt est inclus.",
+    "how12": "<strong>Où les bus perdent ou rattrapent du temps :</strong> les données en direct donnent le retard de chaque bus environ toutes les 10 secondes, aussi entre les arrêts. L'écart entre deux positions est attribué aux tronçons de 50 m parcourus entre elles, puis moyenné sur tous les trajets de tous les jours terminés, week-ends compris. Pendant un arrêt le retard augmente : les tronçons avec un arrêt sont donc surtout rouges et ceux entre les arrêts légèrement verts ; <strong>D'arrêt en arrêt</strong> additionne le parcours et l'arrêt à son bout. Les déviations, l'attente avant le premier arrêt et la pause après le dernier sont exclues. Les trajets sur un itinéraire modifié depuis comptent là où il suivait le même chemin.",
     "lineKind": {
       "urban": "Ligne urbaine",
       "suburban": "Ligne suburbaine",
@@ -1371,6 +1372,23 @@
       "runsEnd": "{{headsign}} : les trajets se terminent ici",
       "variantOf": "variante {{kind}}",
       "variant": "{{kind}} vers {{headsign}} : {{km}} km, {{trips}} courses par jour de semaine"
+    },
+    "profile": {
+      "title": "Où les bus perdent ou rattrapent du temps",
+      "intro": "L'itinéraire coloré selon l'évolution du retard, en moyenne sur tous les jours enregistrés : vert là où les bus rattrapent du temps, gris là où ils suivent l'horaire, rouge là où le retard augmente.",
+      "variant": "Sens et variante",
+      "step": "Longueur des tronçons colorés",
+      "every": "Tous les {{m}} m",
+      "stopToStop": "D'arrêt en arrêt",
+      "mapLabel": "Carte des endroits où les bus perdent ou rattrapent du temps",
+      "recovers": "Rattrapent",
+      "loses": "Perdent du temps",
+      "fewRuns": "Trop peu de trajets",
+      "perBus": "{{change}} par bus en moyenne",
+      "atStop": "{{stop}} (à l'arrêt)",
+      "worst": "Où le retard augmente le plus",
+      "days": "Mesuré : {{days}}, {{first}} – {{last}}. La journée d'aujourd'hui s'ajoute demain matin.",
+      "none": "Rien n'a été mesuré sur cette ligne. Les jours avec des trajets enregistrés s'ajoutent le lendemain matin."
     }
   },
   "travel": {

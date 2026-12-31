@@ -54,3 +54,19 @@ export const loadPerformance = createEffect(
     ),
   { functional: true },
 );
+
+export const loadDelayProfile = createEffect(
+  (actions$ = inject(Actions), api = inject(RouteDetailApi)) =>
+    actions$.pipe(
+      ofType(RouteDetailActions.select),
+      switchMap(({ route }) =>
+        api.delayProfile(route).pipe(
+          map((profile) => RouteDetailActions.loadDelayProfileSuccess({ profile })),
+          catchError((err: HttpErrorResponse) =>
+            of(RouteDetailActions.loadDelayProfileFailure({ error: errorMessage(err) })),
+          ),
+        ),
+      ),
+    ),
+  { functional: true },
+);

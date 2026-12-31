@@ -242,6 +242,20 @@
       <app-variant-table [variants]="d.variants" />
     </app-card>
 
+    @if (delayProfile() || loadingDelayProfile()) {
+      <app-card
+        class="section"
+        [heading]="t('routes.profile.title')"
+        [intro]="t('routes.profile.intro')"
+      >
+        @if (delayProfile(); as p) {
+          <app-delay-profile [profile]="p" />
+        } @else {
+          <app-loading kind="map" height="560px" />
+        }
+      </app-card>
+    }
+
     @if (d.brigadesKnown) {
       <app-card class="section">
         <app-depot-runs [depotRuns]="d.depotRuns" />
@@ -271,7 +285,7 @@
 
     <app-collapsible framed class="how" [title]="t('routes.how')">
       <ul>
-        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]; track i) {
+        @for (i of [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]; track i) {
           <li [innerHTML]="t('routes.how' + i)"></li>
         }
       </ul>

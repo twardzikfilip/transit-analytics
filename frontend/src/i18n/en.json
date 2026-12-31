@@ -1330,6 +1330,7 @@
     "how9": "<strong>Average delay</strong> per 15 minutes, from every position report of the line on weekdays, except buses waiting at the first stop and reports over 30 minutes late (likely errors). Negative means early.",
     "how10": "<strong>Vehicles</strong> come from every recorded day, weekends too. A bus seen for fewer than 5 reports on a brigade in a day is left out as a feed glitch, so it doesn't count as a vehicle change.",
     "how11": "<strong>Speed between stops:</strong> total distance over total time of all peak-hour full runs on that stretch, so the timing error of single reports averages out. It includes time spent at the stop.",
+    "how12": "<strong>Where buses gain or lose delay:</strong> the live feed updates each bus's delay about every 10 seconds, also between stops. The change between two positions is given to the 50 m parts of the route driven between them, and averaged over all runs of all completed days, weekends too. While a bus halts its delay grows, so parts with a stop are mostly red and those between stops slightly green; <strong>Stop to stop</strong> adds up the drive and the halt at its end. Detours, waiting before the first stop and the break after the last are left out. Runs on a route redrawn since count where it went the same way.",
     "lineKind": {
       "urban": "Urban line",
       "suburban": "Suburban line",
@@ -1355,6 +1356,23 @@
       "runsEnd": "{{headsign}}: runs end here",
       "variantOf": "{{kind}} variant",
       "variant": "{{kind}} towards {{headsign}}: {{km}} km, {{trips}} trips a weekday"
+    },
+    "profile": {
+      "title": "Where buses gain or lose delay",
+      "intro": "The route coloured by how the delay changes along it, on average over all recorded days: green where buses catch up, grey where they keep to the timetable, red where they fall behind.",
+      "variant": "Direction and variant",
+      "step": "Length of the coloured parts",
+      "every": "Every {{m}} m",
+      "stopToStop": "Stop to stop",
+      "mapLabel": "Map of where buses gain or lose delay along the route",
+      "recovers": "Catching up",
+      "loses": "Falling behind",
+      "fewRuns": "Too few runs to tell",
+      "perBus": "{{change}} per bus on average",
+      "atStop": "{{stop}} (at the stop)",
+      "worst": "Where buses fall behind the most",
+      "days": "{{days}} measured, {{first}} – {{last}}. Today is added tomorrow morning.",
+      "none": "Nothing measured on this line. Days with recorded trips are added the morning after."
     }
   },
   "travel": {

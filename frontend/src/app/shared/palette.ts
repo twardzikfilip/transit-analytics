@@ -60,6 +60,19 @@ export function delayColor(seconds: number | null): string {
   return DELAY_STOPS[DELAY_STOPS.length - 1].color;
 }
 
+/**
+ * A route's change in delay (seconds, positive: falling behind): green where buses recover, grey on schedule, red where
+ * they lose time, blended between. The green is lighter than the red, for colour-blind readers; figures are always given
+ * beside it.
+ */
+export const DELAY_FLOW = { recovers: '#12a150', steady: '#a3a9b0', loses: '#c4161c' } as const;
+
+/** The colour of a change in delay, at its full strength from `full` seconds either way. */
+export function delayFlowColor(seconds: number, full: number): string {
+  const share = Math.min(1, Math.abs(seconds) / full);
+  return mix(DELAY_FLOW.steady, seconds < 0 ? DELAY_FLOW.recovers : DELAY_FLOW.loses, share);
+}
+
 function mix(from: string, to: string, k: number): string {
   const a = hex(from);
   const b = hex(to);
