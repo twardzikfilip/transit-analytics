@@ -164,12 +164,14 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
     part of it (`DelayGeneration.BANDS`), and its stops with the segment they are in. Over every service day that is
     over, weekends too. The feed's delay changes about every 10 s, between stops too; the change between two reports
     (at most 60 s apart) is spread over the way between them, a halt goes to the segment it was in. Left out: trips
-    with a detour, reports over 50 m off the route, waiting before the first stop and after the last.
+    with a detour, reports over 50 m off the route, waiting before the first stop (without a known departure: until
+    30 m from where the bus was first seen) and after the last.
     - Kept in `route_delay_profile` (per service day, route, shape and part of the day: runs and summed changes, in
       tenths of a second, as arrays over the segments; about 1,000 rows and 1.5 MB a weekday), worked out from the
       recorded trips, never from the positions. `DelayProfiles.update` (hourly at :50, `app.delay-profiles.cron`, and at
       startup) works out each day whose recorded trips were built since (`route_delay_profile_day.source_built_at`) or
-      with older rules (`DelayProfile.LOGIC`: raise it when one changes), about 2 s a day: new days, days built again and
+      with older rules (`DelayProfile.LOGIC`: raise it when one changes), about 2 s a day, one route
+      at a time so pages waiting for `DaySummaries.compute` get their turn: new days, days built again and
       old ones alike. Emptying both tables is safe: they fill again. Not with `app.read-only`.
     - An import may redraw a route, often by a metre, which gives its shape another hash. Runs on a former shape are
       carried over on reading to the variant most like it, where both go the same way (25 m, `DelayProfile.on`), when

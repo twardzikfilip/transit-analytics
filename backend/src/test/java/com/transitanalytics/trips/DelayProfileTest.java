@@ -136,4 +136,14 @@ class DelayProfileTest {
         assertThat(Arrays.stream(shared).limit(12)).doesNotContainNull();
         assertThat(Arrays.stream(shared).skip(13)).containsOnlyNulls();
     }
+
+    @Test
+    void waitingAtTheFirstStopIsLeftOutWithoutAKnownDeparture() {
+        Sums sums = street(1000);
+        // Stands 90 s, its position wandering a little, then drives; a halt on the way counts.
+        sums.add(List.of(report(0, 0, 0), report(30, 8, 30), report(60, 5, 60), report(90, 8, 90),
+                report(100, 108, 94), report(110, 208, 94), report(140, 208, 124)), null, null);
+        assertThat(total(sums)).isCloseTo(34, within(0.01));
+        assertThat(sums.gain[MIDDAY][4]).isCloseTo(30, within(0.01));
+    }
 }

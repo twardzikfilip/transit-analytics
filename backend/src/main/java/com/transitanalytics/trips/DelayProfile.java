@@ -19,7 +19,7 @@ import java.util.List;
 final class DelayProfile {
 
     /** The version of these rules: raise it whenever one changes, and stored days are worked out again. */
-    static final int LOGIC = 1;
+    static final int LOGIC = 2;
 
     /** How long a segment is; about as far as a bus drives between two reports. */
     static final double SEGMENT_METERS = 50;
@@ -34,6 +34,8 @@ final class DelayProfile {
     private static final double MAX_METERS_PER_SECOND = 25;
     /** Under this a bus hasn't moved. */
     private static final double STILL_METERS = 1;
+    /** This far from where it was first seen, a bus has set off: more than a standing one's position wanders. */
+    private static final double SET_OFF_METERS = 30;
     /**
      * A place on the shape counts as this much further off per metre from where the bus is expected: of two passes of
      * the same street, the one it is on is taken.
@@ -198,7 +200,8 @@ final class DelayProfile {
          * Adds a run. Waiting at the first stop and the break after the last aren't part of it.
          *
          * @param reports  its buses' reports, in time order
-         * @param departed when a bus left the first stop; null when not known
+         * @param departed when a bus left the first stop; null when not known: then once it moves on from where it was
+         *                 first seen
          * @param arrived  when one was first seen near the last stop; null when none was
          */
         void add(List<Report> reports, Instant departed, Instant arrived) {
@@ -210,6 +213,8 @@ final class DelayProfile {
             Instant since = departed;
             double from = 0;
             boolean paired = false;
+            boolean setOff = departed != null;
+            double firstPlace = -1;
             for (Report r : reports) {
                 if (departed != null && r.time().isBefore(departed)) {
                     continue;
@@ -228,12 +233,14 @@ final class DelayProfile {
                     continue;
                 }
                 place = Math.max(place, from);
+                firstPlace = firstPlace < 0 ? place : firstPlace;
+                setOff = setOff || place - firstPlace >= SET_OFF_METERS;
                 if (arrived != null && last != null && r.time().isAfter(arrived)
                         && place - lastPlace < STILL_METERS) {
                     // Standing at its last stop: the break.
                     break;
                 }
-                if (paired && last.vehicleId() == r.vehicleId() && seconds(last.time(), r.time()) > 0
+                if (setOff && paired && last.vehicleId() == r.vehicleId() && seconds(last.time(), r.time()) > 0
                         && Duration.between(last.time(), r.time()).compareTo(MAX_GAP) <= 0) {
                     spread(change, band, lastPlace, place, r.delay() - last.delay(),
                             DelayGeneration.band(last.time().getEpochSecond()));

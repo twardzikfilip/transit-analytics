@@ -110,16 +110,12 @@ public class DelayProfiles {
             int count = 0;
             for (Pending p : pending()) {
                 try {
-                    summaries.compute(() -> {
-                        workOut(p);
-                        return null;
-                    });
+                    workOut(p);
                     count++;
                 } catch (RuntimeException ex) {
                     // The other days are worked out all the same; the next run tries this one again.
                     log.warn("Delay profiles of {} not worked out", p.day(), ex);
                 }
-                WarmUp.pauseNow();
             }
             return count;
         } finally {
@@ -154,17 +150,12 @@ public class DelayProfiles {
         // One line at a time: a whole day's reports at once would take a lot of memory.
         for (String route : jdbc.queryForList("SELECT DISTINCT route FROM recorded_trip WHERE service_day = ?",
                 String.class, day)) {
-            jdbc.query("""
-                    SELECT shape_hash, path, actual_departure, actual_arrival FROM recorded_trip
-                    WHERE service_day = ? AND route = ? AND shape_hash IS NOT NULL AND reports > 0
-                      AND kind <> 'not-recorded' AND detoured IS NOT TRUE""", rs -> {
-                Line line = lines.get(rs.getString(1));
-                if (line != null) {
-                    sums.computeIfAbsent(new Key(route, rs.getString(1)), k -> new Sums(line))
-                            .add(TripPath.decode(rs.getBytes(2)), instant(rs.getTimestamp(3)),
-                                    instant(rs.getTimestamp(4)));
-                }
-            }, day, route);
+            // Alone, as other reports are, but not for the whole day: a page may be waiting for its turn.
+            summaries.compute(() -> {
+                addRuns(sums, lines, day, route);
+                return null;
+            });
+            WarmUp.pauseNow();
         }
         List<Object[]> rows = new ArrayList<>();
         sums.forEach((key, s) -> {
@@ -189,6 +180,21 @@ public class DelayProfiles {
         });
         log.info("Delay profiles of {} worked out: {} rows in {} ms", pending.day(), rows.size(),
                 (System.nanoTime() - started) / 1_000_000);
+    }
+
+    /** Adds a route's runs of a day to the sums of their shapes. */
+    private void addRuns(Map<Key, Sums> sums, Map<String, Line> lines, Date day, String route) {
+        jdbc.query("""
+                SELECT shape_hash, path, actual_departure, actual_arrival FROM recorded_trip
+                WHERE service_day = ? AND route = ? AND shape_hash IS NOT NULL AND reports > 0
+                  AND kind <> 'not-recorded' AND detoured IS NOT TRUE""", rs -> {
+            Line line = lines.get(rs.getString(1));
+            if (line != null) {
+                sums.computeIfAbsent(new Key(route, rs.getString(1)), k -> new Sums(line))
+                        .add(TripPath.decode(rs.getBytes(2)), instant(rs.getTimestamp(3)),
+                                instant(rs.getTimestamp(4)));
+            }
+        }, day, route);
     }
 
     private static Instant instant(Timestamp at) {
