@@ -158,6 +158,22 @@ Access rules: reads need ADMIN or GUEST; writes need ADMIN.
     Also, from all recorded days, the buses that served the route: days per bus, the most used bus per brigade, and
     brigades that changed bus during a day. A stop counts as passed midway between the two
     reports that bracket it (one a minute), so single runs are accurate to about ±30 s.
+  - `GET /api/routes/{route}/delay-profile` — where along the route buses gain or lose delay (`trips/DelayProfile`,
+    `trips/DelayProfiles`): per variant of today's timetable that was driven, its shape cut into segments of about 50 m,
+    each with its runs and their mean change in delay (seconds, positive: falling behind) for the whole day and each
+    part of it (`DelayGeneration.BANDS`), and its stops with the segment they are in. Over every service day that is
+    over, weekends too. The feed's delay changes about every 10 s, between stops too; the change between two reports
+    (at most 60 s apart) is spread over the way between them, a halt goes to the segment it was in. Left out: trips
+    with a detour, reports over 50 m off the route, waiting before the first stop and after the last.
+    - Kept in `route_delay_profile` (per service day, route, shape and part of the day: runs and summed changes, in
+      tenths of a second, as arrays over the segments; about 1,000 rows and 1.5 MB a weekday), worked out from the
+      recorded trips, never from the positions. `DelayProfiles.update` (hourly at :50, `app.delay-profiles.cron`, and at
+      startup) works out each day whose recorded trips were built since (`route_delay_profile_day.source_built_at`) or
+      with older rules (`DelayProfile.LOGIC`: raise it when one changes), about 2 s a day: new days, days built again and
+      old ones alike. Emptying both tables is safe: they fill again. Not with `app.read-only`.
+    - An import may redraw a route, often by a metre, which gives its shape another hash. Runs on a former shape are
+      carried over on reading to the variant most like it, where both go the same way (25 m, `DelayProfile.on`), when
+      that is at least half of the longer one.
 - `GET /api/corridors` — important corridors from the weekday timetable, built in three steps: (1) for each set of
   2+ lines, the longest stretch of at least 4 consecutive stops they all run along; (2) a shorter one inside a longer
   one is dropped unless it carries at least 1.5× the buses; (3) the rest are joined end to end where the way on

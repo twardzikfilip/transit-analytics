@@ -62,7 +62,7 @@ public final class DelayGeneration {
     static final double MATCH_METERS = 1000;
 
     /** Parts of the day for the map, in local time; the first is the whole day. */
-    static final List<Band> BANDS = List.of(new Band("all", "All day"),
+    public static final List<Band> BANDS = List.of(new Band("all", "All day"),
             new Band("early", "Before 06:30"), new Band("am-peak", "Morning peak 06:30–08:30"),
             new Band("midday", "Midday 08:30–15:00"), new Band("pm-peak", "Afternoon peak 15:00–17:00"),
             new Band("evening", "Evening 17:00–20:00"), new Band("late", "After 20:00"));
@@ -192,7 +192,7 @@ public final class DelayGeneration {
     // ---- The network ----------------------------------------------------------------------------------------
 
     /** The band of a time (index in {@link #BANDS}, never 0: that is the whole day). */
-    static int band(long epochSecond) {
+    public static int band(long epochSecond) {
         var local = Instant.ofEpochSecond(epochSecond).atZone(ServiceDay.ZONE);
         int minute = local.getHour() * 60 + local.getMinute();
         if (minute < 6 * 60 + 30) {

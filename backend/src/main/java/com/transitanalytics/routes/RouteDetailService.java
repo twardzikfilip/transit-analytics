@@ -180,6 +180,20 @@ public class RouteDetailService {
                 depotLinks(route, tt.trips()), busLanes(mains), null, tt.brigades());
     }
 
+    /** A route's variants in the timetable, and whose timetable (null: only on the live feed, without variants). */
+    public record Variants(String feed, List<Variant> variants) {
+    }
+
+    /** A route's variants alone, with their shapes and stops: much quicker than its {@link #detail}. */
+    public Variants variants(String name) {
+        Route route = findRoute(name);
+        if (route == null) {
+            requireOnFeed(name);
+            return new Variants(null, List.of());
+        }
+        return new Variants(route.feed(), timetables.timetable(route, true).variants());
+    }
+
     /** Where a route's buses went, from every recorded position of it (routes without a timetable). */
     RouteDetailDto.Recorded recorded(String route) {
         return RecordedRoutes.recorded(jdbc.query("""
